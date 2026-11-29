@@ -3,15 +3,12 @@
 export const SITE = {
   name: 'Zolutions AI',
   url: 'https://zolutionsai.com',
-  email: 'contacto@zolutionsai.com',
-  whatsapp: '56934125500',
-  whatsappDisplay: '+56 9 3412 5500',
-  phone: '+56934125500',
+  legalName: 'VAP Producciones SpA',
+  rut: '77.807.505-9',
   calendar: 'https://calendar.app.google/zPvVhY4AAgs5jgYY7',
   linkedin: 'https://www.linkedin.com/company/106159308/',
-  locality: 'Ñuñoa',
   city: 'Santiago',
-  region: 'Región Metropolitana',
+  place: 'Santiago de Chile',
   country: 'CL',
   ga4: 'G-Z2L62JSLEH',
 };
@@ -25,9 +22,6 @@ export const PLAN = {
   conversations: 100,
 };
 export const PRICE_LINE = `${PLAN.price} + IVA al mes`;
-
-export const waLink = (text) =>
-  `https://api.whatsapp.com/send?phone=${SITE.whatsapp}${text ? `&text=${encodeURIComponent(text)}` : ''}`;
 
 export const CHANNELS = ['WhatsApp', 'Web', 'Instagram', 'Facebook'];
 

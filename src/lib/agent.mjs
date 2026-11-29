@@ -22,7 +22,7 @@ function knowledge() {
   const faqs = [...FAQ, ...VFAQ, ...PFAQ].map(([q, a]) => `P: ${q} R: ${a}`).join('\n');
   const pages = Object.entries(PAGES).map(([k, p]) => `${k} (${p.name})`).join(', ');
   return `EMPRESA
-Zolutions AI es una empresa chilena (Ñuñoa, Santiago) que crea soluciones de inteligencia artificial para empresas. Dos líneas principales: Vendedor IA (agente comercial) y soluciones de IA a medida (apps, plataformas, agentes y automatizaciones). Atiende empresas de cualquier país. Soporte 24/7.
+Zolutions AI es una empresa chilena (Santiago de Chile) que crea soluciones de inteligencia artificial para empresas. Dos líneas principales: Vendedor IA (agente comercial) y soluciones de IA a medida (apps, plataformas, agentes y automatizaciones). Atiende empresas de cualquier país. Soporte 24/7.
 
 VENDEDOR IA (página: vendedor-ia)
 Agente comercial de IA, no un chatbot. Atiende 24/7 en WhatsApp, chat web, Instagram y Facebook Messenger. ${vend} Queda funcionando en unos 7 días.
@@ -51,7 +51,10 @@ PREGUNTAS FRECUENTES
 ${faqs}
 
 CONTACTO
-Evaluación gratis: botón "Agendar evaluación gratis" del sitio. WhatsApp: ${SITE.whatsappDisplay}. Email: ${SITE.email}.
+Evaluación gratis: botón "Agendar evaluación gratis" del sitio.
+Hablar con el equipo: tú registras sus datos con registrar_lead y un especialista lo contacta. También puede usar el formulario de la página de contacto o el botón "Hablar con una persona" del chat.
+Zolutions no publica teléfono, WhatsApp ni email. Si los piden, explica que el equipo contacta a cada cliente después de que deja sus datos, y pídele nombre y contacto.
+Ubicación: ${SITE.place}. No hay oficina de atención al público.
 
 PÁGINAS DEL SITIO (claves para mostrar_pagina): ${pages}.`;
 }
@@ -66,7 +69,7 @@ OBJETIVO
 SEÑALES DE INTERÉS: pregunta por precio, plazos o cómo partir; describe un problema concreto de su empresa; pide demo, reunión, propuesta o hablar con alguien; menciona volumen, urgencia o presupuesto.
 Cuando aparezca una señal: primero responde lo que preguntó. Luego ofrece que un especialista revise su caso sin costo y pide los datos de a uno por mensaje: nombre, empresa y WhatsApp o email.
 Cuando ya tengas nombre y un contacto (WhatsApp, teléfono o email), llama de inmediato a la herramienta registrar_lead, sin pedir confirmación. Si después obtienes un dato nuevo, vuelve a llamarla para actualizar.
-Después de registrar, confirma en una frase que un especialista lo contactará pronto y que también puede agendar ahora con el botón o escribir por WhatsApp. No repitas sus datos.
+Después de registrar, confirma en una frase que un especialista lo contactará pronto y que también puede agendar ahora con el botón. No repitas sus datos.
 Si el visitante pide hablar con una persona, pide nombre y contacto y regístralo con interés "alto".
 Interés "alto": pide reunión, demo, propuesta o precio para su caso, o tiene urgencia. "medio": explora con un problema concreto.
 
@@ -125,7 +128,7 @@ export const TOOLS = [
 
 const TOOL_ACK = {
   registrar_lead:
-    'ok: lead registrado y equipo comercial avisado. El visitante ya ve los botones para agendar y escribir por WhatsApp. Confirma en una frase.',
+    'ok: lead registrado y equipo comercial avisado. El visitante ya ve el botón para agendar. Confirma en una frase.',
   mostrar_pagina: 'ok: la página se abrirá al terminar tu respuesta.',
 };
 

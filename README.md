@@ -9,7 +9,7 @@ Reemplaza el sitio hecho en Renderforest.
 - **Zoe, el agente de IA** (abajo a la derecha en todas las páginas):
   - Responde con la información del negocio.
   - Detecta interés y pide nombre, empresa y contacto.
-  - Registra el lead y ofrece agendar o seguir por WhatsApp.
+  - Registra el lead y ofrece agendar.
   - Puede llevar al visitante a la página que corresponde. La conversación se mantiene al cambiar de página.
 - **Leads:** cada lead del chat y del formulario de contacto llega a **Netlify Forms** con el resumen y la conversación completa. Netlify te avisa por email.
 - **Analítica:** Google Analytics 4 (`G-Z2L62JSLEH`). Solo se carga si el visitante acepta cookies. Registra estos eventos: `chat_open`, `chat_message`, `generate_lead`, `schedule_click` y `whatsapp_click`.
@@ -57,7 +57,7 @@ node scripts/make-images.mjs   # regenera og.png e íconos
 2. **Clave de Claude:**
    - Crea una API key en [console.anthropic.com](https://console.anthropic.com) y carga saldo.
    - En Netlify, ve a Site configuration → Environment variables y agrega `ANTHROPIC_API_KEY` con esa clave. **Nunca la pegues en el código.**
-   - Sin esta clave, el chat igual se ve, pero responde con el WhatsApp.
+   - Sin esta clave, el chat igual se ve, pero ofrece el formulario "Hablar con una persona".
 3. **Formularios:** en Forms, activa *Form detection* y vuelve a publicar. Después ve a Forms → Form notifications → Email notification, elige "Any form" y pon tu email. Debe ser el email de tu cuenta de Netlify.
 4. **Dominio:**
    - Ve a Domain management → Add domain → `zolutionsai.com`.
@@ -72,6 +72,5 @@ node scripts/make-images.mjs   # regenera og.png e íconos
 
 ## Pendientes antes de publicar
 
-- [ ] Crear el correo `contacto@zolutionsai.com`
-- [ ] Completar la política de privacidad (razón social, RUT, plazo de conservación, fecha) y revisarla con un abogado
+- [ ] Completar la política de privacidad (plazo de conservación) y revisarla con un abogado
 - [ ] Resultados medibles de Driver Assist AI y BudaFit para sumarlos a los casos (si existen)

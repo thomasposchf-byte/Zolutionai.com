@@ -1,5 +1,5 @@
 ---
-import { SITE, waLink } from '../data/site.mjs';
+import { SITE } from '../data/site.mjs';
 ---
 <section class="cta">
   <div class="wrap">
@@ -9,7 +9,7 @@ import { SITE, waLink } from '../data/site.mjs';
     </div>
     <div class="actions">
       <a class="btn btn-light" href={SITE.calendar} target="_blank" rel="noopener" data-track="agendar">Agendar evaluación gratis</a>
-      <a class="btn btn-outline-light" href={waLink('Hola, vengo de la web de Zolutions AI')} target="_blank" rel="noopener" data-track="whatsapp">Escribir por WhatsApp</a>
+      <button class="btn btn-outline-light" type="button" data-open-chat="">Hablar con Zoe</button>
     </div>
   </div>
 </section>

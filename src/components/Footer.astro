@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { SITE, SOLUTIONS, waLink } from '../data/site.mjs';
+import { SITE, SOLUTIONS } from '../data/site.mjs';
 const year = new Date().getFullYear();
 ---
 <footer class="footer">
@@ -22,9 +22,9 @@ const year = new Date().getFullYear();
         <li><a href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
       </ul></div>
       <div><h2 class="foot-h">Contacto</h2><ul>
-        <li><a href={waLink()} target="_blank" rel="noopener" data-track="whatsapp">{SITE.whatsappDisplay}</a></li>
-        <li><span class="muted small">{SITE.email}</span></li>
-        <li><span class="muted small">{SITE.locality}, {SITE.city}, Chile</span></li>
+        <li><a href="/contacto" data-open-chat="">Habla con Zoe</a></li>
+        <li><a href="/contacto">Formulario de contacto</a></li>
+        <li><span class="muted small">{SITE.place}</span></li>
       </ul></div>
     </div>
     <div class="foot-legal"><span>© {year} Zolutions AI</span><span><a href="/privacidad">Política de privacidad</a> · <button class="linkbtn" type="button" data-cookie-settings>Cookies</button></span></div>

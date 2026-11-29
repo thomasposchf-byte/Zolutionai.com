@@ -15,12 +15,9 @@ export function baseGraph({ path, title, description }) {
       logo: `${SITE.url}/logo.png`,
       image: `${SITE.url}/og.png`,
       description: 'Agentes y soluciones de inteligencia artificial para empresas.',
-      email: SITE.email,
-      telephone: SITE.phone,
       address: {
         '@type': 'PostalAddress',
-        addressLocality: SITE.locality,
-        addressRegion: SITE.region,
+        addressLocality: SITE.city,
         addressCountry: SITE.country,
       },
       areaServed: 'Worldwide',

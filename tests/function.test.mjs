@@ -17,7 +17,7 @@ test('rechaza orígenes ajenos al sitio', async () => {
   assert.equal((await handler(req({ origin: null }))).status, 403);
 });
 
-test('sin clave de API responde 503 para que el chat ofrezca WhatsApp', async () => {
+test('sin clave de API responde 503 para que el chat ofrezca el formulario', async () => {
   delete process.env.ANTHROPIC_API_KEY;
   const r = await handler(req());
   assert.equal(r.status, 503);

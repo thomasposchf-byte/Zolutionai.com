@@ -1,14 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
-import { SITE, SOLUTIONS, waLink } from '../data/site.mjs';
+import { SITE, SOLUTIONS } from '../data/site.mjs';
 import { breadcrumb } from '../lib/schema.mjs';
 
 const services = ['Vendedor IA', ...SOLUTIONS.map((s) => s.name), 'Aún no lo sé'];
 ---
 <Base
   title="Contacto y evaluación gratis | Zolutions AI"
-  description="Agenda una evaluación gratis de tu proceso comercial o escríbenos por WhatsApp. Atendemos empresas desde Santiago de Chile para cualquier país."
+  description="Agenda una evaluación gratis de tu proceso comercial o déjanos tus datos. Atendemos empresas desde Santiago de Chile para cualquier país."
   path="/contacto"
   pageName="Contacto"
   cta={false}
@@ -21,16 +21,15 @@ const services = ['Vendedor IA', ...SOLUTIONS.map((s) => s.name), 'Aún no lo s�
       <Crumbs items={[{ name: 'Inicio', path: '/' }, { name: 'Contacto' }]} />
       <p class="eyebrow">Contacto</p>
       <h1 class="h-1">Conversemos</h1>
-      <p class="lead">Agenda una evaluación gratis, escríbenos o déjanos tus datos.</p>
+      <p class="lead">Agenda una evaluación gratis, conversa con Zoe o déjanos tus datos.</p>
     </div>
   </section>
   <section class="section-sm">
     <div class="wrap contact-grid">
       <div class="contact-card">
         <a class="btn btn-primary" href={SITE.calendar} target="_blank" rel="noopener" data-track="agendar" style="justify-self:start">Agendar evaluación gratis</a>
-        <div class="cline"><div class="grow"><div class="lbl">WhatsApp</div><div class="val">{SITE.whatsappDisplay}</div></div><a class="copy" href={waLink('Hola, vengo de la web de Zolutions AI')} target="_blank" rel="noopener" data-track="whatsapp">Abrir</a><button class="copy" type="button" data-copy={SITE.phone}>Copiar</button></div>
-        <div class="cline"><div class="grow"><div class="lbl">Email</div><div class="val">{SITE.email}</div></div><a class="copy" href={`mailto:${SITE.email}`}>Escribir</a><button class="copy" type="button" data-copy={SITE.email}>Copiar</button></div>
-        <div class="cline"><div class="grow"><div class="lbl">Oficina</div><div class="val">{SITE.locality}, {SITE.city}, Chile</div><div class="muted" style="font-size:.86rem">Atendemos empresas de cualquier país</div></div></div>
+        <div class="cline"><div class="grow"><div class="lbl">Chat</div><div class="val">Zoe, nuestra agente de IA</div><div class="muted" style="font-size:.86rem">Responde al instante y te deriva al equipo</div></div><button class="copy" type="button" data-open-chat="">Abrir</button></div>
+        <div class="cline"><div class="grow"><div class="lbl">Ubicación</div><div class="val">{SITE.place}</div><div class="muted" style="font-size:.86rem">Atendemos empresas de cualquier país</div></div></div>
       </div>
 
       <form class="form" name="contacto" method="POST" action="/gracias" data-netlify="true" netlify-honeypot="bot-field">

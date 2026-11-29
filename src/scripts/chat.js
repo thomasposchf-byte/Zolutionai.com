@@ -1,5 +1,5 @@
 // Agente Zoe en el navegador: conversa vía /api/chat, guarda la conversación entre páginas
-// y, cuando detecta interés, registra el lead en Netlify Forms y muestra los botones para agendar o escribir.
+// y, cuando detecta interés, registra el lead en Netlify Forms y muestra el botón para agendar.
 
 const root = document.getElementById('zoe-root');
 if (root) init(root);
@@ -9,7 +9,7 @@ function init(root) {
   const zoe = $('zoe'), launch = $('zoeLaunch'), log = $('zoeLog'), txt = $('zoeText'), sendBtn = $('zoeSend'), chips = $('zoeChips');
   const nudge = $('zoeNudge');
   const PAGE = root.dataset.page || document.title;
-  const CAL = root.dataset.cal, WA = root.dataset.wa, WA_SHOWN = root.dataset.waShown;
+  const CAL = root.dataset.cal;
   const KEY = 'zoe:v1';
   const GREETING = 'Hola, soy Zoe, la agente de IA de Zolutions. Te respondo al instante sobre nuestros agentes, automatizaciones, precios y cómo partir. ¿Qué te gustaría mejorar en tu empresa?';
   const track = (name, params) => { try { window.zTrack?.(name, params); } catch { /* sin analítica */ } };
@@ -106,7 +106,7 @@ function init(root) {
       : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
 
-  const FALLBACK = `En este momento no puedo responder. Escríbenos por WhatsApp al **${WA_SHOWN}** o usa **Hablar con una persona** y te contactamos.`;
+  const FALLBACK = 'En este momento no puedo responder. Usa **Hablar con una persona**, déjanos tus datos y te contactamos.';
   const ERRORS = {
     busy: 'Estoy recibiendo muchas consultas. Intenta de nuevo en un minuto o usa **Hablar con una persona**.',
     refusal: 'Prefiero no responder eso. ¿Te ayudo con algo sobre nuestras soluciones?',
@@ -206,10 +206,6 @@ function init(root) {
     lead.saved = ok; save();
     if (!prev.nombre) track('generate_lead', { method: origen, interes: lead.interes });
   }
-  function waLink(lead) {
-    const t = `Hola, soy ${lead.nombre}${lead.empresa ? ` de ${lead.empresa}` : ''}. Vengo del chat de la web de Zolutions. ${lead.resumen || lead.necesidad || ''}`;
-    return `https://api.whatsapp.com/send?phone=${WA}&text=${encodeURIComponent(t.slice(0, 600))}`;
-  }
   function renderHandoff(lead) {
     const el = handoffEl && handoffEl.isConnected ? handoffEl : document.createElement('div');
     el.className = 'handoff'; el.innerHTML = '';
@@ -218,8 +214,7 @@ function init(root) {
     const p = document.createElement('p'); p.textContent = `Un especialista te contactará por ${lead.contacto}. Si prefieres no esperar:`;
     const acts = document.createElement('div'); acts.className = 'acts';
     const a1 = document.createElement('a'); a1.className = 'btn btn-primary'; a1.href = CAL; a1.target = '_blank'; a1.rel = 'noopener'; a1.textContent = 'Agendar reunión ahora'; a1.dataset.track = 'agendar';
-    const a2 = document.createElement('a'); a2.className = 'btn btn-secondary'; a2.href = waLink(lead); a2.target = '_blank'; a2.rel = 'noopener'; a2.textContent = 'Seguir por WhatsApp'; a2.dataset.track = 'whatsapp';
-    acts.append(a1, a2);
+    acts.append(a1);
     el.append(hd, p, acts);
     if (!handoffEl || !handoffEl.isConnected) { log.appendChild(el); handoffEl = el; }
     scrollLog();
