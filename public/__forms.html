@@ -11,5 +11,15 @@
   <textarea name="resumen"></textarea><textarea name="conversacion"></textarea>
   <input name="bot-field">
 </form>
+<!-- Reporte de cada conversación con Zoe. Lo envía la función programada zoe-reportes. -->
+<form name="conversacion-zoe" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="conversacion-zoe">
+  <input type="hidden" name="subject" value="Zoe · Reporte de conversación">
+  <input name="interes"><input name="quiere_humano"><input name="dejo_datos">
+  <textarea name="resumen"></textarea><input name="siguiente_paso">
+  <input name="inicio"><input name="duracion"><input name="mensajes"><input name="paginas">
+  <textarea name="conversacion"></textarea>
+  <input name="bot-field">
+</form>
 </body>
 </html>

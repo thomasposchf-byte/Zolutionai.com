@@ -2,11 +2,11 @@
 // Recibe la conversación del navegador y responde en streaming (eventos "data: {...}").
 
 import Anthropic from '@anthropic-ai/sdk';
-import { runChat, sanitizeRequest, DEFAULT_MODEL, DEFAULT_EFFORT } from '../../src/lib/agent.mjs';
+import { getStore } from '@netlify/blobs';
+import { runChat, sanitizeRequest } from '../../src/lib/agent.mjs';
+import { claudeFromEnv, env } from '../../src/lib/claude.mjs';
+import { saveTurn, validSid, STORE } from '../../src/lib/reportes.mjs';
 import { SITE } from '../../src/data/site.mjs';
-
-const env = (k) => (globalThis.Netlify?.env?.get(k) ?? process.env[k] ?? '').trim();
-const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
 
 function originAllowed(origin) {
   if (!origin) return false;
@@ -25,29 +25,28 @@ export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   if (!originAllowed(req.headers.get('origin'))) return json({ error: 'forbidden' }, 403);
 
-  // Clave propia de Anthropic, o la que inyecta Netlify AI Gateway (que además define ANTHROPIC_BASE_URL).
-  const apiKey = env('ANTHROPIC_API_KEY');
-  const baseURL = env('ANTHROPIC_BASE_URL');
-  if (!apiKey) return json({ error: 'not_configured' }, 503);
+  const claude = claudeFromEnv();
+  if (!claude) return json({ error: 'not_configured' }, 503);
 
   let body;
   try { body = await req.json(); } catch { return json({ error: 'bad_request' }, 400); }
   const parsed = sanitizeRequest(body);
   if (!parsed.ok) return json({ error: parsed.error }, 400);
 
-  const model = env('ZOE_MODEL') || DEFAULT_MODEL;
-  const effort = EFFORTS.includes(env('ZOE_EFFORT')) ? env('ZOE_EFFORT') : DEFAULT_EFFORT;
-  const direct = (() => {
-    if (!baseURL) return true;
-    try { return /(^|\.)anthropic\.com$/.test(new URL(baseURL).hostname); } catch { return false; }
-  })();
-  const client = new Anthropic({ apiKey, ...(baseURL ? { baseURL } : {}), maxRetries: 1, timeout: 45_000 });
+  const { client, model, effort, direct } = claude;
+  const sid = validSid(body.sid);
+  const userText = parsed.messages[parsed.messages.length - 1].content;
   const abort = new AbortController();
   const enc = new TextEncoder();
 
   const stream = new ReadableStream({
     async start(controller) {
+      // Se guarda la respuesta completa para el reporte de la conversación.
+      let reply = '', lead = null;
       const send = (obj) => {
+        if (obj.t === 'text') reply += obj.v;
+        else if (obj.t === 'sep' && reply && !reply.endsWith('\n\n')) reply += '\n\n';
+        else if (obj.t === 'tool' && obj.name === 'registrar_lead') lead = obj.input;
         try { controller.enqueue(enc.encode(`data: ${JSON.stringify(obj)}\n\n`)); } catch { /* cliente desconectado */ }
       };
       try {
@@ -63,6 +62,14 @@ export default async (req) => {
           send({ t: 'error', code });
         }
       } finally {
+        if (sid) {
+          try {
+            const store = getStore({ name: STORE, consistency: 'strong' });
+            await saveTurn(store, { sid, page: body.page, user: userText, reply, lead, hadLead: body.lead === true });
+          } catch (err) {
+            console.error('reporte: no se pudo guardar el turno', String(err?.message || err).slice(0, 200));
+          }
+        }
         try { controller.close(); } catch { /* ya cerrado */ }
       }
     },

@@ -15,8 +15,12 @@ function init(root) {
   const track = (name, params) => { try { window.zTrack?.(name, params); } catch { /* sin analítica */ } };
 
   // ---------- Estado (sobrevive al cambiar de página en la misma pestaña) ----------
-  let state = { open: false, turns: [], shown: [], lead: null, nudged: false };
+  let state = { open: false, turns: [], shown: [], lead: null, nudged: false, sid: '' };
   try { const s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.turns)) state = { ...state, ...s }; } catch { /* almacenamiento no disponible */ }
+  // Id de la conversación: agrupa sus mensajes en el reporte que recibe el equipo.
+  if (!/^[a-z0-9-]{8,64}$/i.test(state.sid || '')) {
+    state.sid = (crypto.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`);
+  }
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch { /* sin almacenamiento */ } };
 
   let busy = false, ctl = null, handoffEl = null;
@@ -131,7 +135,7 @@ function init(root) {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ messages: state.turns.slice(-20), page: PAGE, lead: !!state.lead }),
+        body: JSON.stringify({ messages: state.turns.slice(-20), page: PAGE, lead: !!state.lead, sid: state.sid }),
         signal: ctl.signal,
       });
       if (!res.ok || !res.body) {
@@ -197,7 +201,7 @@ function init(root) {
     state.lead = lead; save();
     renderHandoff(lead);
     const ok = await submitForm({
-      subject: `Nuevo lead (${lead.interes || 'medio'}): ${lead.nombre || ''}${lead.empresa ? ` · ${lead.empresa}` : ''}`,
+      subject: `${origen === 'Formulario del chat' ? 'Zoe · Quiere hablar con una persona' : `Zoe · Nuevo lead (interés ${lead.interes || 'medio'})`}: ${lead.nombre || ''}${lead.empresa ? ` · ${lead.empresa}` : ''}`,
       nombre: lead.nombre || '', empresa: lead.empresa || '', contacto: lead.contacto || '', rubro: lead.rubro || '',
       email: (String(lead.contacto || '').match(/[^\s@]+@[^\s@]+\.[^\s@]+/) || [''])[0],
       necesidad: lead.necesidad || '', servicio: lead.servicio || '', interes: lead.interes || '', resumen: lead.resumen || '',
