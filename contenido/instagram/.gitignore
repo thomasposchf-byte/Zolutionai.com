@@ -1,0 +1,10 @@
+# Renders: se regeneran con fabrica/build-lote.mjs y build-reel.mjs
+*.mp4
+*.zip
+revision.jpg
+_revision-*.jpg
+.rev/
+lotes/*/*/reel.html
+lotes/*/*/portada.png
+semana-1/*/portada.png
+semana-1/*/0[0-9].png

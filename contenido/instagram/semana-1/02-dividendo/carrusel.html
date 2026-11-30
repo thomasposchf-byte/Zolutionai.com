@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:J;src:url(../../assets/jakarta.woff2) format('woff2');font-weight:200 800}
+@font-face{font-family:F;src:url(../../assets/figtree.woff2) format('woff2');font-weight:300 900}
+:root{--navy:#0F3557;--navy2:#0A2740;--amber:#FFC857;--sky:#A9D2F0;--white:#FFFFFF;--ink:#0E2235;--line:rgba(255,255,255,.88)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#333;font-family:F,sans-serif;-webkit-font-smoothing:antialiased}
+.slide{position:relative;width:1080px;height:1350px;overflow:hidden;color:var(--white);
+  background-color:var(--navy);
+  background-image:linear-gradient(rgba(255,255,255,.09) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.09) 2px,transparent 2px),
+  linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:180px 180px,180px 180px,36px 36px,36px 36px;background-position:-2px -2px,-2px -2px,-1px -1px,-1px -1px;
+  padding:110px 90px 0;display:flex;flex-direction:column}
+.frame{position:absolute;inset:36px;border:3px solid rgba(255,255,255,.55);pointer-events:none}
+.tb{position:absolute;right:36px;bottom:36px;display:grid;grid-template-columns:auto auto auto;border-top:3px solid rgba(255,255,255,.55);border-left:3px solid rgba(255,255,255,.55);font:700 19px/1 J;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.tb div{padding:16px 20px;border-right:2px solid rgba(255,255,255,.35)}
+.tb div:last-child{border-right:0}
+.tb img{height:22px;display:block}
+.kick{font:800 26px/1 J;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+h1{font:800 100px/1.02 J;letter-spacing:-.035em;margin-top:26px}
+h2{font:800 78px/1.05 J;letter-spacing:-.03em;margin-top:22px}
+h1 q,h2 q{quotes:"«" "»";color:var(--white)}
+h1 q::before,h1 q::after,h2 q::before,h2 q::after{color:var(--amber)}
+.hl{color:var(--amber)}
+.plan{display:block}
+.bub{align-self:flex-start;background:var(--white);color:var(--ink);font:600 46px/1.25 F;padding:30px 40px;border-radius:44px 44px 44px 12px;box-shadow:0 18px 40px -20px rgba(0,0,0,.6);display:flex;align-items:baseline;gap:22px}
+.bub small{font:600 26px/1 F;color:#6F8399}
+.agent{align-self:flex-end;background:var(--navy2);border:3px solid rgba(255,255,255,.3);color:var(--white);border-radius:44px 44px 12px 44px;max-width:860px}
+.agent b{display:block;font:800 22px/1 J;letter-spacing:.16em;color:var(--amber);margin-bottom:14px}
+.card{background:var(--white);color:var(--ink);border-radius:36px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.note{font:500 28px/1.35 F;color:rgba(255,255,255,.75)}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:20px 0;border-bottom:3px dashed #D5E2EE;font:600 38px/1.1 F}
+.row span:last-child{font:800 40px/1 J}
+.big{display:flex;justify-content:space-between;align-items:center;background:var(--amber);color:var(--ink);margin:26px -46px -40px;padding:34px 46px}
+.big span:first-child{font:800 38px/1.1 J}
+.big span:last-child{font:800 64px/1 J;letter-spacing:-.02em}
+.steps{display:flex;flex-direction:column;gap:34px;margin-top:70px}
+.step{display:grid;grid-template-columns:120px 1fr;gap:34px;align-items:center}
+.ico{width:120px;height:120px;border-radius:30px;border:4px solid var(--amber);display:grid;place-items:center;font:800 52px/1 J;color:var(--amber)}
+.step p{font:700 52px/1.15 J;letter-spacing:-.02em}
+.step p span{display:block;font:500 34px/1.3 F;color:var(--sky);margin-top:8px;letter-spacing:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:64px}
+.tile{border:4px solid var(--line);border-radius:30px;padding:40px 34px;display:flex;flex-direction:column;gap:30px;min-height:330px;justify-content:space-between}
+.tile p{font:800 46px/1.1 J;letter-spacing:-.02em}
+.slide.center{justify-content:center;padding-top:0;padding-bottom:120px}
+.cta-word{align-self:flex-start;margin-top:46px;background:var(--amber);color:var(--ink);font:800 128px/1 J;letter-spacing:-.03em;padding:34px 52px 40px;border-radius:30px}
+</style></head>
+<body>
+<div id="out"></div>
+<script>
+function plan(w = 900, h = 580, opt = {}) {
+  const st = opt.stroke || '#FFFFFF', lab = opt.label || 'rgba(255,255,255,.85)', fur = opt.fur || 'rgba(255,255,255,.45)';
+  const L = (x, y, t, s = 20) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="J" font-weight="800" font-size="${s}" letter-spacing="3" fill="${lab}">${t}</text>`;
+  return `<svg class="plan" viewBox="0 0 900 600" width="${w}" height="${h * 600 / 580}" fill="none" stroke="${st}" stroke-linecap="square">
+    <rect x="20" y="20" width="860" height="440" stroke-width="12"/>
+    <path d="M330 20 V160 M330 230 V460 M20 250 H150 M210 250 H330 M20 330 H330 M690 20 V140 M690 200 V300 M690 300 H880 M330 300 H420 M480 300 H560" stroke-width="8"/>
+    <path d="M150 250 A60 60 0 0 1 210 250 M330 160 A70 70 0 0 0 330 230 M690 140 A60 60 0 0 1 690 200 M420 300 A60 60 0 0 0 480 300" stroke-width="3" stroke-dasharray="6 6"/>
+    <path d="M90 20 H260 M90 32 H260 M400 20 H620 M400 32 H620 M880 340 V430 M868 340 V430" stroke-width="4"/>
+    <path d="M330 460 V580 H880 V460" stroke-width="5" stroke-dasharray="14 10"/>
+    <g stroke="${fur}" stroke-width="4"><rect x="60" y="70" width="190" height="140" rx="10"/><rect x="60" y="70" width="190" height="34" rx="8"/><rect x="60" y="370" width="150" height="70" rx="10"/><rect x="380" y="70" width="230" height="80" rx="16"/><circle cx="500" cy="230" r="46"/><rect x="720" y="40" width="140" height="40"/><circle cx="790" cy="250" r="24"/><rect x="720" y="230" width="34" height="56" rx="10"/></g>
+    ${L(175, 232, 'DORM. 1')}${L(175, 300, 'BAÑO', 18)}${L(250, 420, 'DORM. 2')}${L(510, 410, 'LIVING-COMEDOR')}${L(785, 120, 'COCINA')}${L(785, 400, 'BAÑO', 18)}${L(605, 530, 'TERRAZA')}
+    <path d="M20 500 V520 M330 500 V520 M20 510 H330" stroke-width="3"/>${L(175, 500, '3,40', 18)}
+  </svg>`;
+}
+const tb = (i, n) => `<div class="frame"></div><div class="tb"><div><img src="../../assets/logo-white.png" alt=""></div><div>Lámina ${i}/${n}</div><div>Esc. 1:50</div></div>`;
+const N = 7;
+const S = [];
+
+S.push(`<section class="slide">${tb(1, N)}
+  <div style="margin-top:40px">${plan(900, 560)}</div>
+  <div class="kick" style="margin-top:70px">La pregunta que todo comprador hace</div>
+  <h1><q>¿Cuánto me queda el dividendo?</q></h1>
+</section>`);
+
+S.push(`<section class="slide center">${tb(2, N)}
+  <div class="kick">Venta de departamentos</div>
+  <h2>Llegan a cualquier hora</h2>
+  <div style="display:flex;flex-direction:column;gap:30px;margin-top:70px">
+    <div class="bub">¿Y el dividendo? <small>23:40</small></div>
+    <div class="bub" style="margin-left:80px">¿Cuánto es el pie? <small>23:41</small></div>
+    <div class="bub" style="margin-left:160px">¿Con qué renta califico? <small>23:43</small></div>
+  </div>
+  <h2 style="margin-top:90px;font-size:66px">Si respondes <span class="hl">mañana</span>, ya cotizó en otro proyecto.</h2>
+</section>`);
+
+S.push(`<section class="slide">${tb(3, N)}
+  <div class="kick">Ejemplo con datos ficticios</div>
+  <div class="card" style="margin-top:40px">
+    <div style="background:#E3F0FA;padding:30px 40px 10px;position:relative">${plan(920, 400, { stroke: '#1C4E7A', label: '#1C4E7A', fur: 'rgba(28,78,122,.35)' })}
+      <span style="position:absolute;top:26px;left:26px;background:var(--amber);font:800 26px/1 J;letter-spacing:.12em;padding:12px 18px;border-radius:10px;color:var(--ink)">VENTA</span></div>
+    <div style="padding:34px 46px 40px">
+      <div style="font:800 54px/1.1 J;letter-spacing:-.02em">Depto 2D2B · Ñuñoa</div>
+      <div style="display:flex;gap:30px;margin-top:20px;font:600 32px/1 F;color:#47627D"><span>58 m²</span><span>2 dorm.</span><span>2 baños</span><span>1 est.</span></div>
+      <div style="font:800 64px/1 J;margin-top:28px;color:#0F3557">4.890 UF</div>
+    </div>
+  </div>
+  <div class="bub" style="margin-top:46px">¿Cuánto me quedaría el dividendo? <small>23:40</small></div>
+</section>`);
+
+S.push(`<section class="slide center">${tb(4, N)}
+  <div class="bub agent" style="margin-top:10px"><span><b>AGENTE IA · 23:40</b>Con 20% de pie, tu dividendo referencial es de unas 21,7 UF al mes.</span></div>
+  <div class="card" style="margin-top:44px;padding:40px 46px">
+    <div style="font:800 26px/1 J;letter-spacing:.16em;color:#47627D;margin-bottom:10px">SIMULACIÓN REFERENCIAL</div>
+    <div class="row"><span>Precio</span><span>4.890 UF</span></div>
+    <div class="row"><span>Pie 20%</span><span>978 UF</span></div>
+    <div class="row"><span>Crédito · 25 años</span><span>3.912 UF</span></div>
+    <div class="row" style="border-bottom:0"><span>Tasa referencial</span><span>4,5% anual</span></div>
+    <div class="big"><span>Dividendo<br>sin seguros</span><span>≈ 21,7 UF</span></div>
+  </div>
+  <p class="note" style="margin-top:70px">Cada banco define la tasa y las condiciones finales. El agente lo aclara siempre.</p>
+</section>`);
+
+S.push(`<section class="slide center">${tb(5, N)}
+  <div class="kick">Y sigue la conversación</div>
+  <h2>Califica y agenda</h2>
+  <div class="steps">
+    <div class="step"><div class="ico">1</div><p>¿Tienes el pie?<span>“Sí, ahorrado.”</span></p></div>
+    <div class="step"><div class="ico">2</div><p>¿Crédito preaprobado?<span>“Lo estoy tramitando.”</span></p></div>
+    <div class="step"><div class="ico">3</div><p>Visita al piloto<span>Sábado 11:00, con tu ejecutiva.</span></p></div>
+  </div>
+</section>`);
+
+const icon = (d) => `<svg width="86" height="86" viewBox="0 0 48 48" fill="none" stroke="#FFC857" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+S.push(`<section class="slide center">${tb(6, N)}
+  <div class="kick">Al instante y a cualquier hora</div>
+  <h2>Lo que tu agente responde</h2>
+  <div class="tiles">
+    <div class="tile">${icon('<path d="M8 22 L24 8 L40 22 V40 H8 Z"/><path d="M18 40 V28 H30 V40"/>')}<p>Dividendo referencial</p></div>
+    <div class="tile">${icon('<rect x="8" y="10" width="32" height="30" rx="3"/><path d="M8 18 H40 M16 6 V12 M32 6 V12 M16 26 H22 M26 26 H32 M16 32 H22"/>')}<p>Pie en cuotas</p></div>
+    <div class="tile">${icon('<rect x="6" y="12" width="36" height="24" rx="4"/><circle cx="24" cy="24" r="6"/><path d="M12 18 V30 M36 18 V30"/>')}<p>Renta requerida</p></div>
+    <div class="tile">${icon('<path d="M14 6 H30 L38 14 V42 H14 Z"/><path d="M30 6 V14 H38 M20 24 H32 M20 30 H32 M20 36 H28"/>')}<p>Gastos operacionales</p></div>
+  </div>
+</section>`);
+
+S.push(`<section class="slide" style="justify-content:flex-start;padding-top:230px">${tb(7, N)}
+  <div style="position:absolute;right:-120px;bottom:30px;opacity:.3">${plan(700, 450)}</div>
+  <h2 style="margin-top:0;font-size:72px">¿Quieres ver cómo funciona en tu proyecto?</h2>
+  <div class="cta-word">DIVIDENDO</div>
+  <p style="font:500 44px/1.35 F;margin-top:46px;color:rgba(255,255,255,.9)">Comenta la palabra y te lo mostramos por mensaje.</p>
+</section>`);
+
+document.getElementById('out').innerHTML = S.join('');
+</script>
+</body></html>
