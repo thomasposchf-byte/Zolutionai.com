@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Crumbs from '../components/Crumbs.astro';
 import { SITE } from '../data/site.mjs';
 import { breadcrumb } from '../lib/schema.mjs';
-// BORRADOR: completar el plazo de conservación y revisar con un abogado.
+// Revisar con un abogado.
 ---
 <Base
   title="Política de privacidad | Zolutions AI"
@@ -30,13 +30,14 @@ import { breadcrumb } from '../lib/schema.mjs';
         <ul>
           <li>Los que nos entregas en formularios o en el chat: nombre, empresa, email o WhatsApp y tu mensaje.</li>
           <li>El contenido de tus conversaciones con nuestro agente de IA.</li>
-          <li>Datos de navegación mediante cookies analíticas (Google Analytics), solo si las aceptas.</li>
+          <li>{SITE.metaPixel ? 'Datos de navegación mediante cookies de analítica (Google Analytics) y de publicidad (píxel de Meta), solo si las aceptas.' : 'Datos de navegación mediante cookies analíticas (Google Analytics), solo si las aceptas.'}</li>
         </ul>
         <h2>3. Para qué los usamos</h2>
         <ul>
           <li>Responder tus consultas y contactarte.</li>
           <li>Preparar las propuestas comerciales que nos pidas.</li>
           <li>Mejorar el sitio y las respuestas del agente.</li>
+          {SITE.metaPixel && <li>Medir el resultado de nuestros anuncios en Facebook e Instagram.</li>}
         </ul>
         <p>No vendemos tus datos ni los usamos para fines distintos a los indicados.</p>
         <h2>4. Agente de IA</h2>
@@ -44,13 +45,13 @@ import { breadcrumb } from '../lib/schema.mjs';
         <h2>5. Con quién los compartimos</h2>
         <p>Solo con proveedores que nos prestan servicios para operar el sitio (alojamiento web, inteligencia artificial, analítica, mensajería y correo), bajo obligación de confidencialidad.</p>
         <h2>6. Cuánto tiempo los guardamos</h2>
-        <p>Mientras gestionamos tu consulta y hasta [plazo] después del último contacto, salvo que la ley exija otro plazo.</p>
+        <p>Mientras gestionamos tu consulta y hasta 24 meses después del último contacto, salvo que la ley exija otro plazo.</p>
         <h2>7. Tus derechos</h2>
         <p>Según la Ley 21.719 sobre protección de datos personales, puedes pedir acceso, rectificación, supresión, oposición, portabilidad y bloqueo de tus datos desde el <a href="/contacto">formulario de contacto</a>. Te responderemos en los plazos que fija la ley.</p>
         <h2>8. Cookies</h2>
-        <p>Usamos cookies analíticas solo si las aceptas en el aviso del sitio. Puedes cambiar tu decisión en cualquier momento desde el enlace "Cookies" al pie de página.</p>
+        <p>Usamos cookies {SITE.metaPixel ? 'de analítica y publicidad' : 'analíticas'} solo si las aceptas en el aviso del sitio. Puedes cambiar tu decisión en cualquier momento desde el enlace "Cookies" al pie de página.</p>
         <h2>9. Cambios</h2>
-        <p>Publicaremos aquí cualquier cambio a esta política. Última actualización: 29 de noviembre de 2026.</p>
+        <p>Publicaremos aquí cualquier cambio a esta política. Última actualización: 30 de noviembre de 2026.</p>
       </div>
     </div>
   </section>

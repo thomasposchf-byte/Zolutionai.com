@@ -11,6 +11,8 @@ export const SITE = {
   place: 'Santiago de Chile',
   country: 'CL',
   ga4: 'G-Z2L62JSLEH',
+  // ID del conjunto de datos (píxel) de Meta. Es público. Vacío = píxel apagado.
+  metaPixel: '',
 };
 
 // Plan Básico de Vendedor IA (único precio publicado).

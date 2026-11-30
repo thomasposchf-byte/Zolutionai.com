@@ -28,7 +28,7 @@ const canonical = path === '/' ? `${SITE.url}/` : `${SITE.url}${path}`;
 const graph = { '@context': 'https://schema.org', '@graph': [...baseGraph({ path, title, description }), ...schema] };
 ---
 <!doctype html>
-<html lang="es-CL" data-ga={SITE.ga4}>
+<html lang="es-CL" data-ga={SITE.ga4} data-meta={SITE.metaPixel || undefined}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -64,7 +64,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [...baseGraph({ path
   <Footer />
   <Chat pageName={pageName} chips={chips} nudge={nudge} />
   <div class="cookie" id="cookieBanner" hidden role="dialog" aria-label="Preferencias de cookies">
-    <p>Usamos cookies analíticas para entender qué páginas sirven más. Solo se activan si las aceptas. Detalles en nuestra <a href="/privacidad">política de privacidad</a>.</p>
+    <p>{SITE.metaPixel ? 'Usamos cookies de analítica y publicidad para entender qué páginas sirven más y medir nuestros anuncios.' : 'Usamos cookies analíticas para entender qué páginas sirven más.'} Solo se activan si las aceptas. Detalles en nuestra <a href="/privacidad">política de privacidad</a>.</p>
     <div class="r">
       <button class="btn btn-secondary btn-sm" type="button" id="cookieReject">Rechazar</button>
       <button class="btn btn-primary btn-sm" type="button" id="cookieAccept">Aceptar</button>

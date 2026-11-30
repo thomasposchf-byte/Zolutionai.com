@@ -72,5 +72,5 @@ node scripts/make-images.mjs   # regenera og.png e íconos
 
 ## Pendientes antes de publicar
 
-- [ ] Completar la política de privacidad (plazo de conservación) y revisarla con un abogado
+- [ ] Revisar la política de privacidad con un abogado
 - [ ] Resultados medibles de Driver Assist AI y BudaFit para sumarlos a los casos (si existen)
