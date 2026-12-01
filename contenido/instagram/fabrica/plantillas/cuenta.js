@@ -12,8 +12,21 @@ FABRICA.PLANTILLAS.cuenta = (S, P, U) => {
   const fmt = (n) => Math.round(n).toLocaleString('es-CL');
   const cardFill = P.dark ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.88)';
 
+  const sonidos = [
+    { t: 0.3, s: 'tick', dur: H1 - 0.3 },
+    { t: E0 - 0.05, s: 'whoosh' },
+    ...sup.map((_, i) => ({ t: E0 + 0.5 + i * 1.0, s: 'pop', n: i + 1 })),
+    { t: E1 + 0.3, s: 'count', dur: 1.7 },
+    { t: E1 + 2.0, s: 'ding' },
+    { t: N1, s: 'whoosh' }, { t: N1 + 0.15, s: 'pop', n: 5 },
+    { t: G1 - 0.05, s: 'whoosh' }, { t: G1 + 0.1, s: 'tada' },
+  ];
+  const secciones = [{ t: 0, modo: 'pulso' }, { t: N1, modo: 'brillante' }, { t: G1, modo: 'cierre' }];
+
   return {
     duration: END,
+    sonidos,
+    secciones,
     cover: 2.0,
     render(t) {
       let svg = '', html = '';

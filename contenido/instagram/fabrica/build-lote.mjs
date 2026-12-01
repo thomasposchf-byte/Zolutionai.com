@@ -50,6 +50,7 @@ async function renderReel(browser, r) {
   const falla = await page.evaluate(() => window.FALLA);
   if (falla || errs.length) throw new Error(`${r.id}: ${falla || errs.join(' | ')}`);
   const duration = await page.evaluate(() => window.DURATION);
+  writeFileSync(join(dir, 'sonidos.json'), JSON.stringify(await page.evaluate(() => window.SONIDOS)));
   const cover = await page.evaluate(() => window.COVER_AT);
   const frames = Math.round(duration * FPS);
 

@@ -23,8 +23,22 @@ FABRICA.PLANTILLAS['antes-despues'] = (S, P, U) => {
     return { svg, html };
   };
 
+  const sonidos = [
+    { t: 0.3, s: 'pop' },
+    { t: A0 + 0.1, s: 'whoosh' },
+    ...A.map((_, i) => ({ t: A0 + 0.7 + i * 0.75, s: 'thud' })),
+    { t: A0 + 0.6, s: 'tick', dur: A1 - A0 - 0.6 },
+    { t: A1 - 0.1, s: 'swoop' },
+    { t: D0 + 0.25, s: 'ding' },
+    ...D.map((_, i) => ({ t: D0 + 0.9 + i * 0.75, s: 'check' })),
+    { t: D1 - 0.05, s: 'whoosh' }, { t: D1 + 0.1, s: 'tada' },
+  ];
+  const secciones = [{ t: 0, modo: 'tenso' }, { t: A1 - 0.1, modo: 'brillante' }, { t: D1, modo: 'cierre' }];
+
   return {
     duration: END,
+    sonidos,
+    secciones,
     cover: 2.0,
     render(t) {
       let svg = '', html = '';

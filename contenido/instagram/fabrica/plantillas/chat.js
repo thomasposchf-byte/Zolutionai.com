@@ -47,8 +47,20 @@ FABRICA.PLANTILLAS.chat = (S, P, U) => {
       ${check(52, 46, 28, '#23A26D')}<text x="98" y="58" font-family="J" font-weight="800" font-size="36" fill="#15141B">${xml(text)}</text></g>`;
   };
 
+  const sonidos = [
+    ...notifs.map((_, i) => ({ t: 0.7 + i * 0.4, s: 'notif', n: i })),
+    { t: H1, s: 'whoosh' },
+    ...items.flatMap((m) => (m.typing != null ? [{ t: m.typing, s: 'typing', dur: m.at - m.typing }, { t: m.at, s: 'msg_out' }] : [{ t: m.at, s: 'msg_in' }])),
+    { t: chatEnd, s: 'whoosh' },
+    ...(S.logros || []).slice(0, 2).map((_, i) => ({ t: chatEnd + 0.9 + i * 0.4, s: 'check' })),
+    { t: R - 0.05, s: 'whoosh' }, { t: R + 0.1, s: 'tada' },
+  ];
+  const secciones = [{ t: 0, modo: 'suave' }, { t: R, modo: 'cierre' }];
+
   return {
     duration: END,
+    sonidos,
+    secciones,
     cover: 2.2,
     render(t) {
       let svg = '', html = '';

@@ -1,4 +1,5 @@
 User-agent: *
+Disallow: /ig/
 Allow: /
 Disallow: /__forms.html
 Disallow: /gracias

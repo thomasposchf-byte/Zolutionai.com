@@ -12,8 +12,18 @@ FABRICA.PLANTILLAS.lista = (S, P, U) => {
   const C = cur, CE = S.conclusion ? C + 2.8 : C, END = CE + 3.4;
   const card = '#FFFFFF';
 
+  const sonidos = [
+    { t: 0.25, s: 'pop' },
+    ...items.flatMap((_, i) => [{ t: T[i].a, s: 'whoosh' }, { t: T[i].a + 0.2, s: 'pop', n: i + 1 }]),
+    ...(S.conclusion ? [{ t: C, s: 'whoosh' }, { t: C + 0.25, s: 'check' }] : []),
+    { t: CE - 0.05, s: 'whoosh' }, { t: CE + 0.1, s: 'tada' },
+  ];
+  const secciones = [{ t: 0, modo: 'alegre' }, { t: CE, modo: 'cierre' }];
+
   return {
     duration: END,
+    sonidos,
+    secciones,
     cover: 2.0,
     render(t) {
       let svg = '', html = '';

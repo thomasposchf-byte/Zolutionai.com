@@ -145,6 +145,7 @@ function start(S) {
   const inst = PLANTILLAS[S.formato](S, P, U);
   window.DURATION = Math.round(inst.duration * 10) / 10;
   window.COVER_AT = inst.cover;
+  window.SONIDOS = { duracion: window.DURATION, secciones: inst.secciones || [], eventos: inst.sonidos || [] };
   const stage = document.getElementById('stage'), ov = document.getElementById('ov');
   const wm = `<img class="wm" src="${window.ROOT}assets/${P.dark ? 'logo-white' : 'logo'}.png" alt="">`;
   window.render = (t) => {

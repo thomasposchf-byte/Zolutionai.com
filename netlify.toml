@@ -25,3 +25,10 @@
   for = "/__forms.html"
   [headers.values]
     X-Robots-Tag = "noindex"
+
+# Videos y portadas que Instagram descarga para publicar: públicos, pero fuera de Google.
+[[headers]]
+  for = "/ig/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Cache-Control = "public, max-age=3600"
