@@ -1,0 +1,7 @@
+---
+interface Props { label?: string }
+const { label = 'Zolutions AI, inicio' } = Astro.props;
+---
+<a class="brand" href="/" aria-label={label}>
+  <img src="/logo.png" alt="Zolutions AI" width="217" height="30" />
+</a>
