@@ -62,7 +62,23 @@ export function crearApi({ host = 'graph.instagram.com', version = 'v27.0', user
     }
     return json;
   }
-  return { get: (p, q) => llamar('GET', p, q), post: (p, b) => llamar('POST', p, b) };
+  return { userId, get: (p, q) => llamar('GET', p, q), post: (p, b) => llamar('POST', p, b) };
+}
+
+// Con tokens de inicio de sesión unificado (o de Facebook), `me` no es la cuenta de Instagram: hay que buscar su id.
+export async function descubrirCuenta(api, usuarioPreferido = '') {
+  const intentos = [
+    async () => (await api.get('me/assigned_instagram_accounts', { fields: 'id,username' })).data || [],
+    async () => { const r = await api.get('me', { fields: 'instagram_business_account{id,username}' }); return r.instagram_business_account ? [r.instagram_business_account] : []; },
+    async () => ((await api.get('me/accounts', { fields: 'instagram_business_account{id,username}' })).data || []).map((p) => p.instagram_business_account).filter(Boolean),
+  ];
+  for (const intento of intentos) {
+    try {
+      const cuentas = await intento();
+      if (cuentas.length) return cuentas.find((c) => c.username === usuarioPreferido) || cuentas[0];
+    } catch { /* se prueba la siguiente forma */ }
+  }
+  return null;
 }
 
 // Renueva un token de larga duración de Instagram (válido 60 días; debe tener al menos 24 horas).
@@ -113,7 +129,7 @@ export async function paso({ calendario, estado, now = Date.now(), api, avisar, 
 
   // 1. Conexión con Instagram (una vez).
   if (!estado.activadoEn) {
-    try { estado.usuario = (await api.get('me', { fields: 'username' })).username || ''; }
+    try { estado.usuario = (await api.get(api.userId || 'me', { fields: 'username' })).username || ''; }
     catch (e) {
       await errorAviso('Instagram: no se pudo conectar', `La conexión falló: ${e.message}. Revisa el token en Netlify (variable IG_ACCESS_TOKEN) y que la cuenta sea profesional.`);
       return { ...r, conectado: false };

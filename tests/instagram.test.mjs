@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { paso, horaDe, zonedToUtc, sumarDias, crearApi, ADELANTO, TOLERANCIA } from '../src/lib/instagram.mjs';
+import { paso, horaDe, zonedToUtc, sumarDias, crearApi, descubrirCuenta, ADELANTO, TOLERANCIA } from '../src/lib/instagram.mjs';
 
 const ZONA = 'America/Santiago';
 const chile = (fecha, hhmm) => zonedToUtc(fecha, hhmm, ZONA);
@@ -197,4 +197,23 @@ test('el calendario real del lote 1 se publica completo, a su hora y sin duplica
   }
   assert.equal(avisos.filter((a) => a.tipo === 'error').length, 0);
   assert.equal(real.items.filter((i) => i.tipo === 'prueba' && posts(api, 'media').some((b) => b.video_url?.endsWith(`${i.id.split('/')[1]}.mp4`) && b.trial_params)).length, real.items.filter((i) => i.tipo === 'prueba').length, 'todos los de prueba llevan trial_params');
+});
+
+test('descubrirCuenta: token unificado, de página y de usuario; prefiere el usuario pedido', async () => {
+  const unificado = { async get(p) { if (p === 'me/assigned_instagram_accounts') return { data: [{ id: '1', username: 'otra' }, { id: '2', username: 'zolutions.ai' }] }; throw new Error('no'); } };
+  assert.deepEqual(await descubrirCuenta(unificado, 'zolutions.ai'), { id: '2', username: 'zolutions.ai' });
+  assert.deepEqual(await descubrirCuenta(unificado), { id: '1', username: 'otra' });
+  const pagina = { async get(p) { if (p === 'me') return { instagram_business_account: { id: '9', username: 'z' } }; throw new Error('no'); } };
+  assert.equal((await descubrirCuenta(pagina)).id, '9');
+  const usuario = { async get(p) { if (p === 'me/accounts') return { data: [{ id: 'pg' }, { id: 'pg2', instagram_business_account: { id: '7', username: 'z' } }] }; throw new Error('no'); } };
+  assert.equal((await descubrirCuenta(usuario)).id, '7');
+  assert.equal(await descubrirCuenta({ async get() { throw new Error('no'); } }), null);
+});
+
+test('la conexión se verifica con el id de la cuenta cuando la API lo trae', async () => {
+  const vistos = [];
+  const api = { userId: '178', async get(p, q) { vistos.push(p); return p === '178' ? { username: 'zolutions.ai' } : {}; }, async post() { return { id: 'x' }; } };
+  const estado = {}, avisos = [];
+  await paso({ calendario: cal([reel('01', 'feed', 1, '13:00')]), estado, now: chile('2026-12-01', '08:00'), api, avisar: async (a) => avisos.push(a), base });
+  assert.equal(vistos[0], '178'); assert.equal(estado.usuario, 'zolutions.ai');
 });

@@ -3,15 +3,15 @@
 //
 // Variables de entorno en Netlify (las pone el dueño de la cuenta, nunca en el código ni en el chat):
 //   IG_ACCESS_TOKEN  token de larga duración de la cuenta de Instagram (obligatoria)
-//   IG_USER_ID       id de la cuenta de Instagram; si falta se usa "me" (opcional)
-//   IG_HOST          graph.instagram.com (por defecto) o graph.facebook.com según el tipo de inicio de sesión
+//   IG_USER_ID       id de la cuenta de Instagram (opcional: si falta, se busca solo con el token)
+//   IG_HOST          graph.facebook.com (por defecto, inicio de sesión unificado o de Facebook) o graph.instagram.com (inicio de sesión de Instagram)
 //   IG_API_VERSION   versión de la API de Meta (por defecto v27.0)
 //   IG_DRY_RUN       "1" simula todo sin llamar a Meta ni publicar (usa su propio estado)
 
 import { createHash } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import calendario from '../../src/data/ig-calendario.json';
-import { crearApi, enviarAviso, paso, refrescarToken } from '../../src/lib/instagram.mjs';
+import { crearApi, descubrirCuenta, enviarAviso, paso, refrescarToken } from '../../src/lib/instagram.mjs';
 import { SITE } from '../../src/data/site.mjs';
 
 const env = (k) => (globalThis.Netlify?.env?.get(k) ?? process.env[k] ?? '').trim();
@@ -36,7 +36,7 @@ export default async () => {
   };
 
   // Token: el de la variable de entorno, o el renovado (Meta lo vence a los 60 días; se renueva a los 30).
-  const host = env('IG_HOST') || 'graph.instagram.com';
+  const host = env('IG_HOST') || 'graph.facebook.com';
   const huella = createHash('sha256').update(token0).digest('hex').slice(0, 16);
   let info = await store.get('token', { type: 'json' });
   if (!info || info.huella !== huella) info = { huella, renovado: null, desde: Date.now() };
@@ -56,7 +56,31 @@ export default async () => {
   await store.setJSON('token', info);
 
   const estado = (await store.get('estado', { type: 'json' })) || {};
-  const api = dry ? apiSimulada() : crearApi({ host, version: env('IG_API_VERSION') || 'v27.0', userId: env('IG_USER_ID') || 'me', token });
+  let api;
+  if (dry) api = apiSimulada();
+  else {
+    const conexion = { host, version: env('IG_API_VERSION') || 'v27.0', token };
+    let userId = env('IG_USER_ID') || (host === 'graph.instagram.com' ? 'me' : '');
+    if (!userId) {
+      // Con el token unificado o de Facebook, `me` no es la cuenta de Instagram: se busca una vez y se guarda.
+      let cuenta = await store.get('cuenta', { type: 'json' });
+      if (!cuenta || cuenta.huella !== huella) {
+        const hallada = await descubrirCuenta(crearApi({ ...conexion, userId: 'me' }), 'zolutions.ai');
+        cuenta = hallada ? { ...hallada, huella } : null;
+        if (cuenta) await store.setJSON('cuenta', cuenta);
+      }
+      if (!cuenta) {
+        if (Date.now() - (info.avisoCuenta || 0) > DIA) {
+          info.avisoCuenta = Date.now(); await store.setJSON('token', info);
+          await avisar({ asunto: 'Instagram: no encuentro la cuenta con este token', mensaje: 'El token no trae ninguna cuenta de Instagram. Revisa que @zolutions.ai esté agregada como tester, que hayas aceptado la invitación en Instagram y que el token se haya generado después.', tipo: 'error' }).catch(() => {});
+        }
+        console.log('ig: el token no trae ninguna cuenta de Instagram');
+        return;
+      }
+      userId = cuenta.id;
+    }
+    api = crearApi({ ...conexion, userId });
+  }
   const r = await paso({ calendario, estado, api, avisar, guardar: () => store.setJSON('estado', estado), base: `${SITE.url}/` });
   console.log('ig', dry ? '(simulacro)' : '', JSON.stringify(r));
 };
