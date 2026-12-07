@@ -12,7 +12,7 @@ const LIMITS = { messages: 30, chars: 2000, total: 24000, page: 80 };
 
 export const SERVICE_NAMES = ['Vendedor IA Básico', 'Vendedor IA Avanzado', ...SOLUTIONS.map((s) => s.name), 'Por definir'];
 
-function knowledge() {
+export function knowledge() {
   const sols = SOLUTIONS.map((s) => `- ${s.name} (página: ${s.key}). ${s.lead}${s.incluye ? ` Incluye: ${s.incluye.join('; ')}.` : ''} Plazo típico: ${s.plazo}.`).join('\n');
   const vend = VENDEDOR.map(([, t, d]) => `${t}: ${d}`).join(' ');
   const build = BUILD.map(([, t, d]) => `${t}: ${d}`).join(' ');

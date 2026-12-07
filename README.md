@@ -70,6 +70,22 @@ node scripts/make-images.mjs   # regenera og.png e íconos
 - `ZOE_EFFORT`: cuánto piensa el modelo antes de responder, por defecto `low`.
 - `ALLOWED_ORIGINS`: dominios extra desde donde se permite usar el chat. Las vistas previas `*.netlify.app` ya están permitidas.
 
+## Zoe en Instagram (comentarios y mensajes directos)
+
+Meta avisa a `/api/instagram/webhook` (`netlify/functions/ig-webhook.mjs`). Ese receptor verifica la firma y pasa los eventos a
+`ig-agente-background.mjs`, que usa `src/lib/ig-agente.mjs` para responder. `ig-agente-suscribir.mjs` (cada hora) suscribe la cuenta a
+los avisos y borra conversaciones de más de 30 días.
+
+Variables en Netlify (secretas, solo en Production):
+- `META_APP_SECRET`: clave secreta de la app de Meta (Configuración de la app → Básica).
+- `IG_VERIFY_TOKEN`: texto inventado; se pega igual en Meta al registrar la dirección del webhook.
+- `IG_AGENTE_MODO`: `apagado`, `prueba` (por defecto: redacta, no envía y manda el borrador por correo) o `activo`.
+- `IG_ACCESS_TOKEN`: el mismo token que usa el publicador.
+
+En Meta: Instagram → API setup with Unified login → webhooks: dirección `https://zolutionsai.com/api/instagram/webhook`, el token de
+verificación y los campos `comments` y `messages`. En modo desarrollo solo llegan avisos de personas con rol en la app; para clientes
+reales hace falta Acceso avanzado (revisión de Meta).
+
 ## Pendientes antes de publicar
 
 - [ ] Revisar la política de privacidad con un abogado
