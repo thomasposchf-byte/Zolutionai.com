@@ -45,23 +45,40 @@ export function verificarSuscripcion(params, esperado) {
 export function normalizar(payload) {
   const out = [];
   if (!payload || payload.object !== 'instagram' || !Array.isArray(payload.entry)) return out;
+  // Un mensaje directo puede llegar en `messaging` (formato clásico) o en `changes` con field "messages" (formato de las pruebas de Meta).
+  const dm = (m, mi) => {
+    const msg = m?.message;
+    if (!msg || msg.is_echo || msg.is_deleted || !msg.mid) return;
+    if (String(m.sender?.id) === mi) return;
+    const texto = msg.text ? String(msg.text) : '(Envió una imagen, un audio o un archivo que no puedo ver)';
+    out.push({ tipo: 'dm', id: String(msg.mid), texto, deId: String(m.sender?.id || ''), usuario: '', miId: mi });
+  };
   for (const e of payload.entry) {
     const mi = String(e.id || '');
     for (const ch of e.changes || []) {
+      if (ch.field === 'messages') { dm(ch.value, mi); continue; }
       if (ch.field !== 'comments') continue;
       const v = ch.value || {};
       if (!v.id || !v.text || v.parent_id || String(v.from?.id) === mi) continue;
       out.push({ tipo: 'comentario', id: String(v.id), texto: String(v.text), deId: String(v.from?.id || ''), usuario: v.from?.username || '', mediaId: v.media?.id ? String(v.media.id) : '', miId: mi });
     }
-    for (const m of e.messaging || []) {
-      const msg = m.message;
-      if (!msg || msg.is_echo || msg.is_deleted || !msg.mid) continue;
-      if (String(m.sender?.id) === mi) continue;
-      const texto = msg.text ? String(msg.text) : '(Envió una imagen, un audio o un archivo que no puedo ver)';
-      out.push({ tipo: 'dm', id: String(msg.mid), texto, deId: String(m.sender?.id || ''), usuario: '', miId: mi });
-    }
+    for (const m of e.messaging || []) dm(m, mi);
   }
   return out;
+}
+
+// Radiografía de un aviso para los registros: conserva los nombres de los campos y los true/false, y reemplaza cada texto
+// y número por su largo. Así se ve qué mandó Meta sin guardar mensajes ni identificadores de nadie.
+export function formaDelAviso(valor, profundidad = 0) {
+  if (valor === null || valor === undefined) return valor;
+  if (typeof valor === 'boolean') return valor;
+  if (typeof valor === 'string') return `str(${valor.length})`;
+  if (typeof valor === 'number') return `num(${String(valor).length})`;
+  if (profundidad >= 6) return '…';
+  if (Array.isArray(valor)) return valor.slice(0, 5).map((v) => formaDelAviso(v, profundidad + 1));
+  const o = {};
+  for (const k of Object.keys(valor).slice(0, 25)) o[k] = formaDelAviso(valor[k], profundidad + 1);
+  return o;
 }
 
 // ---------- Palabra clave ----------

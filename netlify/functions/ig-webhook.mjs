@@ -6,7 +6,7 @@
 // igual en Meta), IG_AGENTE_MODO (apagado | prueba | activo; por defecto prueba).
 
 import { SITE } from '../../src/data/site.mjs';
-import { firmaInterna, firmaValida, modoActual, normalizar, verificarSuscripcion } from '../../src/lib/ig-agente.mjs';
+import { firmaInterna, firmaValida, formaDelAviso, modoActual, normalizar, verificarSuscripcion } from '../../src/lib/ig-agente.mjs';
 
 const env = (k) => (globalThis.Netlify?.env?.get(k) ?? process.env[k] ?? '').trim();
 const texto = (body, status = 200) => new Response(body, { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
@@ -27,6 +27,8 @@ export default async (req) => {
   let payload;
   try { payload = JSON.parse(raw); } catch { return texto('JSON inválido', 400); }
   const eventos = normalizar(payload);
+  // Registro sin datos personales: qué trajo el aviso (solo campos y largos) y cuántos eventos útiles salieron.
+  console.log('ig-webhook', JSON.stringify({ eventos: eventos.length, tipos: eventos.map((e) => e.tipo), forma: formaDelAviso(payload) }).slice(0, 3500));
   if (!eventos.length) return texto('sin eventos');
 
   const cuerpo = JSON.stringify({ eventos });

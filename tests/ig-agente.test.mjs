@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import {
-  firmaValida, firmaInterna, firmaInternaValida, verificarSuscripcion, normalizar, palabraClave, modoActual,
+  firmaValida, firmaInterna, firmaInternaValida, verificarSuscripcion, normalizar, formaDelAviso, palabraClave, modoActual,
   procesarEvento, limpiarAntiguos, promptIG, RESPUESTA_PUBLICA_CLAVE, TEXTOS_CLAVE,
 } from '../src/lib/ig-agente.mjs';
 
@@ -79,6 +79,27 @@ test('normalizar: comentarios y mensajes, sin ecos, sin lo propio ni respuestas 
   assert.match(ev[2].texto, /imagen/);
   assert.deepEqual(normalizar({ object: 'page', entry: [] }), []);
   assert.deepEqual(normalizar(null), []);
+});
+
+test('normalizar: acepta el mensaje directo en el formato "changes/messages" (el de las pruebas de Meta)', () => {
+  const payload = { object: 'instagram', entry: [{ id: '111', changes: [
+    { field: 'messages', value: { sender: { id: '777' }, recipient: { id: '111' }, message: { mid: 'z1', text: 'hola' } } },
+    { field: 'messages', value: { sender: { id: '111' }, recipient: { id: '777' }, message: { mid: 'z2', text: 'eco', is_echo: true } } },
+    { field: 'messages', value: { sender: { id: '777' }, recipient: { id: '111' }, read: { mid: 'z1' } } },
+  ] }] };
+  assert.deepEqual(normalizar(payload).map((e) => `${e.tipo}:${e.id}:${e.deId}`), ['dm:z1:777']);
+});
+
+test('formaDelAviso: deja campos y true/false, y borra textos y números (sin datos personales)', () => {
+  const payload = { object: 'instagram', entry: [{ id: '17841400000000000', time: 1796608021, messaging: [
+    { sender: { id: '999888777' }, recipient: { id: '17841400000000000' }, message: { mid: 'abcdef', text: 'mi número es 555', is_echo: false } },
+  ] }] };
+  const forma = formaDelAviso(payload);
+  assert.deepEqual(forma.entry[0].messaging[0].message, { mid: 'str(6)', text: 'str(16)', is_echo: false });
+  assert.equal(forma.entry[0].time, 'num(10)');
+  const txt = JSON.stringify(forma);
+  assert.ok(!txt.includes('555') && !txt.includes('999888777') && !txt.includes('abcdef'));
+  assert.equal(formaDelAviso(null), null);
 });
 
 test('palabra clave: sin tildes ni mayúsculas, solo como palabra completa', () => {
