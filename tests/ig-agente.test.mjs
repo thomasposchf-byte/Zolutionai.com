@@ -235,3 +235,23 @@ test('instrucciones de Zoe: IA declarada, sin teléfono ni correo, con la agenda
   assert.match(p, /Eres una IA/); assert.match(p, /avisar_a_thomas/); assert.match(p, /calendar\.app\.google/);
   assert.ok(!/@zolutionsai|contacto@|\+56 ?9/.test(p));
 });
+
+test('diagnosticar: reúne suscripción, mensajes y permisos del token; cada prueba falla por separado y no filtra claves', async () => {
+  const { diagnosticar } = await import('../src/lib/ig-conexion.mjs');
+  const api = {
+    async get(p) {
+      if (p.endsWith('/subscribed_apps')) return { data: [{ id: 'app1', subscribed_fields: ['comments'] }] };
+      throw new Error('(#3) falla access_token=SECRETO123 sin permiso');
+    },
+  };
+  const fetchImpl = async (url) => {
+    assert.match(String(url), /debug_token/);
+    return { ok: true, json: async () => ({ data: { type: 'SYSTEM_USER', is_valid: true, expires_at: 0, scopes: ['instagram_basic', 'instagram_manage_comments'] } }) };
+  };
+  const r = await diagnosticar({ api, userId: '111', token: 'TOKEN', host: 'graph.facebook.com', version: 'v27.0', appId: '1', secret: 's', fetchImpl });
+  assert.deepEqual(r.suscripcion, [{ app: 'app1', campos: ['comments'] }]);
+  assert.match(r.mensajes.error, /sin permiso/);
+  assert.ok(!JSON.stringify(r).includes('SECRETO123'));
+  assert.deepEqual(r.token, { tipo: 'SYSTEM_USER', valido: true, vence: 'nunca', permisos: ['instagram_basic', 'instagram_manage_comments'] });
+  assert.deepEqual((await diagnosticar({ api, userId: '111', token: 'T', host: 'h', version: 'v', fetchImpl })).token, { omitido: 'falta el id de la app o la clave secreta' });
+});
