@@ -108,7 +108,9 @@ async function crear(item, calendario, base, api) {
   const url = (p) => new URL(p, base).href;
   const body = { media_type: 'REELS', video_url: url(item.video), caption: item.caption, share_to_feed: true };
   if (item.portada) body.cover_url = url(item.portada);
-  if (item.tipo === 'prueba') body.trial_params = { graduation_strategy: calendario.graduacion || 'SS_PERFORMANCE' };
+  // Los reels de prueba (solo para no seguidores) exigen un mínimo de seguidores. Con `reelsDePrueba: false` en el calendario
+  // salen como reels normales; al volver a `true` (o quitar la clave) vuelven a ser de prueba.
+  if (item.tipo === 'prueba' && calendario.reelsDePrueba !== false) body.trial_params = { graduation_strategy: calendario.graduacion || 'SS_PERFORMANCE' };
   return { containerId: (await api.post('media', body)).id };
 }
 async function crearHijos(item, base, api) {
@@ -151,6 +153,17 @@ export async function paso({ calendario, estado, now = Date.now(), api, avisar, 
     }).catch(() => {});
   }
   await guardar();
+
+  // Reintento manual: al cambiar la clave `reintentarErrores` del calendario, lo que falló al crearse (sin contenedor ni
+  // publicación, o sea que no puede duplicarse) vuelve a pendiente, una sola vez por clave.
+  if (calendario.reintentarErrores && estado.reintentoAplicado !== calendario.reintentarErrores) {
+    for (const st of Object.values(estado.items)) {
+      if (st.estado === 'error' && !st.containerId && !st.mediaId) Object.assign(st, { estado: 'pendiente', intentos: 0, error: '' });
+    }
+    estado.reintentoAplicado = calendario.reintentarErrores;
+    estado.ultimoAvisoError = 0;
+    await guardar();
+  }
 
   // 3. Publicaciones en orden de hora.
   const lista = calendario.items

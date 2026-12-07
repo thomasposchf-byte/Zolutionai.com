@@ -1,6 +1,8 @@
 {
  "zona": "America/Santiago",
  "graduacion": "SS_PERFORMANCE",
+ "reelsDePrueba": false,
+ "reintentarErrores": "2026-12-07-sin-200-seguidores",
  "lotes": {
   "lote-01": {
    "inicio": "2026-12-01"

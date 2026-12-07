@@ -81,6 +81,39 @@ test('reel normal no lleva trial_params', async () => {
   assert.equal(posts(api, 'media')[0].trial_params, undefined);
 });
 
+test('con reelsDePrueba:false los reels de prueba salen como reels normales (sin trial_params)', async () => {
+  const c = cal([reel('01', 'prueba', 1, '09:00')], { reelsDePrueba: false });
+  const api = fakeApi(), estado = {}, at = chile('2026-12-01', '09:00');
+  await correr(c, estado, at - 22 * MIN, api);
+  const [crea] = posts(api, 'media');
+  assert.equal(crea.media_type, 'REELS'); assert.equal(crea.share_to_feed, true);
+  assert.equal(crea.trial_params, undefined);
+});
+
+test('reintentarErrores: lo que falló al crearse vuelve a pendiente una sola vez por clave y no toca lo que ya salió', async () => {
+  const items = [reel('01', 'prueba', 1, '09:00'), reel('02', 'feed', 1, '13:00')];
+  const api = fakeApi({ failCreate: 3 }), estado = {}, at = chile('2026-12-01', '09:00');
+  for (let i = 0; i < 3; i++) await correr(cal(items), estado, at - 20 * MIN + i * 10 * MIN, api);   // 3 fallos: queda "error"
+  assert.equal(estado.items['01'].estado, 'error');
+  estado.items['02'] = { estado: 'publicado', mediaId: 'ya' };
+  estado.items['03'] = { estado: 'error', containerId: 'c9' };                                          // con contenedor: no se toca
+
+  const c2 = cal(items, { reelsDePrueba: false, reintentarErrores: 'k1' });
+  await correr(c2, estado, at + 12 * MIN, api);                                                        // vuelve a pendiente y se crea
+  assert.equal(estado.reintentoAplicado, 'k1');
+  assert.equal(estado.items['01'].estado, 'creado');
+  assert.equal(estado.items['02'].estado, 'publicado');
+  assert.equal(estado.items['03'].estado, 'error');
+  const [ultimo] = posts(api, 'media').slice(-1);
+  assert.equal(ultimo.trial_params, undefined);
+
+  await correr(c2, estado, at + 22 * MIN, api);                                                        // publica
+  assert.equal(estado.items['01'].estado, 'publicado');
+  estado.items['01'] = { estado: 'error' };                                                            // misma clave: no se reintenta otra vez
+  await correr(c2, estado, at + 32 * MIN, api);
+  assert.equal(estado.items['01'].estado, 'error');
+});
+
 test('si se conecta tarde, el lote se corre por días completos', async () => {
   const c = cal([reel('01', 'prueba', 1, '09:00')]);
   const api = fakeApi(), estado = {}, avisos = [];
@@ -196,7 +229,9 @@ test('el calendario real del lote 1 se publica completo, a su hora y sin duplica
     assert.ok(st.publicadoEn >= at && st.publicadoEn - at <= 10 * MIN, `${item.id} salió fuera de hora`);
   }
   assert.equal(avisos.filter((a) => a.tipo === 'error').length, 0);
-  assert.equal(real.items.filter((i) => i.tipo === 'prueba' && posts(api, 'media').some((b) => b.video_url?.endsWith(`${i.id.split('/')[1]}.mp4`) && b.trial_params)).length, real.items.filter((i) => i.tipo === 'prueba').length, 'todos los de prueba llevan trial_params');
+  // Los de prueba llevan trial_params solo si el calendario no los desactivó (reelsDePrueba: false mientras no haya seguidores suficientes).
+  const conPrueba = posts(api, 'media').filter((b) => b.trial_params).length;
+  assert.equal(conPrueba, real.reelsDePrueba === false ? 0 : real.items.filter((i) => i.tipo === 'prueba').length, 'trial_params según reelsDePrueba');
 });
 
 test('descubrirCuenta: token unificado, de página y de usuario; prefiere el usuario pedido', async () => {
