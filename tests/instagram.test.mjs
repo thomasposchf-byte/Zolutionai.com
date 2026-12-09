@@ -11,8 +11,8 @@ const reel = (id, tipo, dia, hora) => ({ id, lote: 'l1', tipo, formato: 'reel', 
 const carrusel = { id: 'c1', lote: 'l1', tipo: 'feed', formato: 'carrusel', dia: 1, hora: '19:00', titulo: 'Carrusel', caption: 'texto c', imagenes: ['ig/l1/c-1.jpg', 'ig/l1/c-2.jpg'] };
 const cal = (items, extra = {}) => ({ zona: ZONA, graduacion: 'SS_PERFORMANCE', lotes: { l1: { inicio: '2026-12-01' } }, items, ...extra });
 
-function fakeApi({ status = 'FINISHED', failCreate = 0, failPublish = false } = {}) {
-  const calls = []; let n = 0, creates = 0;
+function fakeApi({ status = 'FINISHED', failCreate = 0, failPublish = false, publishError = null } = {}) {
+  const calls = []; let n = 0, creates = 0, pubFails = failPublish === true ? Infinity : (failPublish || 0);
   return {
     calls,
     async get(p, q) {
@@ -24,7 +24,7 @@ function fakeApi({ status = 'FINISHED', failCreate = 0, failPublish = false } = 
     async post(p, b) {
       calls.push(['POST', p, b]);
       if (p === 'media' && creates++ < failCreate) throw new Error('boom');
-      if (p === 'media_publish') { if (failPublish) throw new Error('timeout'); return { id: 'm1' }; }
+      if (p === 'media_publish') { if (publishError) throw publishError; if (pubFails-- > 0) throw new Error('The operation was aborted due to timeout'); return { id: 'm1' }; }
       return { id: `c${++n}` };
     },
   };
@@ -159,24 +159,86 @@ test('error al crear: reintenta 3 veces y luego avisa sin repetir', async () => 
   assert.ok(avisos.some((a) => /falló «Reel 01»/.test(a.asunto)));
 });
 
-test('si media_publish falla, queda "revisar" y no se reintenta (evita duplicados)', async () => {
+const errores = (avisos) => avisos.filter((a) => a.tipo === 'error');
+
+test('media_publish sin respuesta (tiempo agotado): no alarma y la próxima vuelta lo da por publicado si Meta ya lo había publicado', async () => {
+  const c = cal([reel('01', 'feed', 1, '13:00')]);
+  let enMeta = false;
+  const api = fakeApi({ failPublish: true, status: () => (enMeta ? 'PUBLISHED' : 'FINISHED') });
+  const estado = {}, avisos = [], at = chile('2026-12-01', '13:00');
+  await correr(c, estado, at - 20 * MIN, api, avisos);          // crea el contenedor
+  await correr(c, estado, at + MIN, api, avisos);                // publica: Meta no responde a tiempo
+  assert.equal(estado.items['01'].estado, 'creado');
+  assert.equal(errores(avisos).length, 0, 'un tiempo agotado no genera correo de error');
+  enMeta = true;                                                 // en realidad Meta sí lo publicó
+  await correr(c, estado, at + 11 * MIN, api, avisos);
+  assert.equal(estado.items['01'].estado, 'publicado');
+  assert.equal(posts(api, 'media_publish').length, 1, 'no se publica dos veces');
+  assert.equal(errores(avisos).length, 0);
+});
+
+test('media_publish sin respuesta y el contenedor sigue FINISHED: se reintenta y sale una sola vez', async () => {
+  const c = cal([reel('01', 'feed', 1, '13:00')]);
+  const api = fakeApi({ failPublish: 1 }), estado = {}, avisos = [], at = chile('2026-12-01', '13:00');
+  await correr(c, estado, at - 20 * MIN, api, avisos);
+  await correr(c, estado, at + MIN, api, avisos);                // falla por tiempo
+  assert.equal(estado.items['01'].estado, 'creado');
+  await correr(c, estado, at + 11 * MIN, api, avisos);           // reintenta y sale
+  assert.equal(estado.items['01'].estado, 'publicado');
+  assert.equal(posts(api, 'media_publish').length, 2);
+  await correr(c, estado, at + 21 * MIN, api, avisos);
+  assert.equal(posts(api, 'media_publish').length, 2);
+  assert.equal(errores(avisos).length, 0);
+});
+
+test('media_publish: tres tiempos agotados seguidos pasan a "revisar" con aviso, y un error claro de Meta también', async () => {
   const c = cal([reel('01', 'feed', 1, '13:00')]);
   const api = fakeApi({ failPublish: true }), estado = {}, avisos = [], at = chile('2026-12-01', '13:00');
   await correr(c, estado, at - 20 * MIN, api, avisos);
-  await correr(c, estado, at + MIN, api, avisos);
+  for (let i = 0; i < 4; i++) await correr(c, estado, at + MIN + i * 10 * MIN, api, avisos);
   assert.equal(estado.items['01'].estado, 'revisar');
-  await correr(c, estado, at + 11 * MIN, api, avisos);
-  assert.equal(posts(api, 'media_publish').length, 1);
+  assert.equal(posts(api, 'media_publish').length, 3);
   assert.ok(avisos.some((a) => /revisa «Reel 01»/.test(a.asunto)));
+
+  const api2 = fakeApi({ publishError: Object.assign(new Error('permiso denegado'), { status: 400, code: 10 }) }), estado2 = {}, avisos2 = [];
+  await correr(c, estado2, at - 20 * MIN, api2, avisos2);
+  await correr(c, estado2, at + MIN, api2, avisos2);
+  assert.equal(estado2.items['01'].estado, 'revisar');
+  await correr(c, estado2, at + 11 * MIN, api2, avisos2);
+  assert.equal(posts(api2, 'media_publish').length, 1, 'ante un error claro no se reintenta');
+  assert.ok(avisos2.some((a) => /revisa «Reel 01»/.test(a.asunto)));
 });
 
-test('una publicación interrumpida a medias no se repite', async () => {
-  const c = cal([reel('01', 'feed', 1, '13:00')]);
-  const api = fakeApi(), at = chile('2026-12-01', '13:00'), avisos = [];
-  const estado = { activadoEn: 1, lotes: { l1: { desplazamiento: 0 } }, items: { '01': { estado: 'publicando', containerId: 'c1', intentos: 0 } } };
+test('una publicación interrumpida a medias se resuelve preguntando a Meta: si salió no se repite, si no salió se reintenta', async () => {
+  const c = cal([reel('01', 'feed', 1, '13:00')]), at = chile('2026-12-01', '13:00');
+  const base0 = () => ({ activadoEn: 1, lotes: { l1: { desplazamiento: 0 } }, items: { '01': { estado: 'publicando', containerId: 'c1', intentos: 0 } } });
+
+  let api = fakeApi({ status: 'PUBLISHED' }), estado = base0(), avisos = [];
   await correr(c, estado, at + 5 * MIN, api, avisos);
-  assert.equal(estado.items['01'].estado, 'revisar');
+  assert.equal(estado.items['01'].estado, 'publicado');
   assert.equal(posts(api, 'media_publish').length, 0);
+  assert.equal(errores(avisos).length, 0);
+
+  api = fakeApi({ status: 'FINISHED' }); estado = base0(); avisos = [];
+  await correr(c, estado, at + 5 * MIN, api, avisos);
+  assert.equal(estado.items['01'].estado, 'publicado');
+  assert.equal(posts(api, 'media_publish').length, 1);
+
+  estado = { activadoEn: 1, lotes: { l1: { desplazamiento: 0 } }, items: { '01': { estado: 'publicando', intentos: 0 } } };   // sin contenedor: no hay cómo comprobar
+  avisos = [];
+  await correr(c, estado, at + 5 * MIN, fakeApi(), avisos);
+  assert.equal(estado.items['01'].estado, 'revisar');
+  assert.ok(avisos.some((a) => /revisa/.test(a.asunto)));
+});
+
+test('crearApi: media_publish usa un tiempo de espera propio más largo que las demás llamadas', async () => {
+  let esperas = [];
+  const fetchImpl = async (url, init) => { esperas.push(init.signal); return { ok: true, json: async () => ({ id: 'x' }) }; };
+  const api = crearApi({ host: 'graph.facebook.com', version: 'v27.0', userId: '111', token: 'T', fetchImpl });
+  await api.post('media', {});
+  await api.post('media_publish', { creation_id: 'c1' }, { timeoutMs: 22_000 });
+  assert.equal(esperas.length, 2);
+  assert.ok(esperas.every((s) => s instanceof AbortSignal));
 });
 
 test('lo que se pasó de hora sin crearse se da por perdido', async () => {

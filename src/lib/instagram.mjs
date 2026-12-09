@@ -14,6 +14,8 @@ export const ADELANTO = 25 * MIN;
 export const TOLERANCIA = 6 * HORA;
 const ESPERA_MAX = 2 * HORA;
 const MAX_INTENTOS = 3;
+const PUBLICAR_MS = 22_000;           // media_publish de un reel puede tardar más de 12 s
+const PUBLICAR_SOLO_ANTES_DE = 6_000; // si la vuelta ya lleva más, no se empieza a publicar (la función programada vive 30 s)
 const MAX_POR_VUELTA = 3;
 const PRESUPUESTO_MS = 20_000;
 const AVISO_ERROR_CADA = 6 * HORA;
@@ -47,10 +49,10 @@ export function horaDe(item, calendario, desplazamiento = 0) {
 export function crearApi({ host = 'graph.instagram.com', version = 'v27.0', userId = 'me', token, fetchImpl = fetch }) {
   const base = `https://${host}/${version}/`;
   const limpia = (s) => String(s).replace(/access_token=[^&\s"]+/g, 'access_token=***').slice(0, 300);
-  async function llamar(method, path, data) {
+  async function llamar(method, path, data, timeoutMs = 12_000) {
     const ruta = path === 'media' || path === 'media_publish' ? `${userId}/${path}` : path;
     const url = new URL(base + ruta);
-    const init = { method, headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(12_000) };
+    const init = { method, headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(timeoutMs) };
     if (method === 'GET') for (const [k, v] of Object.entries(data || {})) url.searchParams.set(k, v);
     else { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(data || {}); }
     const res = await fetchImpl(url, init);
@@ -62,7 +64,7 @@ export function crearApi({ host = 'graph.instagram.com', version = 'v27.0', user
     }
     return json;
   }
-  return { userId, get: (p, q) => llamar('GET', p, q), post: (p, b) => llamar('POST', p, b) };
+  return { userId, get: (p, q) => llamar('GET', p, q), post: (p, b, o) => llamar('POST', p, b, o?.timeoutMs) };
 }
 
 // Con tokens de inicio de sesión unificado (o de Facebook), `me` no es la cuenta de Instagram: hay que buscar su id.
@@ -179,11 +181,16 @@ export async function paso({ calendario, estado, now = Date.now(), api, avisar, 
     const st = (estado.items[item.id] ||= { estado: 'pendiente', intentos: 0 });
     if (['publicado', 'perdido', 'error', 'revisar'].includes(st.estado)) continue;
 
-    // Una publicación que quedó a medias: no se sabe si salió. No se reintenta para no duplicarla.
+    // Una publicación que quedó a medias: no se sabe si salió. Se le pregunta a Meta por el contenedor: si figura PUBLISHED
+    // quedó publicada; si sigue FINISHED no salió y se reintenta (Meta no publica dos veces el mismo contenedor).
     if (st.estado === 'publicando') {
-      st.estado = 'revisar'; r.revisar++;
-      await avisar({ asunto: `Instagram: revisa «${item.titulo}»`, mensaje: 'La publicación se interrumpió y no sé si salió. Mira el perfil antes de reintentar para no duplicarla.', tipo: 'error' }).catch(() => {});
-      await guardar(); continue;
+      st.dudaPublicar = (st.dudaPublicar || 0) + 1;
+      if (st.containerId && st.dudaPublicar < MAX_INTENTOS) { st.estado = 'creado'; await guardar(); }
+      else {
+        st.estado = 'revisar'; r.revisar++;
+        await avisar({ asunto: `Instagram: revisa «${item.titulo}»`, mensaje: 'La publicación se interrumpió y no sé si salió. Mira el perfil antes de reintentar para no duplicarla.', tipo: 'error' }).catch(() => {});
+        await guardar(); continue;
+      }
     }
 
     if (now < at - ADELANTO) continue;
@@ -217,13 +224,14 @@ export async function paso({ calendario, estado, now = Date.now(), api, avisar, 
           if (now - st.creadoEn > ESPERA_MAX) throw Object.assign(new Error('Meta no terminó de procesar el video en 2 horas'), { definitivo: true });
           continue;
         }
-        if (code === 'PUBLISHED') { st.estado = 'publicado'; st.publicadoEn = now; r.publicados++; await guardar(); continue; }
+        if (code === 'PUBLISHED') { st.estado = 'publicado'; st.publicadoEn = now; st.error = ''; r.publicados++; await guardar(); continue; }
         if (code !== 'FINISHED') throw Object.assign(new Error(`Meta marcó el contenedor como ${code}`), { definitivo: true });
         if (r.publicados >= MAX_POR_VUELTA) continue;
+        if (Date.now() - t0 > PUBLICAR_SOLO_ANTES_DE) continue;   // sin tiempo en esta vuelta: se publica en la próxima
 
         st.estado = 'publicando'; await guardar();
         try {
-          const pub = await api.post('media_publish', { creation_id: st.containerId });
+          const pub = await api.post('media_publish', { creation_id: st.containerId }, { timeoutMs: PUBLICAR_MS });
           st.mediaId = pub.id; st.estado = 'publicado'; st.publicadoEn = now; st.error = ''; r.publicados++;
           try { st.permalink = (await api.get(pub.id, { fields: 'permalink' })).permalink; } catch { /* sin enlace */ }
           await guardar();
@@ -232,8 +240,16 @@ export async function paso({ calendario, estado, now = Date.now(), api, avisar, 
             await avisar({ asunto: '¡Instagram: primera publicación automática!', mensaje: `Salió «${item.titulo}»${st.permalink ? `: ${st.permalink}` : ''}. Desde ahora el calendario sigue solo y solo te escribo si algo falla.`, tipo: 'info' }).catch(() => {});
           }
         } catch (e) {
-          st.estado = 'revisar'; st.error = e.message; r.revisar++; await guardar();
-          await avisar({ asunto: `Instagram: revisa «${item.titulo}»`, mensaje: `Al publicar hubo un error (${e.message}). Mira el perfil antes de reintentar para no duplicarla.`, tipo: 'error' }).catch(() => {});
+          // Sin respuesta de Meta (tiempo agotado, red o error 5xx) no se sabe si salió: la próxima vuelta lo comprueba por el
+          // estado del contenedor, sin molestar. Un error claro de Meta o muchas dudas seguidas sí pasan a "revisar".
+          const sinRespuesta = e.status === undefined || e.status >= 500;
+          st.error = e.message;
+          if (sinRespuesta) st.dudaPublicar = (st.dudaPublicar || 0) + 1;
+          if (sinRespuesta && st.dudaPublicar < MAX_INTENTOS) { st.estado = 'creado'; await guardar(); }
+          else {
+            st.estado = 'revisar'; r.revisar++; await guardar();
+            await avisar({ asunto: `Instagram: revisa «${item.titulo}»`, mensaje: `Al publicar hubo un error (${e.message}). Mira el perfil antes de reintentar para no duplicarla.`, tipo: 'error' }).catch(() => {});
+          }
         }
       }
     } catch (e) {
