@@ -1,5 +1,5 @@
 import { test } from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { paso, horaDe, zonedToUtc, sumarDias, crearApi, descubrirCuenta, ADELANTO, TOLERANCIA } from '../src/lib/instagram.mjs';
 
@@ -276,8 +276,36 @@ test('crearApi: manda el token en la cabecera, JSON en POST y oculta el token en
   await assert.rejects(api.get('malo'), (e) => !/SECRETO/.test(e.message));
 });
 
-test('el calendario real del lote 1 se publica completo, a su hora y sin duplicados', async () => {
+test('el calendario activo: archivos existentes, caption válido y sale una sola vez, a su hora, como reel normal', async () => {
   const real = JSON.parse(readFileSync(new URL('../src/data/ig-calendario.json', import.meta.url), 'utf8'));
+  const ids = real.items.map((i) => i.id);
+  assert.equal(new Set(ids).size, ids.length, 'ids únicos');
+  for (const item of real.items) {
+    assert.ok(real.lotes[item.lote], `${item.id}: su lote existe`);
+    for (const f of [item.video, item.portada, ...(item.imagenes || [])].filter(Boolean)) {
+      assert.ok(existsSync(new URL(`../public/${f}`, import.meta.url)), `${item.id}: falta public/${f}`);
+    }
+    assert.ok(item.caption.length <= 2200, `${item.id}: caption de ${item.caption.length} caracteres (máx. 2200)`);
+    assert.ok((item.caption.match(/#\w+/g) || []).length <= 30, `${item.id}: más de 30 hashtags`);
+  }
+  const api = fakeApi(), estado = {}, avisos = [];
+  const primero = Math.min(...real.items.map((i) => horaDe(i, real, 0)));
+  const ultimo = Math.max(...real.items.map((i) => horaDe(i, real, 0)));
+  for (let now = primero - 26 * 3600_000; now < ultimo + 8 * 3600_000; now += 10 * MIN) await correr(real, estado, now, api, avisos);
+  assert.equal(posts(api, 'media_publish').length, real.items.length, 'cada publicación sale una sola vez');
+  for (const item of real.items) {
+    const at = horaDe(item, real, 0), st = estado.items[item.id];
+    assert.equal(st.estado, 'publicado');
+    assert.ok(st.publicadoEn >= at && st.publicadoEn - at <= 10 * MIN, `${item.id} salió fuera de hora`);
+  }
+  const creados = posts(api, 'media');
+  assert.equal(creados.filter((b) => b.trial_params).length, 0, 'sin reels de prueba mientras reelsDePrueba sea false');
+  assert.ok(creados.every((b) => b.media_type !== 'REELS' || /^https:\/\/zolutionsai\.com\/ig\/.+\.mp4$/.test(b.video_url)));
+  assert.equal(avisos.filter((a) => a.tipo === 'error').length, 0);
+});
+
+test('el calendario del lote 1 (archivado en pausa) se publicaba completo, a su hora y sin duplicados', async () => {
+  const real = JSON.parse(readFileSync(new URL('../src/data/ig-calendario-lote-01.json', import.meta.url), 'utf8'));
   const api = fakeApi(), estado = {}, avisos = [];
   const fin = chile('2026-12-08', '00:00');
   for (let now = chile('2026-12-01', '06:00'); now < fin; now += 10 * MIN) await correr(real, estado, now, api, avisos);
