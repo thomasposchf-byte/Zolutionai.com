@@ -37,7 +37,7 @@
       "id": "lote-02/03",
       "lote": "lote-02",
       "dia": 2,
-      "hora": "19:30",
+      "hora": "13:00",
       "tipo": "feed",
       "formato": "reel",
       "titulo": "Creé mi app en 2 horas… ¿y ahora qué?",
@@ -48,7 +48,7 @@
     {
       "id": "lote-02/04",
       "lote": "lote-02",
-      "dia": 3,
+      "dia": 2,
       "hora": "19:30",
       "tipo": "feed",
       "formato": "reel",
@@ -60,8 +60,8 @@
     {
       "id": "lote-02/05",
       "lote": "lote-02",
-      "dia": 4,
-      "hora": "19:30",
+      "dia": 3,
+      "hora": "13:00",
       "tipo": "feed",
       "formato": "reel",
       "titulo": "23:47: tu cliente quiere comprar y tú duermes",
@@ -72,7 +72,7 @@
     {
       "id": "lote-02/06",
       "lote": "lote-02",
-      "dia": 5,
+      "dia": 3,
       "hora": "19:30",
       "tipo": "feed",
       "formato": "reel",
@@ -84,8 +84,8 @@
     {
       "id": "lote-02/07",
       "lote": "lote-02",
-      "dia": 6,
-      "hora": "19:30",
+      "dia": 4,
+      "hora": "13:00",
       "tipo": "feed",
       "formato": "reel",
       "titulo": "Te llama tu mamá… pero su voz podría ser clonada",
@@ -96,7 +96,7 @@
     {
       "id": "lote-02/08",
       "lote": "lote-02",
-      "dia": 7,
+      "dia": 4,
       "hora": "19:30",
       "tipo": "feed",
       "formato": "reel",
@@ -108,8 +108,8 @@
     {
       "id": "lote-02/09",
       "lote": "lote-02",
-      "dia": 8,
-      "hora": "19:30",
+      "dia": 5,
+      "hora": "13:00",
       "tipo": "feed",
       "formato": "reel",
       "titulo": "Automatizar el caos solo acelera el caos",
@@ -120,7 +120,7 @@
     {
       "id": "lote-02/10",
       "lote": "lote-02",
-      "dia": 9,
+      "dia": 5,
       "hora": "19:30",
       "tipo": "feed",
       "formato": "reel",
