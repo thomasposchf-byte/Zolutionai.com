@@ -1,13 +1,1 @@
-{
-  "_nota": "DATOS DE EJEMPLO (nombres ficticios). etapa: nuevo | contactado | reunion | propuesta | negociacion | ganado | perdido. canal: whatsapp | instagram | linkedin | web. valor_mensual en CLP.",
-  "leads": [
-    {"nombre":"Camila R.","empresa":"Inmobiliaria Andes (ej.)","canal":"whatsapp","etapa":"propuesta","valor_mensual":650000,"ultimo_contacto":"2026-12-10","proxima_accion":"Llamada de cierre","proxima_fecha":"2026-12-15","notas":"Quiere agente para agendar visitas."},
-    {"nombre":"Diego M.","empresa":"Clínica Dental Sur (ej.)","canal":"instagram","etapa":"reunion","valor_mensual":500000,"ultimo_contacto":"2026-12-09","proxima_accion":"Demo","proxima_fecha":"2026-12-14","notas":"Recepción colapsada en horario punta."},
-    {"nombre":"Paula G.","empresa":"Ferretería Norte (ej.)","canal":"linkedin","etapa":"contactado","valor_mensual":500000,"ultimo_contacto":"2026-12-08","proxima_accion":"Enviar caso de éxito","proxima_fecha":"2026-12-12","notas":""},
-    {"nombre":"Andrés V.","empresa":"Automotora Central (ej.)","canal":"whatsapp","etapa":"negociacion","valor_mensual":900000,"ultimo_contacto":"2026-12-10","proxima_accion":"Ajustar alcance","proxima_fecha":"2026-12-13","notas":"Pide integración con CRM propio."},
-    {"nombre":"Javiera P.","empresa":"Estudio Contable JP (ej.)","canal":"linkedin","etapa":"nuevo","valor_mensual":500000,"ultimo_contacto":"2026-12-11","proxima_accion":"Primer contacto","proxima_fecha":"2026-12-12","notas":"Comentó el carrusel del checklist."},
-    {"nombre":"Matías L.","empresa":"Gimnasio FitPro (ej.)","canal":"instagram","etapa":"nuevo","valor_mensual":500000,"ultimo_contacto":"2026-12-11","proxima_accion":"Responder DM","proxima_fecha":"2026-12-11","notas":""},
-    {"nombre":"Fernanda T.","empresa":"Retail Moda FT (ej.)","canal":"web","etapa":"ganado","valor_mensual":750000,"ultimo_contacto":"2026-12-03","proxima_accion":"Onboarding","proxima_fecha":"2026-12-16","notas":"Firmó plan anual."},
-    {"nombre":"Rodrigo S.","empresa":"Logística RS (ej.)","canal":"linkedin","etapa":"perdido","valor_mensual":600000,"ultimo_contacto":"2026-11-28","proxima_accion":"Retomar en marzo","proxima_fecha":"2027-03-02","notas":"Sin presupuesto este año."}
-  ]
-}
+{"_nota":"Leads reales. etapa: nuevo|contactado|reunion|propuesta|negociacion|ganado|perdido. canal: whatsapp|instagram|linkedin|web. valor_mensual en CLP.","leads":[]}
