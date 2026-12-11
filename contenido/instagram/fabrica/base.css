@@ -1,0 +1,21 @@
+/* Estilos comunes de las plantillas de la fábrica (1080 x 1920). Los colores llegan como variables desde motor.js. */
+@font-face{font-family:J;src:url(../assets/jakarta.woff2) format('woff2');font-weight:200 800}
+@font-face{font-family:F;src:url(../assets/figtree.woff2) format('woff2');font-weight:300 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+#stage{position:absolute;inset:0}
+#ov{position:absolute;inset:0}
+em{font-style:normal;color:var(--acc)}
+.w{display:inline-block;white-space:pre}
+.h{position:absolute;left:70px;width:940px;text-align:center;font:800 96px/1.04 J;letter-spacing:-.035em;color:var(--ink)}
+.k{position:absolute;left:70px;width:940px;text-align:center;font:800 36px/1 J;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.s{position:absolute;left:90px;width:900px;text-align:center;font:600 46px/1.28 F;color:var(--sub)}
+.p{position:absolute;font:700 48px/1.18 F;color:var(--ink);text-align:left}
+.tiny{position:absolute;left:0;width:1080px;text-align:center;font:600 26px/1 F;color:var(--sub);opacity:.85}
+.pill{position:absolute;left:50%;transform:translateX(-50%);padding:18px 42px;border-radius:999px;font:800 40px/1 J;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.num{position:absolute;left:0;width:1080px;text-align:center;font:800 230px/1 J;letter-spacing:-.05em;color:var(--acc)}
+.cta{position:absolute;left:50%;top:520px;text-align:center;padding:44px 80px 54px;border-radius:44px;background:var(--acc);color:var(--onacc);box-shadow:0 22px 0 rgba(0,0,0,.14);white-space:nowrap}
+.cta small{display:block;font:800 44px/1 J;letter-spacing:.2em;margin-bottom:14px;opacity:.9}
+.cta b{display:block;font:800 150px/1 J;letter-spacing:-.02em}
+.wm{position:absolute;left:60px;top:150px;height:38px}
+.logo{position:absolute;left:50%;transform:translateX(-50%);height:62px}

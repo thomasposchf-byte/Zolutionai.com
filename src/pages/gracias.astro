@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site.mjs';
+---
+<Base
+  title="Recibimos tu consulta | Zolutions AI"
+  description="Gracias por escribirnos. Te contactaremos pronto."
+  path="/gracias"
+  pageName="Gracias"
+  noindex
+  cta={false}
+>
+  <section class="page-hero">
+    <div class="wrap thanks">
+      <p class="eyebrow">Consulta enviada</p>
+      <h1 class="h-1">Gracias. Recibimos tu consulta.</h1>
+      <p class="lead">Un especialista te contactará pronto. Si quieres avanzar ahora, agenda tu evaluación gratis.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={SITE.calendar} target="_blank" rel="noopener" data-track="agendar">Agendar evaluación gratis</a>
+      </div>
+    </div>
+  </section>
+</Base>

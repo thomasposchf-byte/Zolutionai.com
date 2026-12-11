@@ -1,0 +1,798 @@
+{
+ "lote": {
+  "nombre": "Lote 1",
+  "dias": [
+   "Martes 1 de diciembre",
+   "Miércoles 2 de diciembre",
+   "Jueves 3 de diciembre",
+   "Viernes 4 de diciembre",
+   "Sábado 5 de diciembre",
+   "Domingo 6 de diciembre",
+   "Lunes 7 de diciembre"
+  ],
+  "existentes": [
+   {
+    "dia": 1,
+    "tipo": "feed",
+    "nombre": "Reel ARRIENDO",
+    "archivo": "semana-1/01-arriendo/reel.mp4",
+    "textos": "semana-1/textos.md, pieza 1"
+   },
+   {
+    "dia": 3,
+    "tipo": "carrusel",
+    "nombre": "Carrusel DIVIDENDO",
+    "archivo": "semana-1/02-dividendo/01.png a 07.png",
+    "textos": "semana-1/textos.md, pieza 2"
+   },
+   {
+    "dia": 5,
+    "tipo": "feed",
+    "nombre": "Reel VISITA",
+    "archivo": "semana-1/03-visita/reel.mp4",
+    "textos": "semana-1/textos.md, pieza 3"
+   }
+  ],
+  "titulo": "Lote 1 · 1 al 7 de diciembre de 2026"
+ },
+ "reels": [
+  {
+   "id": "01",
+   "slug": "estetica-chat",
+   "dia": 1,
+   "tipo": "prueba",
+   "formato": "chat",
+   "rubro": "estetica",
+   "gancho": "Te preguntan por la *depilación láser* a las 22:15",
+   "notifs": [
+    "¿Cuánto sale la depilación?",
+    "¿Tienen hora el jueves?",
+    "¿Hacen packs?"
+   ],
+   "momento": "Así responde un *agente de IA*",
+   "chat": {
+    "titulo": "Centro Piel Suave",
+    "mensajes": [
+     [
+      "c",
+      "Hola! cuánto sale la depilación láser de piernas?"
+     ],
+     [
+      "a",
+      "¡Hola! Piernas completas: $45.000 la sesión o $220.000 el pack de 6. ¿Te agendo una evaluación gratis?"
+     ],
+     [
+      "c",
+      "Sí, el jueves en la tarde porfa"
+     ],
+     [
+      "a",
+      "Listo: jueves a las 17:30. Te envío las indicaciones antes de tu sesión."
+     ]
+    ]
+   },
+   "remate": "Tú atiendes a tu clienta. *La agenda se llena sola*",
+   "logros": [
+    "Evaluación agendada",
+    "Indicaciones enviadas"
+   ],
+   "texto": "22:15. Estás cerrando el día y entran 3 consultas por precios.\n\nUn agente de IA responde con tus valores reales, ofrece la evaluación y deja la hora agendada en tu calendario.\n\nTú atiendes a tu clienta. La agenda se llena sola.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu centro.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "02",
+   "slug": "automotora-lista",
+   "dia": 1,
+   "tipo": "prueba",
+   "formato": "lista",
+   "rubro": "automotriz",
+   "gancho": "3 cosas que un agente de IA hace en tu automotora *mientras vendes*",
+   "titulo_lista": "Automotoras",
+   "items": [
+    {
+     "titulo": "Responde por *cada auto publicado*",
+     "detalle": "Versión, kilometraje, precio y si recibe tu auto en parte de pago."
+    },
+    {
+     "titulo": "Agenda el *test drive*",
+     "detalle": "Con día, hora y el vendedor que esté disponible."
+    },
+    {
+     "titulo": "Pregunta el *pie y el plazo*",
+     "detalle": "Antes de pasarte al cliente ya sabes si califica para el crédito."
+    }
+   ],
+   "conclusion": "Tus vendedores hablan solo con *compradores reales*",
+   "texto": "Mientras atiendes a un cliente en el local, entran 15 consultas por los autos publicados.\n\nUn agente de IA:\n→ Responde por cada auto: versión, kilometraje y precio\n→ Agenda el test drive\n→ Pregunta pie y plazo antes de pasarte el cliente\n\nTus vendedores hablan solo con compradores reales.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu automotora.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "03",
+   "slug": "tienda-cuenta",
+   "dia": 1,
+   "tipo": "prueba",
+   "formato": "cuenta",
+   "rubro": "retail",
+   "gancho": "¿Cuánto vale un mensaje que respondes *al día siguiente*?",
+   "supuestos": [
+    [
+     "30",
+     "consultas fuera de horario al día"
+    ],
+    [
+     "1 de 10",
+     "compra si le respondes al tiro"
+    ],
+    [
+     "$25.000",
+     "de compra promedio"
+    ]
+   ],
+   "resultado": {
+    "numero": 75000,
+    "prefijo": "$",
+    "unidad": "en ventas al día",
+    "texto": "*$2.250.000 al mes* que pueden irse a otra tienda"
+   },
+   "giro": {
+    "titulo": "Con un agente de IA",
+    "texto": "Responde *en segundos*, a cualquier hora, y envía el link de pago en el mismo chat"
+   },
+   "texto": "Hicimos la cuenta con un ejemplo: 30 consultas fuera de horario al día, 1 de cada 10 compra si le respondes al tiro y $25.000 de compra promedio.\n\nSon $75.000 al día. Más de $2.000.000 al mes que pueden terminar en otra tienda.\n\nUn agente de IA responde en segundos, a cualquier hora, y envía el link de pago en el mismo chat.\n\nComenta AGENTE y hacemos la cuenta con los números de tu tienda.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "04",
+   "slug": "dental-chat",
+   "dia": 2,
+   "tipo": "feed",
+   "formato": "chat",
+   "rubro": "dental",
+   "gancho": "Son las *23:47* y a alguien le duele una muela",
+   "notifs": [
+    "¿Tienen hora mañana?",
+    "Me duele mucho una muela",
+    "¿Cuánto sale una limpieza?"
+   ],
+   "momento": "Así responde un *agente de IA*",
+   "chat": {
+    "titulo": "Clínica Sonrisa",
+    "mensajes": [
+     [
+      "c",
+      "Hola, ¿tienen hora mañana? Me duele una muela"
+     ],
+     [
+      "a",
+      "Hola, lamento el dolor. Mañana tengo 9:30 o 16:00 con la Dra. Pérez. ¿Cuál te acomoda?"
+     ],
+     [
+      "c",
+      "9:30 porfa"
+     ],
+     [
+      "a",
+      "Listo, quedaste agendado a las 9:30. Te envío la dirección y un recordatorio una hora antes."
+     ]
+    ]
+   },
+   "remate": "Y tú despiertas con la *agenda llena*",
+   "logros": [
+    "Hora agendada",
+    "Recordatorio enviado"
+   ],
+   "texto": "Son las 23:47. Un paciente con dolor busca hora y tu clínica está cerrada.\n\nUn agente de IA le responde al instante, le ofrece las horas disponibles y deja la cita agendada, con recordatorio incluido.\n\nTú despiertas con la agenda llena.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu clínica.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "05",
+   "slug": "cinco-preguntas",
+   "dia": 2,
+   "tipo": "prueba",
+   "formato": "lista",
+   "rubro": "general",
+   "gancho": "5 preguntas antes de contratar un *agente de IA*",
+   "titulo_lista": "Antes de contratar",
+   "items": [
+    {
+     "titulo": "¿Usa la información de *mi negocio*?",
+     "detalle": "Precios, horarios y políticas reales. No respuestas genéricas."
+    },
+    {
+     "titulo": "¿Qué hace si *no sabe* algo?",
+     "detalle": "Debe derivar a una persona. Nunca inventar."
+    },
+    {
+     "titulo": "¿Se conecta a *mis sistemas*?",
+     "detalle": "Calendario, CRM o planillas. Si no, solo conversa."
+    },
+    {
+     "titulo": "¿Puedo ver *todas las conversaciones*?",
+     "detalle": "Con un resumen de cada cliente y lo que necesita."
+    },
+    {
+     "titulo": "¿Cuánto tarda en *funcionar*?",
+     "detalle": "Deberían ser días o semanas, no meses."
+    }
+   ],
+   "conclusion": "Si responden bien las 5, *vale la pena probarlo*",
+   "texto": "Antes de contratar un agente de IA para tu negocio, haz estas 5 preguntas:\n\n1. ¿Usa la información de mi negocio o responde cosas genéricas?\n2. ¿Qué hace si no sabe algo? (La respuesta correcta: deriva a una persona)\n3. ¿Se conecta a mi calendario, CRM o planillas?\n4. ¿Puedo ver todas las conversaciones?\n5. ¿Cuánto tarda en funcionar?\n\nGuárdalo para cuando te toque elegir.\n\nComenta AGENTE y te respondemos las 5 sobre nuestro agente.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "06",
+   "slug": "gimnasio-chat",
+   "dia": 2,
+   "tipo": "prueba",
+   "formato": "chat",
+   "rubro": "gimnasio",
+   "gancho": "*«¿Cuánto sale el plan?»* Te lo preguntan 40 veces al día",
+   "notifs": [
+    "¿Cuánto sale el plan?",
+    "¿Tienen clase de prueba?",
+    "¿Hasta qué hora abren?"
+   ],
+   "momento": "Así responde un *agente de IA*",
+   "chat": {
+    "titulo": "Gimnasio Activo",
+    "mensajes": [
+     [
+      "c",
+      "Hola cuánto sale el plan mensual?"
+     ],
+     [
+      "a",
+      "¡Hola! El mensual cuesta $29.990. ¿Quieres venir a una clase de prueba gratis?"
+     ],
+     [
+      "c",
+      "Sí! mañana después de la pega"
+     ],
+     [
+      "a",
+      "Mañana tienes funcional a las 19:00. ¿Te anoto?"
+     ],
+     [
+      "c",
+      "Dale!"
+     ],
+     [
+      "a",
+      "Listo, quedaste inscrito. Trae agua y toalla."
+     ]
+    ]
+   },
+   "remate": "Tu equipo atiende el gimnasio. *El agente, el WhatsApp*",
+   "logros": [
+    "Clase de prueba agendada",
+    "Interesado registrado"
+   ],
+   "texto": "«¿Cuánto sale el plan?» «¿Tienen clase de prueba?» «¿Hasta qué hora abren?»\n\nLas mismas preguntas, 40 veces al día.\n\nUn agente de IA las responde al instante, agenda la clase de prueba y deja registrado a cada interesado.\n\nTu equipo atiende el gimnasio. El agente, el WhatsApp.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu gimnasio.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "07",
+   "slug": "academia-antes-despues",
+   "dia": 2,
+   "tipo": "prueba",
+   "formato": "antes-despues",
+   "rubro": "educacion",
+   "gancho": "Una academia de inglés *con* y *sin* IA",
+   "antes": {
+    "titulo": "Sin IA",
+    "puntos": [
+     "Respondes horarios y precios uno por uno",
+     "Los interesados del fin de semana esperan hasta el lunes",
+     "Nadie hace seguimiento a quien no se matriculó"
+    ]
+   },
+   "despues": {
+    "titulo": "Con un agente de IA",
+    "puntos": [
+     "Responde niveles, horarios y precios al instante",
+     "Agenda la clase de prueba",
+     "Hace seguimiento a los indecisos"
+    ]
+   },
+   "texto": "Así cambia el día a día de una academia de inglés con un agente de IA:\n\nSin IA: respuestas una por una, interesados que esperan todo el fin de semana y nadie que haga seguimiento.\n\nCon IA: respuestas al instante, clase de prueba agendada y seguimiento a los indecisos.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu academia.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "08",
+   "slug": "tres-senales",
+   "dia": 3,
+   "tipo": "feed",
+   "formato": "lista",
+   "rubro": "general",
+   "gancho": "3 señales de que tu negocio ya necesita un *agente de IA*",
+   "titulo_lista": "3 señales",
+   "items": [
+    {
+     "titulo": "Respondes lo mismo *20 veces al día*",
+     "detalle": "Precios, horarios, dirección. Siempre las mismas preguntas."
+    },
+    {
+     "titulo": "Los mensajes de la noche se *enfrían*",
+     "detalle": "Cuando respondes a las 9:00, ya compraron en otro lado."
+    },
+    {
+     "titulo": "Tu equipo *no da abasto* en temporada alta",
+     "detalle": "Y contratar a alguien más por tres meses no conviene."
+    }
+   ],
+   "conclusion": "Si marcaste 2 de 3, *ya es momento*",
+   "texto": "¿Tu negocio ya necesita un agente de IA? Revisa estas 3 señales:\n\n1. Respondes las mismas preguntas 20 veces al día\n2. Los mensajes de la noche se enfrían antes de que respondas\n3. Tu equipo no da abasto en temporada alta\n\nSi marcaste 2 de 3, ya es momento.\n\nComenta AGENTE y te contamos por dónde empezar.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "09",
+   "slug": "contador-chat",
+   "dia": 3,
+   "tipo": "prueba",
+   "formato": "chat",
+   "rubro": "servicios",
+   "gancho": "Día 10 del mes: *persiguiendo facturas* por WhatsApp",
+   "notifs": [
+    "¿Qué documentos te mando?",
+    "¿Ya está mi declaración?",
+    "Olvidé enviarte las boletas"
+   ],
+   "momento": "Así responde un *agente de IA*",
+   "chat": {
+    "titulo": "Estudio Contable Andes",
+    "mensajes": [
+     [
+      "c",
+      "Hola, ¿qué documentos les tengo que mandar este mes?"
+     ],
+     [
+      "a",
+      "Hola, Carolina. Para tu declaración mensual necesito las facturas de compra de noviembre. ¿Me las envías antes del día 15?"
+     ],
+     [
+      "c",
+      "¿Las puedo mandar por aquí?"
+     ],
+     [
+      "a",
+      "Sí, súbelas aquí mismo. Las dejo registradas y te aviso si falta alguna."
+     ]
+    ]
+   },
+   "remate": "Y tú dejas de perseguir *documentos por WhatsApp*",
+   "logros": [
+    "Documentos recibidos",
+    "Recordatorio programado"
+   ],
+   "texto": "Día 10 del mes. Tus clientes preguntan qué documentos mandar y tú persigues facturas por WhatsApp.\n\nUn agente de IA les dice exactamente qué necesitas, recibe los archivos en el mismo chat y les recuerda los plazos.\n\nTú te dedicas a lo que sabes hacer.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu estudio.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "10",
+   "slug": "gimnasio-antes-despues",
+   "dia": 3,
+   "tipo": "prueba",
+   "formato": "antes-despues",
+   "rubro": "gimnasio",
+   "gancho": "Temporada alta en tu gimnasio, *con* y *sin* IA",
+   "antes": {
+    "titulo": "Sin IA",
+    "puntos": [
+     "100 mensajes preguntando por planes",
+     "La recepción no alcanza a responder",
+     "Se inscriben en el gimnasio que contestó primero"
+    ]
+   },
+   "despues": {
+    "titulo": "Con un agente de IA",
+    "puntos": [
+     "Responde planes y horarios al instante",
+     "Agenda la clase de prueba",
+     "Te entrega la lista de interesados del día"
+    ]
+   },
+   "texto": "Temporada alta: todos quieren empezar a entrenar y tu recepción no alcanza a responder.\n\nLos interesados se inscriben en el gimnasio que contestó primero.\n\nCon un agente de IA, cada mensaje recibe respuesta al instante y tú recibes la lista de interesados con su clase de prueba agendada.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu gimnasio.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "11",
+   "slug": "dental-cuenta",
+   "dia": 3,
+   "tipo": "prueba",
+   "formato": "cuenta",
+   "rubro": "dental",
+   "gancho": "¿Cuánto te cuesta un paciente que *no llega*?",
+   "supuestos": [
+    [
+     "4",
+     "pacientes que no llegan a la semana"
+    ],
+    [
+     "$35.000",
+     "valor promedio de cada hora"
+    ]
+   ],
+   "resultado": {
+    "numero": 140000,
+    "prefijo": "$",
+    "unidad": "perdidos a la semana",
+    "texto": "Más de *$500.000 al mes* en horas vacías"
+   },
+   "giro": {
+    "titulo": "Con un agente de IA",
+    "texto": "Confirma cada hora el día antes y ofrece las que se liberan a la *lista de espera*"
+   },
+   "texto": "Un ejemplo: 4 pacientes que no llegan a la semana, con horas de $35.000 en promedio.\n\nSon $140.000 a la semana. Más de $500.000 al mes en horas vacías.\n\nUn agente de IA confirma cada hora el día antes, reagenda si el paciente no puede y ofrece la hora liberada a la lista de espera.\n\nComenta AGENTE y hacemos la cuenta con los números de tu clínica.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "12",
+   "slug": "restaurante-cuenta",
+   "dia": 4,
+   "tipo": "feed",
+   "formato": "cuenta",
+   "rubro": "restaurante",
+   "gancho": "¿Cuánto tiempo pierdes *contestando reservas*?",
+   "supuestos": [
+    [
+     "40",
+     "mensajes de reservas al día"
+    ],
+    [
+     "3 min",
+     "para responder cada uno"
+    ]
+   ],
+   "resultado": {
+    "numero": 120,
+    "unidad": "minutos al día",
+    "texto": "*2 horas diarias* escribiendo lo mismo: ¿hay mesa?, ¿a qué hora?, ¿para cuántos?"
+   },
+   "giro": {
+    "titulo": "Con un agente de IA",
+    "texto": "Confirma la reserva, pide el número de personas y *libera esas 2 horas*"
+   },
+   "texto": "Un ejemplo: 40 mensajes de reservas al día y 3 minutos para responder cada uno.\n\nSon 2 horas diarias escribiendo lo mismo: ¿hay mesa?, ¿a qué hora?, ¿para cuántos?\n\nUn agente de IA confirma la reserva, pide el número de personas y libera esas 2 horas para tu equipo.\n\nComenta AGENTE y hacemos la cuenta con los números de tu restaurante.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "13",
+   "slug": "hotel-chat",
+   "dia": 4,
+   "tipo": "prueba",
+   "formato": "chat",
+   "rubro": "turismo",
+   "gancho": "Un turista de Brasil te escribe *a las 3 de la mañana*",
+   "notifs": [
+    "Olá! Têm quarto livre?",
+    "Do you have parking?",
+    "¿Incluye desayuno?"
+   ],
+   "momento": "Responde *en su idioma*",
+   "chat": {
+    "titulo": "Hotel Mirador",
+    "mensajes": [
+     [
+      "c",
+      "Olá! Vocês têm quarto para duas pessoas no sábado?"
+     ],
+     [
+      "a",
+      "Olá! Sim, temos um quarto duplo com café da manhã por $85.000 a noite. Quer que eu faça a reserva?"
+     ],
+     [
+      "c",
+      "Sim, por favor!"
+     ],
+     [
+      "a",
+      "Pronto! Enviei o link de pagamento para confirmar a sua reserva."
+     ]
+    ]
+   },
+   "remate": "Tu hotel vende *a cualquier hora*, en cualquier idioma",
+   "logros": [
+    "Reserva tomada",
+    "Link de pago enviado"
+   ],
+   "texto": "3:00 AM. Un turista de Brasil pregunta si tienes habitación para el sábado.\n\nUn agente de IA le responde en portugués, le da el precio, toma la reserva y le envía el link de pago.\n\nResponde en su idioma, a cualquier hora.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu hotel.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "14",
+   "slug": "recepcion-lista",
+   "dia": 4,
+   "tipo": "prueba",
+   "formato": "lista",
+   "rubro": "salud",
+   "gancho": "3 tareas de tu recepción que un *agente de IA* ya puede hacer",
+   "titulo_lista": "Centros médicos",
+   "items": [
+    {
+     "titulo": "Agendar y *reagendar* horas",
+     "detalle": "Sin llamadas ni esperas en el teléfono."
+    },
+    {
+     "titulo": "Confirmar las citas de *mañana*",
+     "detalle": "Y ofrecer la hora liberada a otro paciente."
+    },
+    {
+     "titulo": "Responder qué cubre *cada convenio*",
+     "detalle": "Fonasa, isapres y valores particulares, con tu información."
+    }
+   ],
+   "conclusion": "Tu equipo atiende *pacientes*, no el teléfono",
+   "texto": "3 tareas de tu recepción que un agente de IA ya puede hacer:\n\n1. Agendar y reagendar horas, sin llamadas\n2. Confirmar las citas de mañana y ofrecer las horas liberadas\n3. Responder qué cubre cada convenio, con tu información\n\nTu equipo atiende pacientes, no el teléfono.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu centro.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "15",
+   "slug": "estetica-antes-despues",
+   "dia": 4,
+   "tipo": "prueba",
+   "formato": "antes-despues",
+   "rubro": "estetica",
+   "gancho": "Tu centro de estética *con* y *sin* IA",
+   "antes": {
+    "titulo": "Sin IA",
+    "puntos": [
+     "Respondes precios entre una sesión y otra",
+     "Las clientas no confirman y la hora queda vacía",
+     "Pierdes reservas por responder tarde"
+    ]
+   },
+   "despues": {
+    "titulo": "Con un agente de IA",
+    "puntos": [
+     "Responde precios y packs al instante",
+     "Confirma cada hora el día antes",
+     "Llena las horas libres con tu lista de espera"
+    ]
+   },
+   "texto": "Responder precios entre sesión y sesión. Horas que quedan vacías porque nadie confirmó. Reservas que se pierden por contestar tarde.\n\nCon un agente de IA: precios y packs al instante, confirmación el día antes y las horas libres ofrecidas a tu lista de espera.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu centro.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "16",
+   "slug": "tienda-chat",
+   "dia": 5,
+   "tipo": "prueba",
+   "formato": "chat",
+   "rubro": "retail",
+   "gancho": "*«¿Tienen talla M?»* a la 1 de la mañana",
+   "notifs": [
+    "¿Tienen talla M?",
+    "¿Hacen envíos a regiones?",
+    "¿Cuánto demora el despacho?"
+   ],
+   "momento": "Así responde un *agente de IA*",
+   "chat": {
+    "titulo": "Tienda Ola",
+    "mensajes": [
+     [
+      "c",
+      "Hola, ¿tienen el polerón verde en talla M?"
+     ],
+     [
+      "a",
+      "¡Hola! Sí, nos quedan 3 en talla M. Cuesta $24.990 y llega a Santiago en 48 horas. ¿Te envío el link de pago?"
+     ],
+     [
+      "c",
+      "Sí porfa"
+     ],
+     [
+      "a",
+      "Aquí está tu link. Apenas pagues, te llega el número de seguimiento."
+     ]
+    ]
+   },
+   "remate": "Vendiste *mientras dormías*",
+   "logros": [
+    "Stock confirmado",
+    "Link de pago enviado"
+   ],
+   "texto": "1:00 AM. Alguien quiere comprar el polerón verde en talla M.\n\nUn agente de IA revisa el stock, le da el precio y el plazo de despacho, y le envía el link de pago en el mismo chat.\n\nVendiste mientras dormías.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu tienda.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "17",
+   "slug": "restaurante-lista",
+   "dia": 5,
+   "tipo": "prueba",
+   "formato": "lista",
+   "rubro": "restaurante",
+   "gancho": "3 mensajes que tu restaurante debería *dejar de responder a mano*",
+   "titulo_lista": "Restaurantes",
+   "items": [
+    {
+     "titulo": "«¿Tienen mesa para *hoy*?»",
+     "detalle": "El agente revisa la disponibilidad y confirma la reserva."
+    },
+    {
+     "titulo": "«¿Tienen opciones *veganas*?»",
+     "detalle": "Responde con tu carta real, plato por plato."
+    },
+    {
+     "titulo": "«¿Hacen *delivery* a mi comuna?»",
+     "detalle": "Revisa tu zona de despacho y envía el link para pedir."
+    }
+   ],
+   "conclusion": "Tu equipo vuelve a *la cocina y el salón*",
+   "texto": "3 mensajes que tu restaurante debería dejar de responder a mano:\n\n1. «¿Tienen mesa para hoy?»\n2. «¿Tienen opciones veganas?»\n3. «¿Hacen delivery a mi comuna?»\n\nUn agente de IA los responde con tu disponibilidad, tu carta y tu zona de despacho reales.\n\nTu equipo vuelve a la cocina y el salón.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu restaurante.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "18",
+   "slug": "tienda-antes-despues",
+   "dia": 6,
+   "tipo": "feed",
+   "formato": "antes-despues",
+   "rubro": "retail",
+   "gancho": "Tu tienda online un viernes en la noche, *con* y *sin* IA",
+   "antes": {
+    "titulo": "Sin IA",
+    "puntos": [
+     "50 mensajes preguntando por tallas y stock",
+     "Carritos abandonados que nadie recupera",
+     "Respondes el lunes y ya compraron en otra tienda"
+    ]
+   },
+   "despues": {
+    "titulo": "Con un agente de IA",
+    "puntos": [
+     "Responde stock y tallas al instante",
+     "Envía el link de pago en el mismo chat",
+     "Te avisa solo los pedidos con problemas"
+    ]
+   },
+   "texto": "Viernes, 22:00. Tu tienda online recibe 50 mensajes y tú ya cerraste el computador.\n\nSin IA: respondes el lunes y muchos ya compraron en otra tienda.\n\nCon un agente de IA: stock y tallas al instante, link de pago en el mismo chat y solo te avisa cuando hay un problema.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu tienda.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "19",
+   "slug": "taller-antes-despues",
+   "dia": 6,
+   "tipo": "prueba",
+   "formato": "antes-despues",
+   "rubro": "automotriz",
+   "gancho": "Tu taller *con* y *sin* un agente de IA",
+   "antes": {
+    "titulo": "Sin IA",
+    "puntos": [
+     "El teléfono suena mientras estás bajo un auto",
+     "Cotizas la mantención por WhatsApp a las 22:00",
+     "El cliente olvida la hora y no llega"
+    ]
+   },
+   "despues": {
+    "titulo": "Con un agente de IA",
+    "puntos": [
+     "Cotiza según marca, modelo y kilometraje",
+     "Agenda la hora en tu calendario",
+     "Recuerda la cita el día antes"
+    ]
+   },
+   "texto": "El teléfono suena mientras estás bajo un auto. Cotizas mantenciones por WhatsApp a las 22:00. Y el cliente olvida la hora.\n\nCon un agente de IA: cotiza según marca, modelo y kilometraje, agenda en tu calendario y recuerda la cita el día antes.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu taller.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "20",
+   "slug": "abogados-cuenta",
+   "dia": 6,
+   "tipo": "prueba",
+   "formato": "cuenta",
+   "rubro": "servicios",
+   "gancho": "¿Cuántas horas se van en *consultas que no son clientes*?",
+   "supuestos": [
+    [
+     "15",
+     "consultas nuevas a la semana"
+    ],
+    [
+     "20 min",
+     "de llamada para filtrar cada una"
+    ]
+   ],
+   "resultado": {
+    "numero": 300,
+    "unidad": "minutos a la semana",
+    "texto": "*5 horas* con personas que muchas veces no van a contratar"
+   },
+   "giro": {
+    "titulo": "Con un agente de IA",
+    "texto": "Entiende el caso, explica cómo trabajas y agenda *solo a quien califica*"
+   },
+   "texto": "Un ejemplo: 15 consultas nuevas a la semana y 20 minutos de llamada para filtrar cada una.\n\nSon 5 horas a la semana con personas que muchas veces no van a contratar.\n\nUn agente de IA entiende el caso, explica cómo trabajas y tus honorarios, y agenda solo a quien califica.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu estudio.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "21",
+   "slug": "cuenta-general",
+   "dia": 7,
+   "tipo": "feed",
+   "formato": "cuenta",
+   "rubro": "general",
+   "gancho": "La cuenta que hacemos con cada cliente *antes de empezar*",
+   "supuestos": [
+    [
+     "60",
+     "consultas al día"
+    ],
+    [
+     "4 min",
+     "por respuesta"
+    ],
+    [
+     "22",
+     "días hábiles al mes"
+    ]
+   ],
+   "resultado": {
+    "numero": 88,
+    "unidad": "horas al mes",
+    "texto": "Casi *media jornada laboral* solo respondiendo mensajes"
+   },
+   "giro": {
+    "titulo": "Con un agente de IA",
+    "texto": "Responde *todas* al instante y tu equipo recupera ese tiempo"
+   },
+   "texto": "La cuenta que hacemos con cada cliente antes de empezar:\n\n60 consultas al día × 4 minutos por respuesta × 22 días hábiles = 88 horas al mes.\n\nCasi media jornada laboral solo respondiendo mensajes.\n\nUn agente de IA las responde todas al instante y tu equipo recupera ese tiempo.\n\nComenta AGENTE y hacemos la cuenta con los números de tu negocio.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "22",
+   "slug": "matricula-lista",
+   "dia": 7,
+   "tipo": "prueba",
+   "formato": "lista",
+   "rubro": "educacion",
+   "gancho": "Período de matrícula: las 3 preguntas que te hacen *200 veces*",
+   "titulo_lista": "Colegios e institutos",
+   "items": [
+    {
+     "titulo": "«¿Cuánto es la *mensualidad*?»",
+     "detalle": "El agente responde con los valores de cada nivel."
+    },
+    {
+     "titulo": "«¿Quedan *vacantes*?»",
+     "detalle": "Revisa tu planilla y responde en segundos."
+    },
+    {
+     "titulo": "«¿Cuándo puedo *visitar*?»",
+     "detalle": "Agenda la visita en el calendario de admisión."
+    }
+   ],
+   "conclusion": "Admisión se enfoca en *las familias que sí van a matricular*",
+   "texto": "Período de matrícula. Las mismas 3 preguntas, 200 veces:\n\n1. ¿Cuánto es la mensualidad?\n2. ¿Quedan vacantes?\n3. ¿Cuándo puedo visitar?\n\nUn agente de IA las responde con tu información y agenda las visitas en el calendario de admisión.\n\nTu equipo se enfoca en las familias que sí van a matricular.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu colegio.",
+   "palabra": "AGENTE"
+  },
+  {
+   "id": "23",
+   "slug": "lunes-antes-despues",
+   "dia": 7,
+   "tipo": "prueba",
+   "formato": "antes-despues",
+   "rubro": "general",
+   "gancho": "Tu WhatsApp un lunes a las 9:00, *con* y *sin* IA",
+   "antes": {
+    "titulo": "Sin IA",
+    "puntos": [
+     "47 mensajes sin leer del fin de semana",
+     "Clientes que ya compraron en otro lado",
+     "La mañana se va en ponerse al día"
+    ]
+   },
+   "despues": {
+    "titulo": "Con un agente de IA",
+    "puntos": [
+     "Todos respondidos durante el fin de semana",
+     "Las ventas listas para cerrar",
+     "Un resumen de lo que necesita una persona"
+    ]
+   },
+   "texto": "Lunes, 9:00. Abres WhatsApp y tienes 47 mensajes del fin de semana.\n\nSin IA: la mañana se va en ponerte al día y algunos clientes ya compraron en otro lado.\n\nCon un agente de IA: todos respondidos durante el fin de semana, ventas listas para cerrar y un resumen de lo que necesita una persona.\n\nComenta AGENTE y te mostramos cómo funcionaría en tu negocio.",
+   "palabra": "AGENTE"
+  }
+ ]
+}

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:J;src:url(../../assets/jakarta.woff2) format('woff2');font-weight:200 800}
+@font-face{font-family:F;src:url(../../assets/figtree.woff2) format('woff2');font-weight:300 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#F6D5BF}
+#stage,#ov{position:absolute;inset:0}
+.h{position:absolute;left:70px;right:70px;text-align:center;font:800 100px/1.02 J;letter-spacing:-.035em;color:#2A1E2E}
+.h em{font-style:normal;color:#E2573B}
+.h.w{color:#FFFFFF}.h.w em{color:#FFB29E}
+.s{position:absolute;left:90px;right:90px;text-align:center;font:600 46px/1.25 F;color:#2A1E2E}
+.tiny{position:absolute;left:0;right:0;text-align:center;font:600 26px/1 F;color:#6A5A6E}
+.wm{position:absolute;left:60px;top:150px;height:38px}
+.logo{position:absolute;left:50%;transform:translateX(-50%);height:58px}
+</style></head>
+<body>
+<svg id="stage" viewBox="0 0 1080 1920" width="1080" height="1920"></svg>
+<div id="ov"></div>
+<script src="../../lib/ilustraciones.js"></script>
+<script>
+const { prog, eo, eio, pop, fade, lerp, person, phone, bubble, ghost, clock, tumbleweed, check, confetti, spark } = IL;
+window.DURATION = 25.5;
+window.COVER_AT = 8.6;
+
+function hallway(t, opts = {}) {
+  const { open = 0 } = opts;
+  let s = `<rect width="1080" height="1500" fill="#F6D5BF"/><rect y="1180" width="1080" height="320" fill="#EFC6AB"/><rect y="1172" width="1080" height="14" fill="#FFFFFF"/>
+    <rect y="1500" width="1080" height="420" fill="#A86B4A"/>`;
+  for (let i = 0; i < 6; i++) s += `<rect y="${1500 + i * 72}" width="1080" height="4" fill="#8E5638"/>`;
+  s += `<rect y="1494" width="1080" height="12" fill="#7A472E"/>`;
+  // Puerta del depto
+  s += `<rect x="560" y="740" width="330" height="760" rx="6" fill="#FFFFFF"/>
+    <rect x="585" y="765" width="280" height="735" fill="#1F3D40"/>
+    <g transform="translate(585,765) scale(${1 - open * 0.75},1)"><rect width="280" height="735" fill="#2F6F73"/><rect x="34" y="40" width="212" height="280" rx="10" fill="none" stroke="#25595C" stroke-width="10"/><rect x="34" y="380" width="212" height="300" rx="10" fill="none" stroke="#25595C" stroke-width="10"/><circle cx="240" cy="400" r="16" fill="#E2B640"/></g>
+    <rect x="660" y="680" width="130" height="44" rx="8" fill="#E2B640"/><text x="725" y="712" text-anchor="middle" font-family="J" font-weight="800" font-size="30" fill="#5A4410">1204</text>
+    <rect x="590" y="1490" width="270" height="40" rx="8" fill="#5E7F55"/><text x="725" y="1518" text-anchor="middle" font-family="J" font-weight="800" font-size="22" letter-spacing="3" fill="#E9F0DF">BIENVENIDO</text>`;
+  // Planta
+  s += `<g transform="translate(965,1500)"><path d="M-55,0 L-45,-120 L45,-120 L55,0 Z" fill="#D9733F"/><ellipse cx="-30" cy="-190" rx="26" ry="70" fill="#4E9A5B" transform="rotate(-25,-30,-150)"/><ellipse cx="30" cy="-200" rx="26" ry="76" fill="#5DB36A" transform="rotate(20,30,-150)"/><ellipse cx="0" cy="-220" rx="24" ry="80" fill="#3F8A4C"/></g>`;
+  return s;
+}
+
+function render(t) {
+  let svg = '', html = '';
+
+  // 1-3 · Pasillo: espera, planta rodadora, fantasma
+  if (t < 10.1) {
+    const mins = 40 * eio(prog(t, 3.4, 6.4));
+    const mood = t < 4.2 ? 'smile' : t < 5.4 ? 'flat' : t < 7.2 ? 'sad' : 'o';
+    svg += hallway(t) + clock({ x: 300, y: 820, r: 110, minutes: mins, hour: 11 });
+    if (t > 4.0 && t < 7.0) svg += tumbleweed({ x: lerp(1250, -200, prog(t, 4.1, 6.9)), y: 1590 - Math.abs(Math.sin(t * 6)) * 60, r: 64, rot: t * 420 });
+    svg += person({ x: 300, y: 1560, s: 0.95, style: 'short', hair: '#2B1F1A', skin: '#C98E66', top: '#3B5BA9', mood, armL: 12, armR: t > 3.4 && t < 6.8 ? 35 : 10, itemL: 'clipboard', itemR: t > 3.4 && t < 6.8 ? 'phone' : null, footTap: t > 4.2 && t < 6.8 ? t * 9 : 0, blink: (t % 2.7) < 0.12 });
+    const dim = eo(prog(t, 6.8, 7.4)) * 0.55;
+    if (dim > 0) svg += `<rect width="1080" height="1920" fill="#1B1236" opacity="${dim}"/>`;
+    if (t > 7.0) svg += ghost({ x: lerp(1250, 830, eo(prog(t, 7.0, 7.9))), y: 1060 + Math.sin(t * 3) * 22, s: 1.15, wave: Math.sin(t * 8) * 10 });
+    const op = 1 - eo(prog(t, 9.8, 10.1));
+    svg = `<g opacity="${op}">${svg}</g>`;
+    if (t < 3.3) html += `<div class="h" style="top:280px;opacity:${fade(t, 0.15, 3.3)}">Sábado, <em>11:00</em></div><div class="s" style="top:420px;opacity:${fade(t, 0.5, 3.3)}">Visita agendada en el piloto</div>`;
+    else if (t < 6.9) html += `<div class="h" style="top:280px;opacity:${fade(t, 3.35, 6.9)}"><em>11:40</em></div><div class="s" style="top:410px;opacity:${fade(t, 3.8, 6.9)}">No llegó nadie.</div>`;
+    else html += `<div class="h w" style="top:300px;opacity:${fade(t, 7.3, 10.1)}">Otra visita <em>fantasma</em></div>`;
+  }
+
+  // 4 · El agente confirma un día antes
+  if (t >= 9.9 && t < 16.8) {
+    const op = fade(t, 10.0, 16.7);
+    const py = lerp(1920, 470, eo(prog(t, 10.0, 10.6)));
+    const msgs = [[10.7, true, 'Hola Pedro, ¿confirmas tu visita de mañana a las 11:00?'], [12.0, false, 'Uy, no voy a poder'], [13.1, true, 'Sin problema. ¿Te acomoda el domingo a las 12:00?'], [14.5, false, '¡Perfecto!']];
+    let y = 210, c = `<text x="290" y="180" text-anchor="middle" font-family="F" font-weight="600" font-size="24" fill="#8E889A">Viernes 18:00 · recordatorio</text>`;
+    for (const [a, mine, text] of msgs) {
+      if (t < a) break;
+      const b = bubble({ x: mine ? 560 : 20, y, maxW: 470, text, mine, label: mine ? 'Agente IA' : '', fs: 34, sc: Math.min(1, pop(t, a, 0.35)), dark: '#2F6F73', light: '#F1ECF6', labelColor: '#BFF0E9' });
+      c += b.svg; y += b.h + 18;
+    }
+    const gk = prog(t, 15.2, 15.8);
+    svg += `<g opacity="${op}"><rect width="1080" height="1920" fill="#EFE7F8"/>
+      ${t < 15.8 ? ghost({ x: 860, y: 1330 + Math.sin(t * 3) * 16, s: 0.7 * (1 + gk * 0.6), op: 0.95 * (1 - gk), wave: Math.sin(t * 8) * 8 }) : ''}
+      ${phone({ x: 230, y: py, w: 620, h: 1000, content: c, title: 'Visita depto 1204' })}
+      ${gk > 0 && gk < 1 ? [0, 1, 2, 3, 4].map((i) => spark(860 + Math.cos(i * 1.3) * 140 * gk, 1300 + Math.sin(i * 1.3) * 140 * gk, 40, '#B79CF0', i * 30)).join('') : ''}</g>`;
+    html += `<div class="h" style="top:280px;opacity:${op}">Con un <em>agente de IA</em></div><div class="tiny" style="top:1500px;opacity:${op}">Ejemplo con datos ficticios</div>`;
+  }
+
+  // 5 · Lista de espera
+  if (t >= 16.6 && t < 20.0) {
+    const op = fade(t, 16.7, 19.9);
+    const out = eo(prog(t, 17.4, 17.9)), inn = eo(prog(t, 17.9, 18.4));
+    const strike = eo(prog(t, 17.0, 17.4));
+    svg += `<g opacity="${op}"><rect width="1080" height="1920" fill="#EFE7F8"/>
+      <g transform="translate(140,640)"><rect x="8" y="14" width="800" height="520" rx="40" fill="rgba(0,0,0,.08)"/><rect width="800" height="520" rx="40" fill="#FFFFFF"/>
+      <rect width="800" height="130" rx="40" fill="#2F6F73"/><rect y="90" width="800" height="40" fill="#2F6F73"/>
+      <text x="50" y="86" font-family="J" font-weight="800" font-size="50" fill="#fff">Sábado · 11:00</text>
+      <g opacity="${1 - out}" transform="translate(${-200 * out},0)"><text x="50" y="250" font-family="J" font-weight="800" font-size="52" fill="#2A1E2E">Pedro</text><rect x="46" y="232" width="${190 * strike}" height="8" rx="4" fill="#E2573B"/><text x="50" y="310" font-family="F" font-weight="600" font-size="34" fill="#E2573B">Reagendó al domingo</text></g>
+      <g opacity="${inn}" transform="translate(${200 * (1 - inn)},0)"><text x="50" y="250" font-family="J" font-weight="800" font-size="52" fill="#2A1E2E">Javiera</text><text x="50" y="310" font-family="F" font-weight="600" font-size="34" fill="#6A5A6E">Estaba en lista de espera</text>
+        ${check(700, 240, 46, '#23A26D', pop(t, 18.5, 0.4))}<text x="50" y="430" font-family="J" font-weight="800" font-size="38" fill="#23A26D" opacity="${eo(prog(t, 18.7, 19))}">Visita confirmada</text></g>
+      </g></g>`;
+    html += `<div class="h" style="top:290px;opacity:${op};font-size:88px">Y le ofrece la hora <em>a otro interesado</em></div>`;
+  }
+
+  // 6 · Visitas que sí llegan
+  if (t >= 19.8 && t < 22.6) {
+    const op = fade(t, 19.9, 22.5);
+    svg += `<g opacity="${op}">${hallway(t)}${clock({ x: 300, y: 820, r: 110, minutes: 0, hour: 11 })}
+      ${person({ x: 300, y: 1560, s: 0.95, style: 'short', hair: '#2B1F1A', skin: '#C98E66', top: '#3B5BA9', mood: 'big', armL: 12, armR: t > 20.9 ? 70 : 10, itemL: 'clipboard', blink: (t % 2.7) < 0.12 })}
+      ${person({ x: lerp(1250, 760, eo(prog(t, 19.9, 20.8))), y: 1620, s: 0.95, style: 'long', hair: '#5A3A22', skin: '#EDBF9C', top: '#E2573B', pants: '#3A3346', mood: 'big', armL: t > 20.9 ? 70 : 10, armR: 8, flip: true, bob: t < 20.8 ? -Math.abs(Math.sin(t * 9)) * 14 : 0, blink: (t % 3.1) < 0.12 })}
+      ${confetti(t, 21.0, 540, 1000)}</g>`;
+    html += `<div class="h" style="top:290px;opacity:${op}">Visitas que <em>sí llegan</em></div>`;
+  }
+
+  // 7 · CTA
+  if (t >= 22.4) {
+    const op = eo(prog(t, 22.45, 22.8)), sc = pop(t, 22.5, 0.5);
+    svg += `<g opacity="${op}"><rect width="1080" height="1920" fill="#F6D5BF"/><rect y="1500" width="1080" height="420" fill="#A86B4A"/><rect y="1494" width="1080" height="12" fill="#7A472E"/>
+      <g transform="translate(540,720) scale(${sc})"><rect x="-400" y="-170" width="800" height="340" rx="48" fill="#2F6F73"/>
+      <text y="-40" text-anchor="middle" font-family="J" font-weight="800" font-size="76" letter-spacing="2" fill="#BFF0E9">COMENTA</text>
+      <text y="100" text-anchor="middle" font-family="J" font-weight="800" font-size="150" fill="#FFFFFF">VISITA</text></g>
+      ${ghost({ x: 880, y: 520 + Math.sin(t * 3) * 14, s: 0.6, wave: Math.sin(t * 8) * 8 })}
+      ${person({ x: 540, y: 1660, s: 0.62, style: 'short', hair: '#2B1F1A', skin: '#C98E66', top: '#3B5BA9', mood: 'big', armL: 10, armR: 150 + 18 * Math.sin(t * 9), itemL: 'clipboard', blink: (t % 2.4) < 0.12 })}</g>`;
+    html += `<div class="s" style="top:960px;opacity:${eo(prog(t, 22.9, 23.3))}">y te mostramos cómo funciona en tu corredora</div><img class="logo" src="../../assets/logo.png" style="top:1130px;opacity:${eo(prog(t, 23.1, 23.5))}" alt="">`;
+  }
+
+  if (t < 22.4) html += `<img class="wm" src="../../assets/${t > 6.9 && t < 10.1 ? 'logo-white.png' : 'logo.png'}" alt="">`;
+  document.getElementById('stage').innerHTML = svg;
+  document.getElementById('ov').innerHTML = html;
+}
+window.render = render;
+render(0);
+</script>
+</body></html>
