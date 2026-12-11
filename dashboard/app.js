@@ -423,8 +423,8 @@
   function ofZoom() {
     const cv = document.getElementById("of-canvas"); if (!cv) return;
     if (ofZona === "todo") { cv.style.transform = ""; return; }
-    const R = OficinaPixel.ROOMS[ofZona], cx = (R.x + R.w / 2) / 48, cy = (R.y + R.h / 2) / 35;
-    const s = Math.min(2.2, Math.min(48 / R.w, 35 / R.h) * 0.92);
+    const R = OficinaPixel.ROOMS[ofZona], cx = (R.x + R.w / 2) / OficinaPixel.COLS, cy = (R.y + R.h / 2) / OficinaPixel.ROWS;
+    const s = Math.min(2.2, Math.min(OficinaPixel.COLS / R.w, OficinaPixel.ROWS / R.h) * 0.92);
     cv.style.transformOrigin = `${cx * 100}% ${cy * 100}%`;
     cv.style.transform = `translate(${(0.5 - cx) * 100}%, ${(0.5 - cy) * 100}%) scale(${s})`;
   }

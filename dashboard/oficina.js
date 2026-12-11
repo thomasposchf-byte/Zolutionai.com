@@ -4,7 +4,7 @@
 (function () {
   const T = 24;            // px por baldosa
   const SC = 1.5;          // escala de los muñequitos
-  const COLS = 48, ROWS = 35;
+  const COLS = 48, ROWS = 47;
   const W = COLS * T, H = ROWS * T;
 
   // Salas en baldosas (incluyen muros). door: "top" | "bottom" | "both"
@@ -16,8 +16,11 @@
     descanso:   { x: 33, y: 13, w: 14, h: 9,  door: "both",   floor: ["#E7F3EE", "#DCEDE6"] },
     finanzas:   { x: 1,  y: 23, w: 22, h: 11, door: "top",    floor: ["#E3F2EF", "#D6EBE6"] },
     desarrollo: { x: 25, y: 23, w: 22, h: 11, door: "top",    floor: ["#E4E2F4", "#D8D5EE"] },
+    inteligencia: { x: 1,  y: 35, w: 14, h: 11, door: "top",  floor: ["#FBF1DE", "#F4E6CB"] },
+    operaciones:  { x: 16, y: 35, w: 16, h: 11, door: "top",  floor: ["#E2EEF8", "#D4E5F3"] },
+    clientes:     { x: 33, y: 35, w: 14, h: 11, door: "top",  floor: ["#FBE6EC", "#F5D8E1"] },
   };
-  const ROOM_NAME = { marketing: "MARKETING", comercial: "COMERCIAL Y VENTAS", desarrollo: "DESARROLLO Y TI", finanzas: "ADMINISTRACIÓN Y FINANZAS", cerebro: "CEREBRO", direccion: "DIRECCIÓN", descanso: "DESCANSO" };
+  const ROOM_NAME = { marketing: "MARKETING", comercial: "COMERCIAL Y VENTAS", desarrollo: "DESARROLLO Y TI", finanzas: "ADMINISTRACIÓN Y FINANZAS", cerebro: "CEREBRO", direccion: "DIRECCIÓN", descanso: "DESCANSO", inteligencia: "INTELIGENCIA", operaciones: "OPERACIONES", clientes: "ATENCIÓN AL CLIENTE" };
 
   const FONT = '"Pixelify Sans", "Courier New", monospace';
   let state = null;
@@ -37,10 +40,7 @@
     const g = c.getContext("2d");
     // exterior y pasillos
     px(g, 0, 0, W, H, "#1B0F26");
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-      const hall = y === 12 || y === 22 || x === 0 || x === 23 || x === 24 || x === 47 || (y > 12 && y < 22 && (x === 15 || x === 32));
-      if (hall) { px(g, x * T, y * T, T, T, (x + y) % 2 ? "#CFC6DA" : "#C6BCD2"); px(g, x * T, y * T, T, 1, "#BDB2CB"); }
-    }
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { px(g, x * T, y * T, T, T, (x + y) % 2 ? "#CFC6DA" : "#C6BCD2"); px(g, x * T, y * T, T, 1, "#BDB2CB"); }
     for (const [id, r] of Object.entries(ROOMS)) drawRoom(g, id, r, model);
     return c;
   }
@@ -79,9 +79,9 @@
 
   function deco(g, id, r, model) {
     const X = r.x * T, Y = r.y * T;
-    if (["marketing", "comercial", "desarrollo", "finanzas"].includes(id)) {
+    if (["marketing", "comercial", "desarrollo", "finanzas", "inteligencia", "operaciones", "clientes"].includes(id)) {
       const col = (model.areas.find((a) => a.id === id) || {}).color || "#500868";
-      board(g, X + (r.w - 6) * T, Y + 2, 3 * T, col);
+      board(g, X + (r.w - (r.w > 16 ? 6 : 4)) * T, Y + 2, 3 * T, col);
       plant(g, X + T / 2 + 2, Y + (r.h - 2) * T);
       plant(g, X + (r.w - 2) * T, Y + (r.h - 2) * T);
       if (id === "marketing") { // pantalla de métricas
@@ -201,9 +201,10 @@
   const tile = (tx, ty) => ({ x: tx * T + T / 2, y: ty * T + T / 2 });
   function routeToRest(a) {
     const r = ROOMS[a.room], d = ROOMS.descanso, pts = [];
-    const fromTop = r.y < 12, fromBottom = r.y > 22;
+    const fromTop = r.y < 12, fromBottom = r.y > 22 && r.y < 35, fromLast = r.y >= 35;
     const dx = doorX(r) + 1;
-    if (fromTop) { pts.push({ x: dx * T, y: (r.y + r.h - 1) * T + 12 }, { x: dx * T, y: 12 * T + 12 }, { x: (doorX(d) + 1) * T, y: 12 * T + 12 }); }
+    if (fromLast) { pts.push({ x: dx * T, y: r.y * T + 12 }, { x: dx * T, y: 34 * T + 12 }, { x: 24 * T, y: 34 * T + 12 }, { x: 24 * T, y: 22 * T + 12 }, { x: (doorX(d) + 1) * T, y: 22 * T + 12 }); }
+    else if (fromTop) { pts.push({ x: dx * T, y: (r.y + r.h - 1) * T + 12 }, { x: dx * T, y: 12 * T + 12 }, { x: (doorX(d) + 1) * T, y: 12 * T + 12 }); }
     else if (fromBottom) { pts.push({ x: dx * T, y: r.y * T + 12 }, { x: dx * T, y: 22 * T + 12 }, { x: (doorX(d) + 1) * T, y: 22 * T + 12 }); }
     else if (a.room !== "descanso") { pts.push({ x: dx * T, y: (r.y + r.h - 1) * T + 12 }, { x: dx * T, y: 22 * T + 12 }, { x: (doorX(d) + 1) * T, y: 22 * T + 12 }); }
     pts.push(a.rest);
@@ -245,8 +246,8 @@
       const r = ROOMS[m.room];
       let hx, hy;
       if (m.slot != null) {
-        const cols = r.w > 16 ? 4 : 2, c = m.slot % cols, row = Math.floor(m.slot / cols);
-        const deskX = (r.x + 2 + c * (r.w > 16 ? 5 : 5)) * T, deskY = (r.y + 5 + row * 4) * T;
+        const cols = Math.floor((r.w - 1) / 5), c = m.slot % cols, row = Math.floor(m.slot / cols);
+        const deskX = (r.x + 2 + c * 5) * T, deskY = (r.y + 5 + row * 4) * T;
         desks.push({ x: deskX, y: deskY, id: m.id, empty: m.planned, screen: m.mode === "work" ? "#9BE7B4" : m.mode === "sleep" ? "#3A3F55" : "#CFC6DA" });
         hx = deskX + T - 8; hy = deskY - 2;
       } else { hx = m.pos[0] * T; hy = m.pos[1] * T; }
@@ -295,5 +296,5 @@
   function stop() { if (state && state.raf) cancelAnimationFrame(state.raf); }
   function select(id) { if (state) state.sel = id; }
 
-  window.OficinaPixel = { mount, select, ROOMS };
+  window.OficinaPixel = { mount, select, ROOMS, COLS, ROWS };
 })();

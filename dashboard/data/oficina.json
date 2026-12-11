@@ -3,7 +3,9 @@
   "ciclo": [
     "marketing",
     "comercial",
+    "operaciones",
     "desarrollo",
+    "clientes",
     "finanzas"
   ],
   "direccion": [
@@ -41,6 +43,19 @@
         "Automatizar: revisión semanal de reglas y errores"
       ],
       "corto": "Guardián"
+    },
+    {
+      "id": "resumen",
+      "nombre": "Resumen diario",
+      "corto": "Resumen 7:00",
+      "rol": "Asistente de Dirección",
+      "funcion": "Cada mañana a las 7 te deja una sola página: qué se hizo ayer y qué está esperando tu aprobación. Regla: nada llega a un cliente sin tu sí.",
+      "tipo": "planificado",
+      "sala": "direccion",
+      "requiere": [
+        "Agentes activos que reporten",
+        "Tarea programada diaria"
+      ]
     }
   ],
   "areas": [
@@ -312,6 +327,128 @@
             "Contador o software contable"
           ],
           "corto": "Reportes"
+        }
+      ]
+    },
+    {
+      "id": "inteligencia",
+      "nombre": "Inteligencia",
+      "color": "#C0841A",
+      "mision": "Investigar antes de actuar: personas, empresas y competencia.",
+      "entrega_a": "Comercial: ficha de cada reunión. Marketing: qué hace la competencia.",
+      "agentes": [
+        {
+          "id": "intel-reuniones",
+          "nombre": "Investigador de reuniones",
+          "corto": "Pre-reunión",
+          "funcion": "Antes de cada reunión arma una ficha de la persona y su empresa: qué hacen, dolor probable, a quién más hablar.",
+          "tipo": "planificado",
+          "requiere": [
+            "Google Calendar conectado",
+            "Fuente de datos de empresas"
+          ]
+        },
+        {
+          "id": "intel-competencia",
+          "nombre": "Analista de competencia",
+          "corto": "Competencia",
+          "funcion": "Vigila precios, ofertas y contenido de otras agencias de IA en Chile y LatAm.",
+          "tipo": "planificado",
+          "requiere": [
+            "Lista de competidores a vigilar"
+          ]
+        },
+        {
+          "id": "intel-mercado",
+          "nombre": "Vigía de mercado",
+          "corto": "Mercado",
+          "funcion": "Novedades de IA útiles para pymes (herramientas, precios, casos) para ventas y contenido.",
+          "tipo": "planificado",
+          "requiere": [
+            "Fuentes de noticias a seguir"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "operaciones",
+      "nombre": "Operaciones",
+      "color": "#2F7FC1",
+      "mision": "Que cada cliente nuevo arranque bien y cada proyecto avance a tiempo.",
+      "entrega_a": "Desarrollo: proyecto listo para construir. Clientes: cuenta entregada.",
+      "agentes": [
+        {
+          "id": "onboarding",
+          "nombre": "Onboarding de clientes",
+          "corto": "Onboarding",
+          "funcion": "Al cerrar una venta corre la bienvenida: reunión de inicio, accesos, checklist y fechas.",
+          "tipo": "planificado",
+          "requiere": [
+            "Plantilla de onboarding",
+            "Primera venta"
+          ]
+        },
+        {
+          "id": "proyectos",
+          "nombre": "Jefe de proyectos",
+          "corto": "Proyectos",
+          "funcion": "Plan e hitos de cada proyecto; avisa atrasos y coordina Desarrollo o Vendo.",
+          "tipo": "planificado",
+          "requiere": [
+            "Tablero de proyectos (Trabajo en curso)"
+          ]
+        },
+        {
+          "id": "procesos",
+          "nombre": "Procesos y manuales",
+          "corto": "Procesos",
+          "funcion": "Escribe el manual de cada agente (paso a paso) y lo guarda en el Cerebro.",
+          "tipo": "manual",
+          "requiere": [
+            "Hoy lo hago yo en cada tarea (README del repo)",
+            "Automatizar: plantilla de manual por agente"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clientes",
+      "nombre": "Atención al cliente",
+      "color": "#E0567A",
+      "mision": "Responder rápido y mantener felices a los clientes.",
+      "entrega_a": "Comercial: oportunidades de venta extra. Marketing: testimonios.",
+      "agentes": [
+        {
+          "id": "soporte-cliente",
+          "nombre": "Soporte por WhatsApp y correo",
+          "corto": "Soporte",
+          "funcion": "Contesta consultas y tickets de clientes; escala a Desarrollo lo técnico.",
+          "tipo": "planificado",
+          "requiere": [
+            "Canal de soporte (WhatsApp Business / correo)",
+            "Clientes activos"
+          ]
+        },
+        {
+          "id": "exito-cliente",
+          "nombre": "Éxito del cliente",
+          "corto": "Éxito cliente",
+          "funcion": "Revisa cómo usa cada cliente su solución y avisa cuando una cuenta se está quedando callada.",
+          "tipo": "planificado",
+          "requiere": [
+            "Clientes activos",
+            "Datos de uso"
+          ]
+        },
+        {
+          "id": "testimonios",
+          "nombre": "Encuestas y testimonios",
+          "corto": "Testimonios",
+          "funcion": "Pide opinión (NPS) y convierte resultados en casos de éxito para Marketing.",
+          "tipo": "planificado",
+          "requiere": [
+            "Clientes activos"
+          ]
         }
       ]
     }
