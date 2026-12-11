@@ -150,6 +150,294 @@
    "estado": "publicado",
    "pilar": "",
    "url": "https://www.instagram.com/reel/Dg0Ep00BA83/"
+  },
+  {
+   "fecha": "2026-12-11",
+   "hora": "13:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "23:47: tu cliente quiere comprar y tú duermes",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-11",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Se ve perfecto… pero la IA inventó los datos",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-12",
+   "hora": "13:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Te llama tu mamá… pero su voz podría ser clonada",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-12",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Tus datos ya valen oro",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-13",
+   "hora": "09:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Ventana 1 de 12: Conecta Claude o ChatGPT a tu correo",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-13",
+   "hora": "13:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Automatizar el caos solo acelera el caos",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-13",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "¿Cuánta plata pierdes por no usar IA?",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-14",
+   "hora": "09:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Ventana 2 de 12: Crea tus propias apps con Claude",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-14",
+   "hora": "13:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "No seas dinosaurio: automatiza tu negocio con IA",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-14",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Don Papeleo vs. Zolu-Bot: se acabó el papeleo",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-15",
+   "hora": "09:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Ventana 3 de 12: Enséñale a Claude tu forma de trabajar",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-15",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Zoe se sube al escenario: stand-up de una IA",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-16",
+   "hora": "09:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Ventana 4 de 12: Tu Instagram en piloto automático",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-16",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "¿La IA entiende chileno? Diccionario chileno → IA",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-17",
+   "hora": "09:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Ventana 5 de 12: Crea videos con Claude",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-17",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Don Lucho a las 11 PM: la misma pyme, otro ángulo",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-18",
+   "hora": "09:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Ventana 6 de 12: Postula a licitaciones públicas con IA",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-18",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Zoe vs. el Papeleo: tu pyme en modo crack",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-19",
+   "hora": "09:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Ventana 7 de 12: Sube tu Excel, pídele un dashboard",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-19",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "POV: entras a tu pyme (con IA)",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-20",
+   "hora": "09:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Ventana 8 de 12: Claude trabaja mientras duermes",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-20",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Bandeja de entrada en cero con IA",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-21",
+   "hora": "09:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Ventana 9 de 12: Dale a la IA la memoria de tu negocio",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-21",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "El día que el papeleo perdió",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-22",
+   "hora": "09:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Ventana 10 de 12: Estudio de mercado en 10 minutos",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-23",
+   "hora": "09:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Ventana 11 de 12: Un agente que atiende tu WhatsApp",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-24",
+   "hora": "09:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Ventana 12 de 12: Tu plan 2027 en una conversación",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-25",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "¿Cuánto sabes de IA?",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-26",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "¿Cuánto sabes de Alan Turing?",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-27",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "¿Cuánto sabes de tu propia pyme?",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-28",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "¿IA o humano?",
+   "estado": "programado",
+   "pilar": ""
+  },
+  {
+   "fecha": "2026-12-29",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "¿Tu negocio necesita un agente de IA?",
+   "estado": "programado",
+   "pilar": ""
   }
  ]
 }
