@@ -51,7 +51,7 @@ Comenta AGENTE y te mostramos cómo funcionaría un agente de IA en tu negocio.
 
 Refuerza la campaña pagada del video de Turing (misma historia, otro formato).
 
-**Gancho:** «Hace 75 años preguntó si una máquina puede pensar. ¿Cuánto sabes de él?»
+**Gancho:** «Hace 76 años preguntó si una máquina puede pensar. ¿Cuánto sabes de él?»
 
 | Nivel | Pregunta | A | B | C | Resp. |
 |---|---|---|---|---|---|

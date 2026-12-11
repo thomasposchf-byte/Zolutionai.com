@@ -1,0 +1,109 @@
+{
+  "lote": {
+    "nombre": "Lote 3",
+    "titulo": "Lote 3 · Quiz «¿Cuánto sabes de…?»",
+    "dias": ["Quiz 1", "Quiz 2", "Quiz 3", "Quiz 4", "Quiz 5"],
+    "existentes": []
+  },
+  "reels": [
+    {
+      "id": "01", "slug": "quiz-ia", "dia": 1, "tipo": "feed", "formato": "quiz", "mecanica": "opciones", "rubro": "general",
+      "kicker": "Quiz de IA",
+      "gancho": "¿Cuánto sabes de *IA*?",
+      "gancho_sub": "8 preguntas… y la última es la que más importa para tu negocio",
+      "preguntas": [
+        { "nivel": "facil", "pregunta": "¿Qué significan las siglas «IA»?", "opciones": ["Inteligencia Artificial", "Internet Avanzado", "Información Automática"], "correcta": 0 },
+        { "nivel": "facil", "pregunta": "¿En qué año salió ChatGPT al público?", "opciones": ["2018", "2022", "2024"], "correcta": 1 },
+        { "nivel": "media", "pregunta": "¿Cómo se llama la instrucción que le das a una IA?", "opciones": ["Prompt", "Script", "Código"], "correcta": 0 },
+        { "nivel": "media", "pregunta": "Cuando una IA inventa un dato que suena real, se dice que…", "opciones": ["se reinició", "alucina", "se cansó"], "correcta": 1 },
+        { "nivel": "media", "pregunta": "¿Cómo se llama la IA de Anthropic?", "opciones": ["Claude", "Gemini", "Llama"], "correcta": 0 },
+        { "nivel": "dificil", "pregunta": "La «T» de ChatGPT viene de…", "opciones": ["Texto", "Transformer", "Turing"], "correcta": 1 },
+        { "nivel": "dificil", "pregunta": "¿En qué año la computadora Deep Blue venció al campeón de ajedrez Kaspárov?", "opciones": ["1985", "1997", "2008"], "correcta": 1 },
+        { "nivel": "final", "pregunta": "¿En qué se diferencia un agente de IA de un chatbot?", "opciones": ["El agente es más lento", "El chatbot responde; el agente actúa: agenda, califica y cotiza", "No hay diferencia"], "correcta": 1 }
+      ],
+      "puntaje": [["0–2", "Aún usas fax"], ["3–4", "Practicante"], ["5–6", "Analista"], ["7–8", "Nivel Zoe"]],
+      "mandar": "Mándaselo a quien dice que sabe de IA",
+      "palabra": "AGENTE", "cierre_sub": "y te mostramos cómo funcionaría en tu negocio",
+      "texto": "¿Cuánto sabes de IA? 🤖 8 preguntas… y la última es la que más importa para tu negocio.\n\n🟢 Fácil · 🟠 Media · 🔴 Difícil · 🟣 Final\n0–2 Aún usas fax · 3–4 Practicante · 5–6 Analista · 7–8 Nivel Zoe\n\nComenta tu puntaje 👇 y mándaselo a quien dice que sabe de IA 📲\n\nComenta AGENTE y te mostramos cómo funcionaría un agente de IA en tu negocio."
+    },
+    {
+      "id": "02", "slug": "quiz-turing", "dia": 2, "tipo": "feed", "formato": "quiz", "mecanica": "opciones", "rubro": "servicios",
+      "kicker": "Quiz de historia",
+      "gancho": "¿Cuánto sabes de *Alan Turing*?",
+      "gancho_sub": "Hace 76 años preguntó si una máquina puede pensar",
+      "preguntas": [
+        { "nivel": "facil", "pregunta": "¿Qué código descifró Turing en la Segunda Guerra Mundial?", "opciones": ["Enigma", "Morse", "Postal"], "correcta": 0 },
+        { "nivel": "facil", "pregunta": "¿Qué actor lo interpretó en «The Imitation Game» (2014)?", "opciones": ["Benedict Cumberbatch", "Tom Hanks", "Eddie Redmayne"], "correcta": 0 },
+        { "nivel": "media", "pregunta": "¿Dónde trabajó descifrando códigos?", "opciones": ["Bletchley Park", "Buckingham", "Torre de Londres"], "correcta": 0 },
+        { "nivel": "media", "pregunta": "¿En qué año publicó el artículo donde pregunta si las máquinas pueden pensar?", "opciones": ["1936", "1950", "1969"], "correcta": 1 },
+        { "nivel": "dificil", "pregunta": "¿Cómo llamó Turing a su prueba originalmente?", "opciones": ["Test de Turing", "El juego de la imitación", "La prueba del robot"], "correcta": 1 },
+        { "nivel": "final", "pregunta": "¿Con qué pregunta abre ese artículo de 1950?", "opciones": ["«¿Pueden pensar las máquinas?»", "«¿Puede una máquina ganar al ajedrez?»", "«¿Reemplazarán los robots a las personas?»"], "correcta": 0 }
+      ],
+      "puntaje": [["0–1", "Aún en la era del ábaco"], ["2–3", "Aprendiz de Bletchley"], ["4–5", "Criptógrafo"], ["6", "Nivel Turing"]],
+      "mandar": "Mándaselo a quien dice que sabe de historia",
+      "giro": "En 1950 se lo preguntó. Hoy un *agente de IA* atiende a tus clientes las 24 horas.",
+      "palabra": "AGENTE", "cierre_sub": "y te mostramos cómo funcionaría en tu negocio",
+      "texto": "¿Cuánto sabes de Alan Turing? 🧠 6 preguntas… y la última casi nadie la recuerda.\n\nEn 1950 se preguntó si las máquinas pueden pensar. Hoy un agente de IA atiende a tus clientes las 24 horas.\n\n0–1 Aún en la era del ábaco · 2–3 Aprendiz de Bletchley · 4–5 Criptógrafo · 6 Nivel Turing\n\nComenta tu puntaje 👇 y mándaselo a quien dice que sabe de historia 📲\n\nComenta AGENTE y te mostramos cómo funcionaría en tu negocio."
+    },
+    {
+      "id": "03", "slug": "quiz-pyme", "dia": 3, "tipo": "feed", "formato": "quiz", "mecanica": "opciones", "rubro": "retail",
+      "kicker": "Quiz para dueños de pyme",
+      "gancho": "¿Cuánto sabes de tu *propia pyme*?",
+      "gancho_sub": "6 preguntas… y la última te va a doler",
+      "nota": "Datos del SII y de la Ley 20.416. El horario de 45 h es un ejemplo.",
+      "preguntas": [
+        { "nivel": "facil", "pregunta": "¿Cuánto es el IVA en Chile?", "opciones": ["15%", "19%", "21%"], "correcta": 1 },
+        { "nivel": "facil", "pregunta": "¿En qué mes es la Operación Renta?", "opciones": ["Abril", "Julio", "Diciembre"], "correcta": 0 },
+        { "nivel": "media", "pregunta": "Si declaras y pagas el IVA (F29) por internet en el SII, ¿hasta qué día del mes siguiente tienes plazo?", "opciones": ["12", "20", "30"], "correcta": 1 },
+        { "nivel": "dificil", "pregunta": "¿Hasta cuántas UF de ventas al año es una microempresa?", "opciones": ["2.400 UF", "25.000 UF", "100.000 UF"], "correcta": 0 },
+        { "nivel": "dificil", "pregunta": "¿Hasta cuántas UF de ventas al año es una empresa mediana?", "opciones": ["25.000 UF", "100.000 UF", "500.000 UF"], "correcta": 1 },
+        { "nivel": "final", "pregunta": "Una semana tiene 168 horas. Si tu negocio atiende 45, ¿cuántas horas queda sin responder?", "opciones": ["83", "123", "168"], "correcta": 1 }
+      ],
+      "puntaje": [["0–1", "El SII te manda saludos"], ["2–3", "Contribuyente en práctica"], ["4–5", "Experto pyme"], ["6", "Dueño con superpoderes"]],
+      "mandar": "Mándaselo a tu contador (o a quien necesite estudiar)",
+      "giro": "123 horas a la semana sin responder. Un *agente de IA* las cubre.",
+      "palabra": "AGENTE", "cierre_sub": "y te mostramos cómo funcionaría en tu negocio",
+      "texto": "¿Cuánto sabes de tu propia pyme? 📊 6 preguntas… y la última te va a doler.\n\n0–1 El SII te manda saludos · 2–3 Contribuyente en práctica · 4–5 Experto pyme · 6 Dueño con superpoderes\n\nDatos del SII y de la Ley 20.416. El horario de 45 horas es un ejemplo ilustrativo.\n\nComenta tu puntaje 👇 y mándaselo a tu contador (o a quien necesite estudiar) 📲\n\nComenta AGENTE y te mostramos cómo funcionaría en tu negocio."
+    },
+    {
+      "id": "04", "slug": "quiz-ia-o-humano", "dia": 4, "tipo": "feed", "formato": "quiz", "mecanica": "iahumano", "rubro": "educacion",
+      "kicker": "Test",
+      "gancho": "¿*IA* o *humano*?",
+      "gancho_sub": "6 respuestas a clientes. ¿Cuáles escribió una IA?",
+      "nota": "Mensajes de ejemplo escritos para este test · precios ficticios",
+      "preguntas": [
+        { "cliente": "¿Tienen hora para mañana?", "respuesta": "Hola 😊 Mañana tenemos a las 10:30 y a las 16:00. ¿Cuál te acomoda?", "es": "ia" },
+        { "cliente": "Me llegó mal el pedido", "respuesta": "Uy, qué lata. Mándame una foto y lo vemos hoy mismo.", "es": "humano" },
+        { "cliente": "¿Cuánto sale el arriendo del depto de Ñuñoa?", "respuesta": "El de 2 dormitorios está en $520.000 más gastos comunes (aprox. $70.000). ¿Quieres agendar una visita este sábado?", "es": "ia" },
+        { "cliente": "Estoy atrasado, ¿me esperan?", "respuesta": "Dale, te esperamos hasta las 17:15 nomás.", "es": "humano" },
+        { "cliente": "Necesito factura", "respuesta": "Perfecto. Necesito RUT, razón social y giro; con eso te la envío al correo en minutos.", "es": "ia" },
+        { "cliente": "¿Aceptan transferencia?", "respuesta": "Sí po, te paso los datos y me avisas cuando la hagas.", "es": "humano" }
+      ],
+      "puntaje_titulo": "¿Cuántas acertaste?",
+      "puntaje": [["0–2", "Detector roto"], ["3–4", "Ojo clínico"], ["5–6", "Detector de IA"]],
+      "mandar": "Mándaselo a quien cree que siempre nota cuando es un robot",
+      "giro": "¿Notaste la diferencia? Tus clientes solo notan algo: que les respondan *en segundos*.",
+      "palabra": "AGENTE", "cierre_sub": "y te mostramos cómo funcionaría en tu negocio",
+      "texto": "¿IA o humano? 🕵️ 6 respuestas a clientes… 3 las escribió una IA.\n\nMensajes de ejemplo, escritos para este test (precios ficticios).\n\n0–2 Detector roto · 3–4 Ojo clínico · 5–6 Detector de IA\n\nComenta cuántas acertaste 👇 y mándaselo a quien cree que siempre nota cuando es un robot 📲\n\nComenta AGENTE y te mostramos cómo funcionaría en tu negocio."
+    },
+    {
+      "id": "05", "slug": "test-agente", "dia": 5, "tipo": "feed", "formato": "quiz", "mecanica": "sino", "rubro": "turismo",
+      "kicker": "Test rápido",
+      "gancho": "¿Tu negocio necesita un *agente de IA*?",
+      "gancho_sub": "5 preguntas de sí o no. Cuenta tus *SÍ*",
+      "pista": "Cuenta tus *SÍ*",
+      "preguntas": [
+        { "pregunta": "¿Te escriben clientes *fuera de tu horario*?" },
+        { "pregunta": "¿Respondes *las mismas preguntas* todos los días?" },
+        { "pregunta": "¿Has perdido una venta por *contestar tarde*?" },
+        { "pregunta": "¿Agendas citas o reuniones *a mano*?" },
+        { "pregunta": "¿Tu WhatsApp o Instagram *se llena* y no das abasto?" }
+      ],
+      "puntaje_titulo": "¿Cuántos *SÍ* tuviste?",
+      "puntaje": [["0–1", "Vas tranquilo"], ["2–3", "Ya se está notando"], ["4–5", "Necesitas un agente ya"]],
+      "mandar": "Mándaselo a un dueño que responde WhatsApp a las 11 PM",
+      "palabra": "AGENTE", "cierre_sub": "y te mostramos cómo funcionaría en tu negocio",
+      "texto": "Test rápido: ¿tu negocio necesita un agente de IA? ⏱️ 5 preguntas, 10 segundos. Cuenta tus «sí».\n\n0–1 Vas tranquilo · 2–3 Ya se está notando · 4–5 Necesitas un agente ya\n\nComenta tu resultado 👇 y mándaselo a un dueño de negocio que responde WhatsApp a las 11 PM 📲\n\nComenta AGENTE y te mostramos cómo funcionaría en tu negocio."
+    }
+  ]
+}
