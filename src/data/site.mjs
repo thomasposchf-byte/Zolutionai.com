@@ -12,7 +12,7 @@ export const SITE = {
   country: 'CL',
   ga4: 'G-Z2L62JSLEH',
   // ID del conjunto de datos (píxel) de Meta. Es público. Vacío = píxel apagado.
-  metaPixel: '',
+  metaPixel: '1125359795698806',
 };
 
 // Plan Básico de Vendedor IA (único precio publicado).
