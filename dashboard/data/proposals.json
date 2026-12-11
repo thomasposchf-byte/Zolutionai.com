@@ -1,8 +1,1 @@
-{
-  "_nota": "DATOS DE EJEMPLO. estado: borrador | enviada | aceptada | rechazada. archivo: enlace al PDF (Drive, etc.).",
-  "proposals": [
-    {"cliente":"Inmobiliaria Andes (ej.)","titulo":"Agente de agendamiento de visitas","monto_mensual":650000,"estado":"enviada","fecha":"2026-12-10","archivo":""},
-    {"cliente":"Automotora Central (ej.)","titulo":"Vendedor IA + integración CRM","monto_mensual":900000,"estado":"borrador","fecha":"2026-12-11","archivo":""},
-    {"cliente":"Retail Moda FT (ej.)","titulo":"Vendedor IA WhatsApp – plan anual","monto_mensual":750000,"estado":"aceptada","fecha":"2026-12-02","archivo":""}
-  ]
-}
+{"_nota":"Propuestas reales. estado: borrador|enviada|aceptada|rechazada. monto_mensual CLP. archivo: enlace al PDF.","proposals":[]}
