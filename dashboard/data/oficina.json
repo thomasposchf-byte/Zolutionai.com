@@ -1,0 +1,61 @@
+{
+  "_nota": "Estructura de la empresa para la vista Oficina. tipo: activo (conectado a datos reales del panel) | manual (se hace hoy a mano desde los chats con Claude) | planificado (aún no existe). 'fuente' solo en agentes activos: indica de qué dato real sale su estado. No inventar actividad.",
+  "ciclo": ["marketing", "comercial", "desarrollo", "finanzas"],
+  "direccion": [
+    { "id": "thom", "nombre": "Thom", "rol": "Dirección", "funcion": "Define prioridades, aprueba envíos, gastos y ventas.", "tipo": "persona", "piel": "#E8B894", "pelo": "#3A2618" },
+    { "id": "coordinador", "nombre": "Coordinador", "rol": "Claude · jefe de operaciones", "funcion": "Recibe los pedidos en el chat del proyecto y los reparte a cada área.", "tipo": "manual", "piel": "#F2C9A8", "pelo": "#500868" }
+  ],
+  "areas": [
+    {
+      "id": "marketing", "nombre": "Marketing", "color": "#B04FCF",
+      "mision": "Posicionar a Zolutions AI y atraer interesados.",
+      "entrega_a": "Comercial: interesados (leads) y contenido que respalda la venta.",
+      "agentes": [
+        { "id": "estratega-marca", "nombre": "Estratega de marca", "funcion": "Posicionamiento, mensajes clave, propuesta de valor y plan de marketing.", "tipo": "planificado", "requiere": ["Definir público objetivo y oferta"] },
+        { "id": "tendencias", "nombre": "Investigador de tendencias", "funcion": "Estudio viral diario: qué reels del nicho funcionan y por qué.", "tipo": "activo", "fuente": "viral", "vista": "viral" },
+        { "id": "planificador", "nombre": "Planificador de contenidos", "funcion": "Registra lo programado en el calendario de publicaciones.", "tipo": "activo", "fuente": "calendario", "vista": "calendario" },
+        { "id": "redactor", "nombre": "Redactor", "funcion": "Guiones, copys y textos de publicaciones.", "tipo": "manual", "requiere": ["Hoy se hace desde los chats", "Automatizar: plantillas + aprobación en el panel"] },
+        { "id": "disenador", "nombre": "Diseñador", "funcion": "Piezas gráficas, carruseles y edición de reels.", "tipo": "manual", "requiere": ["Hoy se hace desde los chats", "Conectar Canva o Higgsfield"] },
+        { "id": "community", "nombre": "Community manager", "funcion": "Responde comentarios y mensajes, detecta interesados y los pasa a Comercial.", "tipo": "planificado", "requiere": ["Permiso de respuesta en Instagram/LinkedIn", "Reglas de tono y escalamiento"] },
+        { "id": "analista", "nombre": "Analista de métricas", "funcion": "Lee seguidores, alcance e interacciones de LinkedIn e Instagram.", "tipo": "activo", "fuente": "metricas", "vista": "metricas" },
+        { "id": "ads", "nombre": "Trafficker (campañas)", "funcion": "Arma y optimiza la campaña pagada en Meta Ads.", "tipo": "planificado", "requiere": ["Fechas y presupuesto de la campaña"] }
+      ]
+    },
+    {
+      "id": "comercial", "nombre": "Comercial y ventas", "color": "#500868",
+      "mision": "Encontrar clientes, conversar con ellos y cerrar ventas.",
+      "entrega_a": "Desarrollo: lo vendido (alcance y requisitos). Finanzas: datos para facturar.",
+      "agentes": [
+        { "id": "estratega-comercial", "nombre": "Estratega comercial", "funcion": "Cliente ideal, industrias foco, ofertas y precios.", "tipo": "planificado", "requiere": ["Definir cliente ideal y catálogo de soluciones"] },
+        { "id": "prospector", "nombre": "Prospector", "funcion": "Busca empresas y decisores que calzan con el cliente ideal.", "tipo": "planificado", "requiere": ["Fuente de datos B2B (ej. LinkedIn, Firecrawl)", "Guardar leads fuera del repo público (Supabase)"] },
+        { "id": "investigador-cuentas", "nombre": "Investigador de cuentas", "funcion": "Estudia cada empresa antes de contactarla: dolor, tamaño, a quién hablar.", "tipo": "planificado", "requiere": ["Prospector funcionando"] },
+        { "id": "sdr", "nombre": "Redactor de correos (SDR)", "funcion": "Escribe y envía secuencias de correo y LinkedIn; Thom aprueba antes de enviar.", "tipo": "planificado", "requiere": ["Correo corporativo de Zolutions", "Dominio configurado para envío (SPF/DKIM)"] },
+        { "id": "seguimiento", "nombre": "Agendador y seguimiento", "funcion": "Mueve leads en el CRM, agenda reuniones y recuerda próximos pasos.", "tipo": "planificado", "requiere": ["CRM con datos reales (Supabase)", "Google Calendar"] },
+        { "id": "ejecutivo", "nombre": "Ejecutivo de ventas", "funcion": "Prepara propuestas y cotizaciones, negocia y cierra.", "tipo": "planificado", "requiere": ["Plantilla de propuesta y lista de precios"] }
+      ]
+    },
+    {
+      "id": "desarrollo", "nombre": "Desarrollo y TI", "color": "#3D2C8D",
+      "mision": "Construir y mantener las soluciones que se venden.",
+      "entrega_a": "Finanzas: hitos entregados para cobrar. Comercial: qué se puede vender y en cuánto tiempo.",
+      "agentes": [
+        { "id": "arquitecto", "nombre": "Arquitecto de soluciones", "funcion": "Convierte lo vendido en requisitos, plan técnico y estimación.", "tipo": "planificado", "requiere": ["Primera venta o piloto"] },
+        { "id": "dev", "nombre": "Desarrollador de agentes", "funcion": "Construye automatizaciones y agentes de IA para clientes.", "tipo": "planificado", "requiere": ["Repositorio por cliente", "Plantillas base de soluciones"] },
+        { "id": "qa", "nombre": "QA y entrega", "funcion": "Prueba, documenta y entrega al cliente.", "tipo": "planificado", "requiere": ["Checklist de entrega"] },
+        { "id": "soporte", "nombre": "Soporte y mantención", "funcion": "Atiende incidencias y mejoras de clientes activos.", "tipo": "planificado", "requiere": ["Canal de soporte"] },
+        { "id": "vendo", "nombre": "Enlace Vendo", "funcion": "Cuando falta capacidad, coordina el trabajo con el equipo de desarrollo de Vendo.", "tipo": "planificado", "requiere": ["Acuerdo con Vendo (alcance, precios)"] }
+      ]
+    },
+    {
+      "id": "finanzas", "nombre": "Administración y finanzas", "color": "#17806F",
+      "mision": "Facturar, cobrar y controlar costos y gastos.",
+      "entrega_a": "Dirección: caja, margen por cliente y costos de herramientas.",
+      "agentes": [
+        { "id": "facturacion", "nombre": "Facturación", "funcion": "Emite facturas al cerrar una venta o un hito.", "tipo": "planificado", "requiere": ["Sistema de facturación electrónica (SII)"] },
+        { "id": "cobranza", "nombre": "Cobranza", "funcion": "Sigue pagos pendientes y avisa atrasos.", "tipo": "planificado", "requiere": ["Facturación funcionando"] },
+        { "id": "costos", "nombre": "Costos y gastos", "funcion": "Registra suscripciones y gastos (Netlify, Windsor, Apify, Claude…).", "tipo": "planificado", "requiere": ["Lista de suscripciones y montos"] },
+        { "id": "contabilidad", "nombre": "Reportes financieros", "funcion": "Flujo de caja, margen por cliente e impuestos del mes.", "tipo": "planificado", "requiere": ["Facturación + gastos registrados", "Contador o software contable"] }
+      ]
+    }
+  ]
+}
