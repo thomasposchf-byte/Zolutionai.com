@@ -122,8 +122,9 @@
     const won = leads.filter((l) => l.etapa === "ganado").reduce((s, l) => s + l.valor_mensual, 0);
     const s = D.metrics.semanas, a = s[s.length - 1], b = s[s.length - 2];
     const tot = (w, k) => (w ? (w.linkedin?.[k] || 0) + (w.instagram?.[k] || 0) : null);
-    const followers = tot(a, "seguidores"), followersB = tot(b, "seguidores");
-    const inter = tot(a, "interacciones"), interB = tot(b, "interacciones");
+    const act = D.metrics.actual;
+    const followers = act ? (act.linkedin?.seguidores || 0) + (act.instagram?.seguidores || 0) : null;
+    const inter = tot(a, "interacciones");
     const actions = open.filter((l) => l.proxima_fecha <= wkEnd).sort((x, y) => x.proxima_fecha.localeCompare(y.proxima_fecha));
     const urgent = tasks.filter((t) => t.estado !== "listo").sort((x, y) => x.vence.localeCompare(y.vence)).slice(0, 6);
     const c = D.campaign.campana, days = D.campaign.diario;
@@ -132,15 +133,15 @@
     return `
       <div class="grid kpis">
         ${kpi("Publicaciones próximos 7 días", next.length, `${next.filter((p) => p.estado === "programado").length} ya programadas`)}
-        ${kpi("Seguidores (LI + IG)", a ? num(followers) : "—", a ? delta(followers, followersB) : "Sin datos aún")}
-        ${kpi("Interacciones semana", a ? num(inter) : "—", a ? delta(inter, interB) : "Sin datos aún")}
+        ${kpi("Seguidores (LI + IG)", act ? num(followers) : "—", act ? `LinkedIn ${num(act.linkedin.seguidores)} · Instagram ${num(act.instagram.seguidores)}` : "Sin datos aún")}
+        ${kpi("Interacciones esta semana", a ? num(inter) : "—", a ? `LinkedIn ${num(a.linkedin.interacciones)} · Instagram ${num(a.instagram.interacciones)}` : "Sin datos aún")}
         ${kpi("Leads abiertos", open.length, `${leads.filter((l) => l.etapa === "nuevo").length} nuevos sin contactar`)}
         ${kpi("Pipeline mensual", clp(pipe), `Ganado: ${clp(won)}/mes`)}
         ${kpi("Campaña", days.length ? clp(spent) : "Por iniciar", days.length ? (c.presupuesto_total ? `de ${clp(c.presupuesto_total)}` : "gastado") : c.inicio ? `Arranca ${fdate(c.inicio, { weekday: "long", day: "numeric", month: "short" })}` : "Sin datos aún")}
       </div>
       <div class="grid two section-gap">
-        <div class="card"><h3>Próximas publicaciones <a href="#calendario"><small>Ver calendario →</small></a></h3>
-          ${next.length ? `<ul class="list">${next.map((p) => `<li><span class="when">${fdate(p.fecha, { weekday: "short", day: "numeric" })}<br>${esc(p.hora)}</span><div class="grow"><div>${esc(p.titulo)}</div><div class="meta">${esc(p.formato)} · ${esc(p.pilar)}</div></div>${net(p.red)} ${badge(p.estado)}</li>`).join("")}</ul>` : empty("Nada programado", "No hay publicaciones en los próximos 7 días.")}
+        <div class="card"><h3>Hoy y próximos 7 días <a href="#calendario"><small>Ver calendario →</small></a></h3>
+          ${next.length ? `<ul class="list">${next.map((p) => `<li><span class="when">${fdate(p.fecha, { weekday: "short", day: "numeric" })}<br>${esc(p.hora)}</span><div class="grow"><div>${esc(p.titulo)}</div><div class="meta">${[p.formato, p.pilar].filter(Boolean).map(esc).join(" · ")}</div></div>${net(p.red)} ${badge(p.estado)}</li>`).join("")}</ul>` : empty("Nada programado", "No hay publicaciones en los próximos 7 días.")}
         </div>
         <div class="card"><h3>Seguimientos de leads esta semana <a href="#crm"><small>Ver CRM →</small></a></h3>
           ${actions.length ? `<ul class="list">${actions.map((l) => `<li><span class="when ${l.proxima_fecha < TODAY ? "down" : ""}">${fdate(l.proxima_fecha, { weekday: "short", day: "numeric" })}</span><div class="grow"><div><b>${esc(l.proxima_accion)}</b> · ${esc(l.nombre)}</div><div class="meta">${esc(l.empresa)} · ${clp(l.valor_mensual)}/mes</div></div>${net(l.canal)}</li>`).join("")}</ul>` : empty("Sin seguimientos", "No hay acciones pendientes esta semana.")}
@@ -149,7 +150,7 @@
           ${urgent.length ? "" : empty("Sin tareas cargadas", "Aquí aparecerán las tareas abiertas por fecha de vencimiento.")}<ul class="list">${urgent.map((t) => `<li><span class="when ${t.vence < TODAY ? "down" : ""}">${fdate(t.vence)}</span><div class="grow"><div>${esc(t.titulo)}</div><div class="meta">${esc(t.area)} · ${esc(t.responsable)}${t.prioridad === "alta" ? ' · <span class="prio-alta">Alta</span>' : ""}</div></div>${badge(t.estado)}</li>`).join("")}</ul>
         </div>
         <div class="card"><h3>Interacciones por semana <a href="#metricas"><small>Ver métricas →</small></a></h3>
-          ${!s.length ? empty("Sin datos aún", "Se llenará al conectar LinkedIn e Instagram.") : lineChart("r-int", s.map((w) => fdate(w.semana)), [
+          ${!s.length ? empty("Sin datos aún", "Se llenará al conectar LinkedIn e Instagram.") : lineChart("r-int", s.map(wlabel), [
             { name: "LinkedIn", color: "var(--li)", values: s.map((w) => w.linkedin.interacciones) },
             { name: "Instagram", color: "var(--ig)", values: s.map((w) => w.instagram.interacciones) },
           ])}
@@ -206,38 +207,36 @@
     }).join("")}</div>`;
   }
 
+  const wlabel = (w) => fdate(w.semana) + (w.dias_con_datos < 7 ? "*" : "");
   function renderMetricas() {
-    const s = D.metrics.semanas, a = s[s.length - 1], b = s[s.length - 2];
-    if (!a) return empty("Sin datos de redes aún", "Cuando conectemos LinkedIn e Instagram verás seguidores, alcance, engagement y las mejores publicaciones, semana a semana.");
-    const lab = s.map((w) => fdate(w.semana));
-    const engLI = (w) => (w.linkedin.interacciones / w.linkedin.impresiones) * 100;
-    const engIG = (w) => (w.instagram.interacciones / w.instagram.alcance) * 100;
+    const M = D.metrics, s = M.semanas, act = M.actual;
+    if (!s.length && !act) return empty("Sin datos de redes aún", "Cuando conectemos LinkedIn e Instagram verás seguidores, alcance e interacciones.");
+    const lab = s.map(wlabel);
+    const sum = (k1, k2) => s.reduce((t, w) => t + (w[k1]?.[k2] || 0), 0);
+    const top = [...M.top_posts].sort((x, y) => y.interacciones - x.interacciones || y.alcance - x.alcance);
+    const partial = s.some((w) => w.dias_con_datos < 7);
     return `
+      <p class="note" style="margin:0 0 12px">Fuente: Windsor.ai · actualizado ${fdate(M.actualizado, { day: "numeric", month: "long", year: "numeric" })} · últimos 30 días.</p>
       <div class="grid kpis">
-        ${kpi("Seguidores LinkedIn", num(a.linkedin.seguidores), delta(a.linkedin.seguidores, b?.linkedin.seguidores))}
-        ${kpi("Impresiones LinkedIn", num(a.linkedin.impresiones), delta(a.linkedin.impresiones, b?.linkedin.impresiones))}
-        ${kpi("Engagement LinkedIn", engLI(a).toFixed(1) + "%", "interacciones / impresiones")}
-        ${kpi("Seguidores Instagram", num(a.instagram.seguidores), delta(a.instagram.seguidores, b?.instagram.seguidores))}
-        ${kpi("Alcance Instagram", num(a.instagram.alcance), delta(a.instagram.alcance, b?.instagram.alcance))}
-        ${kpi("Engagement Instagram", engIG(a).toFixed(1) + "%", "interacciones / alcance")}
+        ${kpi("Seguidores LinkedIn", num(act.linkedin.seguidores), `+${num(sum("linkedin", "nuevos_seguidores"))} nuevos en 30 días`)}
+        ${kpi("Impresiones LinkedIn", num(sum("linkedin", "impresiones")), "últimos 30 días")}
+        ${kpi("Interacciones LinkedIn", num(sum("linkedin", "interacciones")), "últimos 30 días")}
+        ${kpi("Seguidores Instagram", num(act.instagram.seguidores), `${num(act.instagram.publicaciones)} publicaciones en total`)}
+        ${kpi("Vistas Instagram", num(sum("instagram", "vistas")), "últimos 30 días")}
+        ${kpi("Interacciones Instagram", num(sum("instagram", "interacciones")), "últimos 30 días")}
       </div>
       <div class="grid two section-gap">
-        <div class="card"><h3>Seguidores <small>por semana</small></h3>${lineChart("m-seg", lab, [
-          { name: "LinkedIn", color: "var(--li)", values: s.map((w) => w.linkedin.seguidores) },
-          { name: "Instagram", color: "var(--ig)", values: s.map((w) => w.instagram.seguidores) }])}</div>
-        <div class="card"><h3>Visibilidad <small>impresiones LI · alcance IG</small></h3>${lineChart("m-vis", lab, [
-          { name: "LinkedIn", color: "var(--li)", values: s.map((w) => w.linkedin.impresiones) },
-          { name: "Instagram", color: "var(--ig)", values: s.map((w) => w.instagram.alcance) }], short)}</div>
-        <div class="card"><h3>Tasa de engagement <small>%</small></h3>${lineChart("m-eng", lab, [
-          { name: "LinkedIn", color: "var(--li)", values: s.map(engLI) },
-          { name: "Instagram", color: "var(--ig)", values: s.map(engIG) }], (v) => v.toFixed(1) + "%")}</div>
-        <div class="card"><h3>Clics LI · visitas al perfil IG</h3>${lineChart("m-cli", lab, [
-          { name: "LinkedIn", color: "var(--li)", values: s.map((w) => w.linkedin.clics) },
-          { name: "Instagram", color: "var(--ig)", values: s.map((w) => w.instagram.visitas_perfil) }])}</div>
+        <div class="card"><h3>Interacciones por semana <small>LinkedIn vs Instagram</small></h3>${lineChart("m-int", lab, [
+          { name: "LinkedIn", color: "var(--li)", values: s.map((w) => w.linkedin.interacciones) },
+          { name: "Instagram", color: "var(--ig)", values: s.map((w) => w.instagram.interacciones) }])}</div>
+        <div class="card"><h3>Impresiones LinkedIn <small>por semana</small></h3>${barChart("m-li", lab, s.map((w) => w.linkedin.impresiones), "var(--li)")}</div>
+        <div class="card"><h3>Vistas Instagram <small>por semana</small></h3>${barChart("m-ig", lab, s.map((w) => w.instagram.vistas), "var(--ig)")}</div>
       </div>
-      <div class="card section-gap"><h3>Publicaciones con mejor rendimiento</h3>
-        ${D.metrics.top_posts.length ? "" : empty("Sin datos aún", "")}<table ${D.metrics.top_posts.length ? "" : "hidden"}><thead><tr><th>Publicación</th><th>Red</th><th>Fecha</th><th class="num">Alcance</th><th class="num">Interacciones</th><th class="num">Engagement</th></tr></thead>
-        <tbody>${[...D.metrics.top_posts].sort((x, y) => y.tasa - x.tasa).map((p) => `<tr><td>${esc(p.titulo)}</td><td>${net(p.red)}</td><td>${fdate(p.fecha)}</td><td class="num">${num(p.alcance)}</td><td class="num">${num(p.interacciones)}</td><td class="num"><b>${p.tasa.toFixed(1)}%</b></td></tr>`).join("")}</tbody></table>
+      ${partial ? '<p class="note">* Semana incompleta (los datos cubren solo algunos días).</p>' : ""}
+      <div class="card section-gap"><h3>Publicaciones <small>orden: más interacciones</small></h3>
+        ${top.length ? `<table><thead><tr><th>Publicación</th><th>Red</th><th>Fecha</th><th class="num">Alcance / impresiones</th><th class="num">Vistas</th><th class="num">Interacciones</th></tr></thead>
+        <tbody>${top.map((p) => `<tr><td>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.titulo)}</a>` : esc(p.titulo)}</td><td>${net(p.red)}</td><td>${fdate(p.fecha)}</td><td class="num">${num(p.alcance)}</td><td class="num">${p.vistas == null ? "—" : num(p.vistas)}</td><td class="num"><b>${num(p.interacciones)}</b></td></tr>`).join("")}</tbody></table>
+        <p class="note">Interacciones = me gusta + comentarios + guardados + compartidos (Instagram) o clics + reacciones + comentarios + compartidos (LinkedIn). Alcance = cuentas únicas (Instagram); impresiones (LinkedIn).</p>` : empty("Sin publicaciones en el período", "")}
       </div>`;
   }
 

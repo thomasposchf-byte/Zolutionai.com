@@ -1,1 +1,223 @@
-{"_nota":"Métricas reales por semana (lunes de inicio): linkedin{seguidores,impresiones,interacciones,clics}, instagram{seguidores,alcance,interacciones,visitas_perfil}. top_posts: red,titulo,fecha,alcance,interacciones,tasa.","semanas":[],"top_posts":[]}
+{
+ "_nota": "Datos reales vía Windsor.ai (Instagram @zolutions.ai y página LinkedIn Zolutions AI). Actualizado 2026-12-11. Historial limitado a 30 días (plan de prueba de Windsor).",
+ "actualizado": "2026-12-11",
+ "actual": {
+  "instagram": {
+   "seguidores": 48,
+   "publicaciones": 15
+  },
+  "linkedin": {
+   "seguidores": 136
+  },
+  "fecha": "2026-12-11"
+ },
+ "semanas": [
+  {
+   "semana": "2026-11-09",
+   "linkedin": {
+    "impresiones": 50,
+    "interacciones": 2,
+    "clics": 2,
+    "nuevos_seguidores": 0
+   },
+   "instagram": {
+    "vistas": 0,
+    "interacciones": 0
+   },
+   "dias_con_datos": 5
+  },
+  {
+   "semana": "2026-11-16",
+   "linkedin": {
+    "impresiones": 46,
+    "interacciones": 0,
+    "clics": 0,
+    "nuevos_seguidores": 1
+   },
+   "instagram": {
+    "vistas": 0,
+    "interacciones": 0
+   },
+   "dias_con_datos": 7
+  },
+  {
+   "semana": "2026-11-23",
+   "linkedin": {
+    "impresiones": 14,
+    "interacciones": 0,
+    "clics": 0,
+    "nuevos_seguidores": 2
+   },
+   "instagram": {
+    "vistas": 0,
+    "interacciones": 0
+   },
+   "dias_con_datos": 7
+  },
+  {
+   "semana": "2026-11-30",
+   "linkedin": {
+    "impresiones": 2,
+    "interacciones": 0,
+    "clics": 0,
+    "nuevos_seguidores": 0
+   },
+   "instagram": {
+    "vistas": 1,
+    "interacciones": 1
+   },
+   "dias_con_datos": 7
+  },
+  {
+   "semana": "2026-12-07",
+   "linkedin": {
+    "impresiones": 0,
+    "interacciones": 0,
+    "clics": 0,
+    "nuevos_seguidores": 0
+   },
+   "instagram": {
+    "vistas": 1181,
+    "interacciones": 62
+   },
+   "dias_con_datos": 4
+  }
+ ],
+ "top_posts": [
+  {
+   "red": "instagram",
+   "titulo": "Mientras atiendes a un cliente en el local, entran 15 consultas por los autos publicados.",
+   "fecha": "2026-12-07",
+   "alcance": 30,
+   "vistas": 42,
+   "interacciones": 18,
+   "url": "https://www.instagram.com/reel/DgqQe02JsO2/"
+  },
+  {
+   "red": "instagram",
+   "titulo": "Publicas un depto en arriendo y en 2 horas tienes 63 mensajes que dicen lo mismo",
+   "fecha": "2026-12-07",
+   "alcance": 17,
+   "vistas": 23,
+   "interacciones": 22,
+   "url": "https://www.instagram.com/reel/Dgpxefdhp0y/"
+  },
+  {
+   "red": "instagram",
+   "titulo": "22:15. Estás cerrando el día y entran 3 consultas por precios.",
+   "fecha": "2026-12-07",
+   "alcance": 21,
+   "vistas": 25,
+   "interacciones": 18,
+   "url": "https://www.instagram.com/reel/DgpZcmAAmtk/"
+  },
+  {
+   "red": "instagram",
+   "titulo": "«¿Cuánto sale el plan?» «¿Tienen clase de prueba?» (gimnasio)",
+   "fecha": "2026-12-08",
+   "alcance": 28,
+   "vistas": 36,
+   "interacciones": 19,
+   "url": "https://www.instagram.com/reel/Dgs1LHBPCSS/"
+  },
+  {
+   "red": "instagram",
+   "titulo": "Son las 23:47. Un paciente con dolor busca hora y tu clínica está cerrada.",
+   "fecha": "2026-12-08",
+   "alcance": 20,
+   "vistas": 24,
+   "interacciones": 22,
+   "url": "https://www.instagram.com/reel/DgsWWVgh0qp/"
+  },
+  {
+   "red": "instagram",
+   "titulo": "Antes de contratar un agente de IA para tu negocio, haz estas 5 preguntas",
+   "fecha": "2026-12-08",
+   "alcance": 19,
+   "vistas": 30,
+   "interacciones": 16,
+   "url": "https://www.instagram.com/reel/Dgr627ki-Wy/"
+  },
+  {
+   "red": "instagram",
+   "titulo": "Hicimos la cuenta: más de $2.000.000 al mes que pueden terminar en otra tienda",
+   "fecha": "2026-12-07",
+   "alcance": 20,
+   "vistas": 28,
+   "interacciones": 19,
+   "url": "https://www.instagram.com/reel/DgqoaVduwDV/"
+  },
+  {
+   "red": "instagram",
+   "titulo": "Klarna y sus 700 agentes de IA: lo que aprendimos",
+   "fecha": "2026-12-09",
+   "alcance": 24,
+   "vistas": 37,
+   "interacciones": 21,
+   "url": "https://www.instagram.com/reel/DgvntYtAeok/"
+  },
+  {
+   "red": "instagram",
+   "titulo": "En 1950, Alan Turing hizo una pregunta que hoy respondemos todos los días",
+   "fecha": "2026-12-09",
+   "alcance": 79,
+   "vistas": 110,
+   "interacciones": 23,
+   "url": "https://www.instagram.com/reel/DgvWitChTPI/"
+  },
+  {
+   "red": "instagram",
+   "titulo": "Día 10 del mes: persiguiendo facturas por WhatsApp (estudio contable)",
+   "fecha": "2026-12-09",
+   "alcance": 39,
+   "vistas": 53,
+   "interacciones": 18,
+   "url": "https://www.instagram.com/reel/DgufmtviH-N/"
+  },
+  {
+   "red": "instagram",
+   "titulo": "Así cambia el día a día de una academia de inglés con un agente de IA",
+   "fecha": "2026-12-08",
+   "alcance": 25,
+   "vistas": 41,
+   "interacciones": 19,
+   "url": "https://www.instagram.com/reel/DgtNNQNgIlQ/"
+  },
+  {
+   "red": "instagram",
+   "titulo": "«¿Un café a $25.000?» La IA que te da la razón (adulación)",
+   "fecha": "2026-12-10",
+   "alcance": 16,
+   "vistas": 32,
+   "interacciones": 20,
+   "url": "https://www.instagram.com/reel/DgyMlc4O9TX/"
+  },
+  {
+   "red": "instagram",
+   "titulo": "«Creé mi app en 2 horas.» Una app no es un negocio",
+   "fecha": "2026-12-10",
+   "alcance": 29,
+   "vistas": 39,
+   "interacciones": 25,
+   "url": "https://www.instagram.com/reel/Dgxf36iztlf/"
+  },
+  {
+   "red": "instagram",
+   "titulo": "23:47. Tu cliente quiere comprar por WhatsApp y tú estás durmiendo",
+   "fecha": "2026-12-11",
+   "alcance": 14,
+   "vistas": 21,
+   "interacciones": 23,
+   "url": "https://www.instagram.com/reel/Dg0Ep00BA83/"
+  },
+  {
+   "red": "linkedin",
+   "titulo": "Tu equipo no está lento. Está tapado de papeleo. (Zoe, nuestra agente de IA)",
+   "fecha": "2026-12-11",
+   "alcance": 10,
+   "vistas": null,
+   "interacciones": 3,
+   "url": ""
+  }
+ ]
+}
