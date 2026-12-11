@@ -315,6 +315,11 @@
   }
 
   Promise.all(FILES.map((f) => fetch(`data/${f}.json`, { cache: "no-store" }).then((r) => r.json()).then((j) => (D[f] = j))))
+    .then(() => {
+      // Lo programado cuya hora ya pasó se oculta: si salió, lo trae Windsor como publicado.
+      const nowCL = new Date().toLocaleString("sv-SE", { timeZone: "America/Santiago" }).slice(0, 16).replace(" ", "T");
+      D.posts.posts = D.posts.posts.filter((p) => p.estado !== "programado" || `${p.fecha}T${p.hora}` > nowCL);
+    })
     .then(() => fetch("api/social").then((r) => (r.ok ? r.json() : null)).catch(() => null))
     .then((live) => {
       const st = document.getElementById("live-status");
