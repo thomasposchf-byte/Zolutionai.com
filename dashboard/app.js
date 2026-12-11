@@ -315,6 +315,24 @@
   }
 
   Promise.all(FILES.map((f) => fetch(`data/${f}.json`, { cache: "no-store" }).then((r) => r.json()).then((j) => (D[f] = j))))
+    .then(() => fetch("api/social").then((r) => (r.ok ? r.json() : null)).catch(() => null))
+    .then((live) => {
+      const st = document.getElementById("live-status");
+      if (live && live.metrics) {
+        D.metrics = live.metrics;
+        const planned = D.posts.posts.filter((p) => p.estado !== "publicado");
+        D.posts.posts = [...planned, ...live.posts];
+        if (live.ads_diario?.length) D.campaign.diario = live.ads_diario;
+        const t = new Date(live.generado);
+        st.textContent = "● En vivo · " + t.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+        st.className = "live on";
+        st.title = live.errors?.length ? "Algunas fuentes fallaron: " + live.errors.join("; ") : "Datos consultados a Windsor.ai al abrir el panel";
+      } else {
+        st.textContent = "Datos guardados del " + fdate(D.metrics.actualizado || TODAY, { day: "numeric", month: "short" });
+        st.className = "live off";
+        st.title = "No se pudo consultar en vivo; se muestran los últimos datos guardados";
+      }
+    })
     .then(() => {
       const sample = FILES.some((f) => /EJEMPLO/.test(D[f]._nota || ""));
       document.getElementById("sample-badge").hidden = !sample;

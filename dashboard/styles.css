@@ -121,3 +121,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .cal .day{min-height:70px}
   .ev{font-size:0;padding:3px;height:6px}
 }
+.live{margin-left:auto;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;border:1px solid var(--line)}
+.live.on{color:#176B3B;background:#EAF7EF;border-color:#BFE5CD}
+.live.off{color:var(--muted);background:#fff}
