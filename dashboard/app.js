@@ -336,25 +336,25 @@
   }
 
   // ---------- Oficina virtual ----------
-  // Escena SVG: cada área es una sala; cada agente un avatar. El estado de los agentes
-  // "activos" sale de datos reales del panel; los planificados se dibujan como puestos vacantes.
-  const ICON = {
-    "estratega-marca": "🧭", tendencias: "🔥", planificador: "📅", redactor: "✍️", disenador: "🎨", community: "💬", analista: "📈", ads: "🎯",
-    "estratega-comercial": "♟️", prospector: "🔎", "investigador-cuentas": "🗂️", sdr: "✉️", seguimiento: "📆", ejecutivo: "🤝",
-    arquitecto: "📐", dev: "💻", qa: "✅", soporte: "🛠️", vendo: "🔗",
-    facturacion: "🧾", cobranza: "💵", costos: "📊", contabilidad: "📒", thom: "⭐", coordinador: "🧠",
-  };
-  const SKIN = ["#F2C9A8", "#E8B894", "#C68B63", "#8D5A3B", "#F6D7BE", "#D9A27C"];
-  const HAIR = ["#2B1B12", "#5A3A22", "#141019", "#A0522D", "#6B4F3A", "#D9B7F2", "#3A2618"];
+  // Mapa pixel art (oficina.js). Cada agente es un muñequito: trabaja, está al día o duerme
+  // según datos reales del panel. Los puestos planificados son escritorios vacíos "Se busca".
   const ST = {
-    trabajando: { label: "Trabajando", cls: "st-en_curso" },
-    listo: { label: "Al día", cls: "st-listo" },
-    espera: { label: "En espera", cls: "st-por_hacer" },
-    manual: { label: "Manual (chats)", cls: "st-programado" },
-    persona: { label: "Persona", cls: "st-programado" },
-    plan: { label: "Por construir", cls: "st-idea" },
+    trabajando: { label: "Trabajando", cls: "st-en_curso", dot: "#7AD19B" },
+    listo: { label: "Al día", cls: "st-listo", dot: "#7AD19B" },
+    espera: { label: "Durmiendo", cls: "st-por_hacer", dot: "#8E86A0" },
+    manual: { label: "Manual (chats)", cls: "st-programado", dot: "#D9B7F2" },
+    persona: { label: "Persona", cls: "st-programado", dot: "#F2C14E" },
+    plan: { label: "Por contratar", cls: "st-idea", dot: "#F2C14E" },
   };
-  let ofSel = null, ofFiltro = "todos";
+  const LOOKS = [
+    { skin: "#F2C9A8", hair: "#3A2618", shirt: "#B04FCF", pants: "#2A2F45" },
+    { skin: "#C68B63", hair: "#141019", shirt: "#5BA8E5", pants: "#3A3F55", acc: "glasses" },
+    { skin: "#8D5A3B", hair: "#141019", shirt: "#E56B8F", pants: "#2A2F45" },
+    { skin: "#F6D7BE", hair: "#A0522D", shirt: "#7AD19B", pants: "#4A4E5C", acc: "cap" },
+    { skin: "#E8B894", hair: "#D9B7F2", shirt: "#F2C14E", pants: "#2A2F45" },
+    { skin: "#D9A27C", hair: "#5A3A22", shirt: "#17806F", pants: "#3A3F55", acc: "glasses" },
+  ];
+  let ofSel = null, ofZona = "todo", ofLista = false;
 
   function agentState(a) {
     if (a.tipo === "planificado") return { st: "plan", txt: "Aún no existe. Puesto reservado." };
@@ -362,147 +362,105 @@
     if (a.tipo === "persona") return { st: "persona", txt: "Aprueba envíos, gastos y ventas." };
     if (a.fuente === "viral") {
       const V = D.viral;
-      if (!V || !V.fecha) return { st: "espera", txt: "Sin informes aún." };
+      if (!V || !V.fecha) return { st: "espera", txt: "Sin informes aún.", metric: "sin informes" };
       return V.fecha === TODAY
-        ? { st: "listo", txt: `Informe de hoy listo · ${num(V.reels_analizados)} reels analizados.` }
-        : { st: "espera", txt: `Último informe: ${fdate(V.fecha, { weekday: "long", day: "numeric", month: "short" })}.` };
+        ? { st: "listo", txt: `Informe de hoy listo · ${num(V.reels_analizados)} reels analizados.`, metric: `${num(V.reels_analizados)} reels hoy` }
+        : { st: "espera", txt: `Último informe: ${fdate(V.fecha, { weekday: "long", day: "numeric", month: "short" })}. Próxima corrida: lun, mié o vie 5:39.`, metric: `último ${fdate(V.fecha)}` };
     }
     if (a.fuente === "calendario") {
       const prog = D.posts.posts.filter((p) => p.estado === "programado").sort((x, y) => (x.fecha + x.hora).localeCompare(y.fecha + y.hora));
       return prog.length
-        ? { st: "listo", txt: `${prog.length} publicaciones programadas · próxima ${fdate(prog[0].fecha, { weekday: "short", day: "numeric", month: "short" })} ${prog[0].hora}.` }
-        : { st: "espera", txt: "No hay publicaciones programadas." };
+        ? { st: "listo", txt: `${prog.length} publicaciones programadas · próxima ${fdate(prog[0].fecha, { weekday: "short", day: "numeric", month: "short" })} ${prog[0].hora}.`, metric: `${prog.length} programadas` }
+        : { st: "espera", txt: "No hay publicaciones programadas.", metric: "nada programado" };
     }
     if (a.fuente === "metricas") {
+      const act = D.metrics.actual, seg = act ? (act.linkedin?.seguidores || 0) + (act.instagram?.seguidores || 0) : null;
       return D.live
-        ? { st: "trabajando", txt: `Conectado en vivo a Windsor · ${new Date(D.live.generado).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })}.` }
-        : { st: "espera", txt: `Sin conexión en vivo; usa datos guardados del ${fdate(D.metrics.actualizado || TODAY)}.` };
+        ? { st: "trabajando", txt: `Conectado en vivo a Windsor · ${new Date(D.live.generado).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })}.`, metric: seg != null ? `${num(seg)} seguidores` : "en vivo" }
+        : { st: "espera", txt: `Sin conexión en vivo; usa datos guardados del ${fdate(D.metrics.actualizado || TODAY)}.`, metric: "datos guardados" };
     }
     return { st: "espera", txt: "" };
   }
 
-  function avatar(a, x, y, color, i, sc = 1.3) {
-    const s = agentState(a), st = s.st, ghost = st === "plan";
-    const skin = a.piel || SKIN[i % SKIN.length], hair = a.pelo || HAIR[(i * 3) % HAIR.length];
-    const body = ghost ? `fill="none" stroke="#B9B3C2" stroke-dasharray="3 3"` : `fill="${color}"`;
-    const eyes = st === "espera" ? `<path d="M-6,-31h4M2,-31h4" stroke="#141019" stroke-width="1.6" stroke-linecap="round"/>`
-      : `<circle cx="-4" cy="-31" r="1.8" fill="#141019"/><circle cx="4" cy="-31" r="1.8" fill="#141019"/>`;
-    const face = ghost ? "" : `${eyes}<path d="M-4,-25q4,3 8,0" stroke="#141019" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
-    const head = ghost ? `<circle cy="-31" r="14" fill="#fff" stroke="#B9B3C2" stroke-dasharray="3 3"/>`
-      : `<circle cy="-31" r="14" fill="${skin}"/><path d="M-14,-33a14,14 0 0 1 28,0q-6,-6 -14,-5q-9,0 -14,5z" fill="${hair}"/>`;
-    const bubble = st === "listo" ? `<g class="bub"><circle cx="18" cy="-52" r="9" fill="#EAF7EF" stroke="#BFE5CD"/><path d="M14,-52l3,3l5,-6" stroke="#1E8E4E" stroke-width="2" fill="none" stroke-linecap="round"/></g>`
-      : st === "espera" ? `<text class="zzz" x="14" y="-48">z</text><text class="zzz z2" x="21" y="-56">z</text>`
-      : st === "trabajando" ? `<g class="bub"><rect x="8" y="-61" width="26" height="15" rx="7.5" fill="#fff" stroke="${color}"/><circle class="td d1" cx="15" cy="-53.5" r="1.8" fill="${color}"/><circle class="td d2" cx="21" cy="-53.5" r="1.8" fill="${color}"/><circle class="td d3" cx="27" cy="-53.5" r="1.8" fill="${color}"/></g>`
-      : st === "manual" ? `<g class="bub"><rect x="8" y="-61" width="24" height="15" rx="5" fill="#F4ECFA" stroke="#D9B7F2"/><path d="M14,-46l-2,5l6,-5" fill="#F4ECFA" stroke="#D9B7F2"/><text x="20" y="-50" text-anchor="middle" class="bub-t">chat</text></g>` : "";
-    const screen = ghost ? "#F3F2F5" : st === "trabajando" ? "#D9B7F2" : st === "listo" ? "#CFEBDB" : "#E9E3F0";
-    const hands = st === "trabajando" ? `<circle class="hand h1" cx="-9" cy="-2" r="3.5" fill="${skin}"/><circle class="hand h2" cx="9" cy="-2" r="3.5" fill="${skin}"/>` : "";
-    const name = a.nombre.length > 20 ? a.nombre.slice(0, 19) + "…" : a.nombre;
-    return `<g class="ag ag-${st} ${a.id === ofSel ? "sel" : ""}" data-ag="${esc(a.id)}" transform="translate(${x},${y})" tabindex="0" role="button" aria-label="${esc(a.nombre)}: ${esc(ST[st].label)}">
-      <rect class="hit" x="-66" y="-90" width="132" height="156" rx="12" fill="transparent"/>
-      <g transform="scale(${sc})">
-      <ellipse cx="0" cy="18" rx="44" ry="6" fill="#170A21" opacity=".06"/>
-      <g class="person">
-        <path d="M-17,0v-8a17,13 0 0 1 34,0v8z" ${body}/>
-        ${head}${face}
-        ${bubble}
-      </g>
-      <rect x="-40" y="-4" width="80" height="18" rx="4" fill="${ghost ? "#FAF8FC" : "#fff"}" stroke="${ghost ? "#D6CEE3" : "#D6CEE3"}" ${ghost ? 'stroke-dasharray="4 3"' : ""}/>
-      <rect x="22" y="-24" width="22" height="16" rx="2.5" fill="${screen}" stroke="#B9B3C2"/><rect x="31" y="-8" width="4" height="4" fill="#B9B3C2"/>
-      ${hands}
-      <text x="-30" y="9" class="ico">${ICON[a.id] || "•"}</text>
-      </g>
-      <text y="${26 * sc + 12}" text-anchor="middle" class="ag-name">${esc(name)}</text>
-      <text y="${26 * sc + 26}" text-anchor="middle" class="ag-st st-t-${st}">${esc(ST[st].label)}</text>
-    </g>`;
+  function ofModel() {
+    const O = D.oficina, list = [];
+    O.areas.forEach((ar) => ar.agentes.forEach((a, i) => list.push({ ...a, area: ar, room: ar.id, slot: i })));
+    const dirSlots = { direccion: 0, cerebro: 0 };
+    O.direccion.forEach((a) => {
+      const room = a.sala || "direccion", area = { id: room, nombre: room === "cerebro" ? "Cerebro" : "Dirección", color: "#170A21" };
+      if (a.tipo === "persona") list.push({ ...a, area, room, pos: [OficinaPixel.ROOMS[room].x + 8, OficinaPixel.ROOMS[room].y + 6] });
+      else list.push({ ...a, area, room, slot: dirSlots[room]++ });
+    });
+    return list.map((a, i) => {
+      const s = agentState(a), mode = { trabajando: "work", listo: "idle", espera: "sleep", manual: "idle", persona: "roam", plan: "none" }[s.st];
+      const short = a.corto || a.nombre;
+      return { ...a, s, mode, short, planned: s.st === "plan", dot: ST[s.st].dot, metric: s.metric || (s.st === "manual" ? "desde los chats" : s.st === "persona" ? "Dirección" : ""),
+        badge: s.st === "listo" ? "ok" : s.st === "manual" ? "chat" : null, look: LOOKS[(i * 5 + a.id.length) % LOOKS.length], wander: s.st === "listo" || s.st === "persona" };
+    });
+  }
+
+  function ofDetail(all) {
+    const sel = ofSel && all.find((a) => a.id === ofSel);
+    if (!sel) return `<h3>Cómo funciona</h3>
+      <ul class="of-req">
+        <li><b>Trabajando / Al día</b>: agente real; su estado sale de los datos del panel.</li>
+        <li><b>Durmiendo</b>: agente real sin trabajo hoy; se va a la sala de descanso.</li>
+        <li><b>Manual</b>: la tarea existe, pero hoy la hago contigo desde los chats.</li>
+        <li><b>Se busca</b>: escritorio vacío; el agente aún no existe.</li>
+      </ul><p class="note">Toca un muñequito o un escritorio para ver su función. El paseo por la sala es decorativo; el estado no.</p>`;
+    const s = sel.s;
+    return `<div class="of-pill" style="background:${sel.area.color}"></div>
+      <h3 style="margin:8px 0 2px">${esc(sel.nombre)}</h3>
+      <div class="note" style="margin:0 0 10px">${esc(sel.area.nombre)}${sel.rol ? " · " + esc(sel.rol) : ""}</div>
+      <span class="badge ${ST[s.st].cls}">${ST[s.st].label}</span>
+      <p><b>Función:</b> ${esc(sel.funcion)}</p>
+      <p><b>Estado:</b> ${esc(s.txt)}</p>
+      ${sel.vista ? `<p><a href="#${esc(sel.vista)}">Ver su trabajo en el panel →</a></p>` : ""}
+      ${(sel.requiere || []).length ? `<p style="margin-bottom:4px"><b>${sel.tipo === "manual" ? "Para automatizarlo" : "Para contratarlo falta"}:</b></p><ul class="of-req">${sel.requiere.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+      ${sel.area.entrega_a ? `<div class="note"><b>El área entrega a:</b> ${esc(sel.area.entrega_a)}</div>` : ""}`;
+  }
+
+  function ofZoom() {
+    const cv = document.getElementById("of-canvas"); if (!cv) return;
+    if (ofZona === "todo") { cv.style.transform = ""; return; }
+    const R = OficinaPixel.ROOMS[ofZona], cx = (R.x + R.w / 2) / 48, cy = (R.y + R.h / 2) / 35;
+    const s = Math.min(2.2, Math.min(48 / R.w, 35 / R.h) * 0.92);
+    cv.style.transformOrigin = `${cx * 100}% ${cy * 100}%`;
+    cv.style.transform = `translate(${(0.5 - cx) * 100}%, ${(0.5 - cy) * 100}%) scale(${s})`;
   }
 
   function renderOficina() {
-    const O = D.oficina, areas = O.areas;
-    const all = areas.flatMap((ar) => ar.agentes.map((a) => ({ ...a, area: ar })));
-    const n = (t) => all.filter((a) => a.tipo === t).length;
-    // Salas: marketing (arriba izq) → comercial (arriba der) → desarrollo (abajo der) → finanzas (abajo izq)
-    const POS = { marketing: [20, 20], comercial: [640, 20], desarrollo: [640, 520], finanzas: [20, 520] };
-    const RW = 540, RH = 360;
-    let g = "";
-    areas.forEach((ar) => {
-      const [rx, ry] = POS[ar.id];
-      const list = ar.agentes.filter((a) => ofFiltro === "todos" || a.tipo !== "planificado");
-      const act = ar.agentes.filter((a) => a.tipo === "activo").length, man = ar.agentes.filter((a) => a.tipo === "manual").length;
-      g += `<g class="room">
-        <rect x="${rx}" y="${ry}" width="${RW}" height="${RH}" rx="18" fill="#fff" stroke="${ar.color}" stroke-opacity=".35" stroke-width="2"/>
-        <rect x="${rx}" y="${ry}" width="${RW}" height="${RH}" rx="18" fill="url(#floor)" opacity=".7"/>
-        <path d="M${rx + 18},${ry}h${RW - 36}a18,18 0 0 1 18,18v26h-${RW}v-26a18,18 0 0 1 18,-18z" fill="${ar.color}"/>
-        <text x="${rx + 18}" y="${ry + 29}" class="room-t">${esc(ar.nombre)}</text>
-        <text x="${rx + RW - 16}" y="${ry + 29}" text-anchor="end" class="room-c">${act} activo${act === 1 ? "" : "s"} · ${man} manual · ${ar.agentes.length - act - man} por construir</text>`;
-      const cols = 4, cw = RW / cols, rowY = [ry + 130, ry + 290];
-      list.forEach((a, i) => {
-        const c = i % cols, r = Math.floor(i / cols);
-        g += avatar(a, rx + cw * c + cw / 2, rowY[r] || rowY[1], ar.color, ar.agentes.indexOf(a) + ar.id.length);
-      });
-      if (!list.length) g += `<text x="${rx + RW / 2}" y="${ry + RH / 2 + 10}" text-anchor="middle" class="room-empty">Aún no hay agentes en esta área</text>`;
-      g += `</g>`;
-    });
-    // Flujo entre áreas (diagrama; la animación del trazo es decorativa)
-    const flow = [
-      { d: "M562,200H638", lx: 600, ly: 184, t: "Leads" },
-      { d: "M910,382V518", lx: 910, ly: 450, t: "Venta cerrada" },
-      { d: "M638,700H562", lx: 600, ly: 684, t: "A facturar" },
-    ];
-    g += flow.map((f) => `<path d="${f.d}" class="flow${f.soft ? " soft" : ""}" marker-end="url(#arrow)"/><g class="flow-l"><rect x="${f.lx - (f.t.length * 3.2 + 9)}" y="${f.ly - 11}" width="${f.t.length * 6.4 + 18}" height="20" rx="10"/><text x="${f.lx}" y="${f.ly + 3}" text-anchor="middle">${esc(f.t)}</text></g>`).join("");
-    // Dirección (centro)
-    g += `<g class="room"><rect x="440" y="390" width="320" height="122" rx="18" fill="#170A21"/><text x="600" y="411" text-anchor="middle" class="room-t" style="font-size:12px;opacity:.8">DIRECCIÓN</text></g>`;
-    g += `<g class="dir">${O.direccion.map((a, i) => avatar(a, 530 + i * 140, 452, i ? "#D9B7F2" : "#B04FCF", i, 1)).join("")}</g>`;
-
-    const sel = ofSel && [...all, ...O.direccion.map((a) => ({ ...a, area: { nombre: "Dirección", color: "#170A21" } }))].find((a) => a.id === ofSel);
-    const detail = sel ? (() => {
-      const s = agentState(sel);
-      return `<div class="of-av" style="background:${sel.area.color}">${ICON[sel.id] || "•"}</div>
-        <h3 style="margin:10px 0 2px">${esc(sel.nombre)}</h3>
-        <div class="note" style="margin:0 0 10px">${esc(sel.area.nombre)}${sel.rol ? " · " + esc(sel.rol) : ""}</div>
-        <span class="badge ${ST[s.st].cls}">${ST[s.st].label}</span>
-        <p><b>Función:</b> ${esc(sel.funcion)}</p>
-        <p><b>Estado:</b> ${esc(s.txt)}</p>
-        ${sel.vista ? `<p><a href="#${esc(sel.vista)}">Ver su trabajo en el panel →</a></p>` : ""}
-        ${(sel.requiere || []).length ? `<p style="margin-bottom:4px"><b>${sel.tipo === "manual" ? "Para automatizarlo" : "Para activarlo falta"}:</b></p><ul class="of-req">${sel.requiere.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
-        ${sel.area.entrega_a ? `<div class="note"><b>El área entrega a:</b> ${esc(sel.area.entrega_a)}</div>` : ""}`;
-    })() : `<h3>Cómo leer la oficina</h3>
-        <ul class="of-req">
-          <li><b>Activos</b>: conectados a datos reales del panel; su estado se calcula al abrir.</li>
-          <li><b>Manual (chats)</b>: la tarea existe, pero hoy la haces conmigo desde los chats.</li>
-          <li><b>Por construir</b>: puesto reservado (avatar punteado). No tiene actividad.</li>
-          <li>Las flechas muestran el ciclo: marketing → comercial → desarrollo → facturación.</li>
-        </ul>
-        <p class="note">Toca un avatar para ver su función y qué falta para activarlo. El movimiento es decorativo: el estado viene de los datos.</p>`;
+    const O = D.oficina, all = ofModel();
+    const count = (st) => all.filter((a) => a.s.st === st).length;
+    const act = D.metrics.actual, seg = act ? (act.linkedin?.seguidores || 0) + (act.instagram?.seguidores || 0) : null;
+    const ZONAS = [["todo", "Toda la oficina"], ["direccion", "Dirección"], ...O.areas.map((a) => [a.id, a.nombre]), ["cerebro", "Cerebro"], ["descanso", "Descanso"]];
 
     setTimeout(() => {
-      document.querySelectorAll("[data-of]").forEach((b) => (b.onclick = () => { ofFiltro = b.dataset.of; render(); }));
-      document.querySelectorAll(".ag").forEach((el) => {
-        el.onclick = () => { ofSel = ofSel === el.dataset.ag ? null : el.dataset.ag; render(); };
-        el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.onclick(); } };
-        el.onmousemove = (e) => { const a = el.getAttribute("aria-label"); showTip(esc(a), e); };
-        el.onmouseleave = hideTip;
-      });
+      document.querySelectorAll("[data-zona]").forEach((b) => (b.onclick = () => { ofZona = b.dataset.zona; document.querySelectorAll("[data-zona]").forEach((x) => x.classList.toggle("on", x === b)); ofZoom(); }));
+      const lb = document.getElementById("of-lista"); if (lb) lb.onclick = () => { ofLista = !ofLista; render(); };
+      const pick = (id) => { ofSel = ofSel === id ? null : id; OficinaPixel.select(ofSel); document.getElementById("of-detail").innerHTML = ofDetail(all); };
+      document.querySelectorAll("[data-ag]").forEach((r) => (r.onclick = () => pick(r.dataset.ag)));
+      const cv = document.getElementById("of-canvas");
+      if (cv) { OficinaPixel.mount(cv, { areas: O.areas, agents: all, sel: ofSel }, (id) => id && pick(id)); ofZoom(); }
     });
 
+    const legend = [...O.areas, { id: "direccion", nombre: "Dirección", color: "#170A21", agentes: O.direccion.filter((a) => (a.sala || "direccion") === "direccion") }, { id: "cerebro", nombre: "Cerebro", color: "#6B4428", agentes: O.direccion.filter((a) => a.sala === "cerebro") }]
+      .map((ar) => { const ag = all.filter((a) => a.room === ar.id), real = ag.filter((a) => !a.planned).length; return `<li><i style="background:${ar.color}"></i><span>${esc(ar.nombre)}</span><b>${real}/${ag.length}</b></li>`; }).join("");
+
+    const lista = `<table><thead><tr><th>Agente</th><th>Sala</th><th>Estado</th><th>Dato real</th></tr></thead><tbody>${all.map((a) => `<tr data-ag="${esc(a.id)}" style="cursor:pointer"><td><b>${esc(a.nombre)}</b><div class="note" style="margin:2px 0 0">${esc(a.funcion)}</div></td><td>${esc(a.area.nombre)}</td><td><span class="badge ${ST[a.s.st].cls}">${ST[a.s.st].label}</span></td><td>${esc(a.planned ? "—" : a.metric)}</td></tr>`).join("")}</tbody></table>`;
+
     return `
-      <div class="grid kpis">
-        ${kpi("Áreas", areas.length, "Marketing · Comercial · Desarrollo · Finanzas")}
-        ${kpi("Agentes activos", n("activo"), "conectados a datos reales")}
-        ${kpi("Manual desde chats", n("manual") + O.direccion.filter((a) => a.tipo === "manual").length, "se hacen conmigo, sin automatizar")}
-        ${kpi("Por construir", n("planificado"), "puestos reservados")}
+      <div class="of-head">
+        <div class="toggle of-tabs">${ZONAS.map(([k, n]) => `<button data-zona="${k}" class="${ofZona === k ? "on" : ""}">${esc(n)}</button>`).join("")}</div>
+        <span class="of-count"><i style="background:#7AD19B"></i>${count("trabajando") + count("listo")} trabajando o al día · <i style="background:#8E86A0"></i>${count("espera")} durmiendo · <i style="background:#F2C14E"></i>${count("plan")} por contratar</span>
+        <button class="btn" id="of-lista">${ofLista ? "Ver mapa" : "≡ Lista"}</button>
       </div>
       <div class="of-wrap section-gap">
-        <div class="card of-scene">
-          <h3>Plano de la oficina <span class="toggle"><button data-of="todos" class="${ofFiltro === "todos" ? "on" : ""}">Todos</button><button data-of="reales" class="${ofFiltro === "reales" ? "on" : ""}">Solo existentes</button></span></h3>
-          <svg viewBox="0 0 1200 900" class="office" role="img" aria-label="Oficina virtual de Zolutions AI">
-            <defs>
-              <pattern id="floor" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28,0H0V28" fill="none" stroke="#E9E3F0" stroke-width="1"/></pattern>
-              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#500868"/></marker>
-            </defs>
-            ${g}
-          </svg>
+        ${ofLista ? `<div class="card">${lista}</div>` : `<div class="of-map"><canvas id="of-canvas" aria-label="Oficina virtual de Zolutions AI en pixel art"></canvas></div>`}
+        <div class="of-side">
+          <div class="card of-legend"><h3>Sección</h3><ul>${legend}</ul>${seg != null ? `<div class="of-kpi"><span>Seguidores LI + IG</span><b>${num(seg)}</b></div>` : ""}<div class="note">Números: agentes que existen / puestos totales.</div></div>
+          <div class="card of-detail" id="of-detail">${ofDetail(all)}</div>
         </div>
-        <div class="card of-detail">${detail}</div>
       </div>`;
   }
 
