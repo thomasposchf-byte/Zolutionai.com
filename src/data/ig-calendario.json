@@ -6,6 +6,9 @@
   "lotes": {
     "lote-02": {
       "inicio": "2026-12-09"
+    },
+    "lote-03": {
+      "inicio": "2026-12-25"
     }
   },
   "items": [
@@ -380,6 +383,66 @@
       "caption": "🎬 El día que el papeleo perdió.\n\nDicen que el papeleo nunca termina: facturas, reportes, correos, errores de «archivo en uso»… hasta que llegó alguien que no duerme ni se cansa.\n\nUn agente de IA se encarga de:\n✅ Facturas automáticas\n✅ Reportes sin trabajo manual\n✅ Correos ordenados y respondidos\n\nQue pierda el papeleo. Que gane tu pyme.\n\nEn Zolutions AI armamos agentes de IA que automatizan el trabajo repetitivo de tu negocio.\n\n📅 Agenda tu evaluación gratis en zolutionsai.com\n📩 Mándaselo a quien lleva años peleando con el Excel «Cierre_FINAL_v14_final2». 😂\n\nEscena ficticia creada con IA. Las «47 horas al mes» del video son una cifra ilustrativa, no un dato estadístico.\n\n#inteligenciaartificial #automatizacion #pymes #agentesdeia #productividad #Zolutions",
       "video": "ig/lote-02/31.mp4",
       "portada": "ig/lote-02/31.jpg"
+    },
+    {
+      "id": "lote-03/01",
+      "lote": "lote-03",
+      "dia": 1,
+      "hora": "19:30",
+      "tipo": "feed",
+      "formato": "reel",
+      "titulo": "¿Cuánto sabes de IA?",
+      "caption": "¿Cuánto sabes de IA? 🤖 8 preguntas… y la última es la que más importa para tu negocio.\n\n🟢 Fácil · 🟠 Media · 🔴 Difícil · 🟣 Final\n0–2 Aún usas fax · 3–4 Practicante · 5–6 Analista · 7–8 Nivel Zoe\n\nComenta tu puntaje 👇 y mándaselo a quien dice que sabe de IA 📲\n\nComenta AGENTE y te mostramos cómo funcionaría un agente de IA en tu negocio.",
+      "video": "ig/lote-03/01.mp4",
+      "portada": "ig/lote-03/01.jpg"
+    },
+    {
+      "id": "lote-03/02",
+      "lote": "lote-03",
+      "dia": 2,
+      "hora": "19:30",
+      "tipo": "feed",
+      "formato": "reel",
+      "titulo": "¿Cuánto sabes de Alan Turing?",
+      "caption": "¿Cuánto sabes de Alan Turing? 🧠 6 preguntas… y la última casi nadie la recuerda.\n\nEn 1950 se preguntó si las máquinas pueden pensar. Hoy un agente de IA atiende a tus clientes las 24 horas.\n\n0–1 Aún en la era del ábaco · 2–3 Aprendiz de Bletchley · 4–5 Criptógrafo · 6 Nivel Turing\n\nComenta tu puntaje 👇 y mándaselo a quien dice que sabe de historia 📲\n\nComenta AGENTE y te mostramos cómo funcionaría en tu negocio.",
+      "video": "ig/lote-03/02.mp4",
+      "portada": "ig/lote-03/02.jpg"
+    },
+    {
+      "id": "lote-03/03",
+      "lote": "lote-03",
+      "dia": 3,
+      "hora": "19:30",
+      "tipo": "feed",
+      "formato": "reel",
+      "titulo": "¿Cuánto sabes de tu propia pyme?",
+      "caption": "¿Cuánto sabes de tu propia pyme? 📊 6 preguntas… y la última te va a doler.\n\n0–1 El SII te manda saludos · 2–3 Contribuyente en práctica · 4–5 Experto pyme · 6 Dueño con superpoderes\n\nDatos del SII y de la Ley 20.416. El horario de 45 horas es un ejemplo ilustrativo.\n\nComenta tu puntaje 👇 y mándaselo a tu contador (o a quien necesite estudiar) 📲\n\nComenta AGENTE y te mostramos cómo funcionaría en tu negocio.",
+      "video": "ig/lote-03/03.mp4",
+      "portada": "ig/lote-03/03.jpg"
+    },
+    {
+      "id": "lote-03/04",
+      "lote": "lote-03",
+      "dia": 4,
+      "hora": "19:30",
+      "tipo": "feed",
+      "formato": "reel",
+      "titulo": "¿IA o humano?",
+      "caption": "¿IA o humano? 🕵️ 6 respuestas a clientes… 3 las escribió una IA.\n\nMensajes de ejemplo, escritos para este test (precios ficticios).\n\n0–2 Detector roto · 3–4 Ojo clínico · 5–6 Detector de IA\n\nComenta cuántas acertaste 👇 y mándaselo a quien cree que siempre nota cuando es un robot 📲\n\nComenta AGENTE y te mostramos cómo funcionaría en tu negocio.",
+      "video": "ig/lote-03/04.mp4",
+      "portada": "ig/lote-03/04.jpg"
+    },
+    {
+      "id": "lote-03/05",
+      "lote": "lote-03",
+      "dia": 5,
+      "hora": "19:30",
+      "tipo": "feed",
+      "formato": "reel",
+      "titulo": "¿Tu negocio necesita un agente de IA?",
+      "caption": "Test rápido: ¿tu negocio necesita un agente de IA? ⏱️ 5 preguntas, 10 segundos. Cuenta tus «sí».\n\n0–1 Vas tranquilo · 2–3 Ya se está notando · 4–5 Necesitas un agente ya\n\nComenta tu resultado 👇 y mándaselo a un dueño de negocio que responde WhatsApp a las 11 PM 📲\n\nComenta AGENTE y te mostramos cómo funcionaría en tu negocio.",
+      "video": "ig/lote-03/05.mp4",
+      "portada": "ig/lote-03/05.jpg"
     }
   ]
 }

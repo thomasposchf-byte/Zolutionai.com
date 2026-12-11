@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Arma el calendario de publicación de un lote y prepara los medios para Instagram.
 
-Uso: python3 fabrica/programar.py lotes/lote-01 <carpeta-del-sitio> [--inicio 2026-12-01]
+Uso: python3 fabrica/programar.py lotes/lote-01 <carpeta-del-sitio> [--inicio 2026-12-01] [--hora-feed 19:30]
 Escribe:
   <sitio>/src/data/ig-calendario.json   calendario (lo lee la función ig-publicar)
   <sitio>/public/ig/<lote>/...           videos con audio (final.mp4), portadas y láminas en JPEG
@@ -27,6 +27,8 @@ def jpg(src, dst):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     inicio = sys.argv[sys.argv.index('--inicio') + 1] if '--inicio' in sys.argv else '2026-12-01'
+    hora_feed = sys.argv[sys.argv.index('--hora-feed') + 1] if '--hora-feed' in sys.argv else SLOT_FEED
+    args = [a for a in args if a not in (inicio, hora_feed)]
     lote_dir, sitio = Path(args[0]).resolve(), Path(args[1]).resolve()
     raiz = lote_dir.parent.parent
     lote = lote_dir.name
@@ -66,7 +68,7 @@ def main():
         d = lote_dir / f"{r['id']}-{r['slug']}"
         shutil.copy(d / 'final.mp4', salida / f"{r['id']}.mp4")
         jpg(d / 'portada.png', salida / f"{r['id']}.jpg")
-        if r['tipo'] == 'feed': hora = SLOT_FEED
+        if r['tipo'] == 'feed': hora = hora_feed
         else:
             k = por_dia.get(r['dia'], 0); por_dia[r['dia']] = k + 1
             if k >= len(SLOTS_PRUEBA): raise SystemExit(f"El día {r['dia']} tiene más de {len(SLOTS_PRUEBA)} reels de prueba")
