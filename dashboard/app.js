@@ -1,7 +1,7 @@
 /* Zolutions AI · Panel interno — app estática (sin build).
    Los datos viven en /data/*.json. Para actualizar: editar esos archivos y volver a desplegar. */
 (function () {
-  const FILES = ["posts", "tasks", "metrics", "leads", "proposals", "campaign"];
+  const FILES = ["posts", "tasks", "metrics", "leads", "proposals", "campaign", "viral"];
   const D = {};
   const $view = document.getElementById("view");
   const tip = document.getElementById("tooltip");
@@ -111,6 +111,7 @@
     crm: { title: "CRM · Leads", render: renderCRM },
     propuestas: { title: "Propuestas", render: renderPropuestas },
     campana: { title: "Campaña pagada", render: renderCampana },
+    viral: { title: "Estudio viral diario", render: renderViral },
   };
 
   function renderResumen() {
@@ -301,6 +302,35 @@
       <div class="grid two section-gap">
         <div class="card"><h3>Gasto diario</h3>${barChart("c-g", lab, d.map((x) => x.gasto || 0), "#7A2E97", (v) => "$" + short(v))}</div>
         <div class="card"><h3>Leads diarios</h3>${barChart("c-l", lab, d.map((x) => x.leads || 0), "#7A2E97")}</div>
+      </div>`;
+  }
+
+
+  function renderViral() {
+    const V = D.viral;
+    if (!V || !V.cuentas?.length) return empty("Sin datos aún", "El estudio diario todavía no ha corrido.");
+    const F = { day: "numeric", month: "long", year: "numeric" };
+    const own = V.cuentas.find((c) => c.propia);
+    const ig = (r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">@${esc(r.cuenta)}</a>`;
+    const fichas = Object.fromEntries((V.analisis || []).map((a) => [a.shortcode, a]));
+    const fila = (r) => `<tr><td>${ig(r)}${fichas[r.shortcode] ? `<div class="note" style="margin:2px 0 0">“${esc(fichas[r.shortcode].gancho)}”</div>` : ""}</td><td class="num"><b>${r.multiplicador}x</b></td><td class="num">${num(r.vistas)}</td><td class="num">${r.comentarios_por_mil}</td><td class="num">${Math.round(r.duracion_s)} s</td><td>${fdate(r.fecha.slice(0, 10))}</td></tr>`;
+    const tabla = (rows) => rows.length ? `<table><thead><tr><th>Reel</th><th class="num">vs. su cuenta</th><th class="num">Vistas</th><th class="num">Coment./mil</th><th class="num">Duración</th><th>Publicado</th></tr></thead><tbody>${rows.map(fila).join("")}</tbody></table>` : empty("Ninguno hoy", "");
+    return `
+      <p class="note" style="margin:0 0 12px">Fuente: ${esc(V.fuente)} · estudio del ${fdate(V.fecha, F)} · ${num(V.reels_analizados)} reels de ${V.cuentas.length} cuentas. Viral = ≥ ${V.reglas.viral_x}x la mediana de vistas de su propio creador (últimos ${V.reglas.ventana_dias} días, ≥ ${num(V.reglas.min_vistas)} vistas).</p>
+      <div class="grid kpis">
+        ${kpi("Virales detectados", V.virales.length, `${V.destacados.length} destacados (≥ ${V.reglas.destacado_x}x)`)}
+        ${kpi("Fichas de desarme", (V.analisis || []).length, "gancho, estructura y CTA")}
+        ${kpi("Ideas para Zolutions", (V.ideas || []).length, "pendientes de aprobar")}
+        ${own ? kpi("Mediana @zolutions.ai", num(own.mediana_vistas), `${own.reels_30d} reels en 30 días`) : ""}
+      </div>
+      ${(V.hallazgos || []).length ? `<div class="card section-gap"><h3>Qué aprendimos hoy</h3><ul class="list">${V.hallazgos.map((h) => `<li><div class="grow">${esc(h)}</div></li>`).join("")}</ul></div>` : ""}
+      ${(V.ideas || []).length ? `<div class="card section-gap"><h3>Ideas para nuestro contenido <small>para aprobar antes de producir</small></h3><div class="grid two">${V.ideas.map((i) => `<div class="item"><div class="t">${esc(i.titulo)}</div><div class="m"><span class="badge">Plantilla: ${esc(i.plantilla)}</span><span>Basado en ${esc(i.basado_en)}</span></div><p style="margin:8px 0 4px"><b>Gancho:</b> ${esc(i.gancho)}</p><p style="margin:0 0 4px"><b>CTA:</b> ${esc(i.cta)}</p>${i.nota ? `<div class="note" style="margin:4px 0 0">${esc(i.nota)}</div>` : ""}</div>`).join("")}</div></div>` : ""}
+      <div class="card section-gap"><h3>Virales del nicho <small>orden: cuánto superó a su propia cuenta</small></h3>${tabla(V.virales)}</div>
+      ${(V.analisis || []).length ? `<div class="card section-gap"><h3>Desarme de los virales</h3><table><thead><tr><th>Reel</th><th>Gancho</th><th>Estructura</th><th>CTA</th><th>Por qué funcionó</th></tr></thead><tbody>${V.analisis.map((a) => `<tr><td><a href="https://www.instagram.com/reel/${esc(a.shortcode)}/" target="_blank" rel="noopener">@${esc(a.cuenta)}</a><div class="note" style="margin:2px 0 0">${esc(a.formato)}</div></td><td>“${esc(a.gancho)}”<div class="note" style="margin:2px 0 0">${esc(a.tipo_gancho)}</div></td><td>${esc(a.estructura)}</td><td>${esc(a.cta)}</td><td>${esc(a.por_que)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      <div class="grid two section-gap">
+        <div class="card"><h3>Destacados <small>≥ ${V.reglas.destacado_x}x</small></h3>${tabla(V.destacados)}</div>
+        <div class="card"><h3>Cuentas vigiladas <small>mediana de vistas por reel</small></h3>
+          <table><thead><tr><th>Cuenta</th><th class="num">Mediana</th><th class="num">Máximo</th><th class="num">Reels 30 d</th><th class="num">Duración</th></tr></thead><tbody>${V.cuentas.map((c) => `<tr${c.propia ? ' style="background:var(--brand-soft)"' : ""}><td><a href="https://www.instagram.com/${esc(c.cuenta)}/" target="_blank" rel="noopener">@${esc(c.cuenta)}</a>${c.propia ? " <b>(nosotros)</b>" : ""}</td><td class="num">${c.mediana_vistas == null ? "—" : num(c.mediana_vistas)}</td><td class="num">${num(c.max_vistas)}</td><td class="num">${c.reels_30d}</td><td class="num">${Math.round(c.duracion_mediana_s)} s</td></tr>`).join("")}</tbody></table></div>
       </div>`;
   }
 

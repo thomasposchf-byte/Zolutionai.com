@@ -1,0 +1,43 @@
+{
+ "nota": "Cuentas del nicho IA para negocios en español. Fuentes: búsqueda web (11-dic-2026) y lista de stephanobrooke.ai. Verificadas con el scraper el 11-dic-2026.",
+ "propia": "zolutions.ai",
+ "reels_por_cuenta": 12,
+ "vigiladas": [
+  {
+   "cuenta": "soyenriquerocha",
+   "tipo": "IA práctica, Claude, herramientas"
+  },
+  {
+   "cuenta": "sanmunoz.ia",
+   "tipo": "Agentes de IA y Claude Code"
+  },
+  {
+   "cuenta": "construyendoia",
+   "tipo": "Proyectos y herramientas IA paso a paso"
+  },
+  {
+   "cuenta": "aiwmiguel",
+   "tipo": "Tutoriales de herramientas y flujos IA"
+  },
+  {
+   "cuenta": "iaenlinea",
+   "tipo": "Herramientas IA y automatización"
+  },
+  {
+   "cuenta": "juanro_ai",
+   "tipo": "Automatización e IA para empresas"
+  },
+  {
+   "cuenta": "neuromodernos",
+   "tipo": "IA para emprender (España)"
+  },
+  {
+   "cuenta": "ai4pymes",
+   "tipo": "IA y automatización para pymes (competidor directo, cuenta chica)"
+  },
+  {
+   "cuenta": "automatiziaenlinea",
+   "tipo": "Automatizaciones con Make (inactiva desde oct-2025)"
+  }
+ ]
+}
