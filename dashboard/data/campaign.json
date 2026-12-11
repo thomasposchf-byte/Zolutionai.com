@@ -1,0 +1,5 @@
+{
+  "_nota": "Campaña pagada. Una fila por día en 'diario' (gasto en CLP). Vacío hasta que arranque.",
+  "campana": {"nombre":"Lanzamiento Vendedor IA 24/7","inicio":"2026-12-14","fin":"2027-01-10","presupuesto_total":1500000,"plataformas":["Meta (Instagram/Facebook)","LinkedIn"],"objetivo":"Leads calificados"},
+  "diario": []
+}

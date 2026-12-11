@@ -1,0 +1,17 @@
+{
+  "_nota": "DATOS DE EJEMPLO. Una fila por semana (lunes de inicio). Se reemplazará por datos reales de LinkedIn/Instagram.",
+  "semanas": [
+    {"semana":"2026-11-09","linkedin":{"seguidores":412,"impresiones":3100,"interacciones":96,"clics":41},"instagram":{"seguidores":118,"alcance":1450,"interacciones":88,"visitas_perfil":64}},
+    {"semana":"2026-11-16","linkedin":{"seguidores":431,"impresiones":3820,"interacciones":121,"clics":55},"instagram":{"seguidores":129,"alcance":1720,"interacciones":102,"visitas_perfil":71}},
+    {"semana":"2026-11-23","linkedin":{"seguidores":447,"impresiones":3540,"interacciones":110,"clics":48},"instagram":{"seguidores":141,"alcance":2210,"interacciones":140,"visitas_perfil":95}},
+    {"semana":"2026-11-30","linkedin":{"seguidores":470,"impresiones":4630,"interacciones":162,"clics":73},"instagram":{"seguidores":158,"alcance":2640,"interacciones":171,"visitas_perfil":118}},
+    {"semana":"2026-12-07","linkedin":{"seguidores":498,"impresiones":5280,"interacciones":189,"clics":84},"instagram":{"seguidores":176,"alcance":3050,"interacciones":204,"visitas_perfil":131}}
+  ],
+  "top_posts": [
+    {"red":"linkedin","titulo":"Caso: +38% de respuestas en 24h","fecha":"2026-12-08","alcance":2140,"interacciones":96,"tasa":4.5},
+    {"red":"instagram","titulo":"Así responde un Vendedor IA en WhatsApp","fecha":"2026-12-02","alcance":1880,"interacciones":121,"tasa":6.4},
+    {"red":"linkedin","titulo":"5 tareas que un agente IA hace por tu equipo de ventas","fecha":"2026-12-01","alcance":1730,"interacciones":71,"tasa":4.1},
+    {"red":"instagram","titulo":"Detrás de escena: cómo entrenamos un agente","fecha":"2026-12-09","alcance":1320,"interacciones":77,"tasa":5.8},
+    {"red":"linkedin","titulo":"Por qué las pymes chilenas pierden leads de noche","fecha":"2026-12-04","alcance":980,"interacciones":33,"tasa":3.4}
+  ]
+}

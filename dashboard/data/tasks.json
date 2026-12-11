@@ -1,0 +1,15 @@
+{
+  "_nota": "DATOS DE EJEMPLO. estado: por_hacer | en_curso | revision | listo. area: Contenido | Campaña | Ventas | Producto | Admin",
+  "tasks": [
+    {"titulo":"Definir públicos y presupuesto de campaña","area":"Campaña","responsable":"Thom","vence":"2026-12-12","estado":"en_curso","prioridad":"alta"},
+    {"titulo":"Aprobar creativos de lanzamiento (2 reels + 1 carrusel)","area":"Campaña","responsable":"Thom","vence":"2026-12-12","estado":"revision","prioridad":"alta"},
+    {"titulo":"Configurar píxel y eventos de conversión","area":"Campaña","responsable":"Claude","vence":"2026-12-13","estado":"por_hacer","prioridad":"alta"},
+    {"titulo":"Guion reel 'Demo en vivo del agente'","area":"Contenido","responsable":"Claude","vence":"2026-12-15","estado":"en_curso","prioridad":"media"},
+    {"titulo":"Caso de éxito inmobiliaria: pedir testimonio","area":"Contenido","responsable":"Thom","vence":"2026-12-16","estado":"por_hacer","prioridad":"media"},
+    {"titulo":"Plantilla de propuesta comercial 2027","area":"Ventas","responsable":"Claude","vence":"2026-12-18","estado":"por_hacer","prioridad":"media"},
+    {"titulo":"Seguimiento leads de la semana","area":"Ventas","responsable":"Thom","vence":"2026-12-12","estado":"en_curso","prioridad":"alta"},
+    {"titulo":"Calendario de contenidos diciembre","area":"Contenido","responsable":"Claude","vence":"2026-12-05","estado":"listo","prioridad":"media"},
+    {"titulo":"Landing de campaña con formulario","area":"Campaña","responsable":"Claude","vence":"2026-12-10","estado":"listo","prioridad":"alta"},
+    {"titulo":"Base del dashboard interno","area":"Admin","responsable":"Claude","vence":"2026-12-11","estado":"revision","prioridad":"media"}
+  ]
+}

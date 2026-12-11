@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Zolutions AI · Panel interno</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">Z</span>
+      <div><strong>Zolutions AI</strong><small>Panel interno</small></div>
+    </div>
+    <nav id="nav">
+      <a href="#resumen" data-view="resumen">Resumen</a>
+      <a href="#calendario" data-view="calendario">Calendario</a>
+      <a href="#trabajo" data-view="trabajo">Trabajo en curso</a>
+      <a href="#metricas" data-view="metricas">Métricas redes</a>
+      <a href="#crm" data-view="crm">CRM · Leads</a>
+      <a href="#propuestas" data-view="propuestas">Propuestas</a>
+      <a href="#campana" data-view="campana">Campaña pagada</a>
+    </nav>
+    <div class="sidebar-foot" id="updated"></div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <h1 id="view-title">Resumen</h1>
+      <span class="sample-badge" id="sample-badge" hidden>Datos de ejemplo</span>
+    </header>
+    <section id="view"></section>
+  </main>
+  <div id="tooltip" class="tooltip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
