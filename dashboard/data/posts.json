@@ -1,1 +1,155 @@
-{"_nota":"Publicaciones reales. fecha YYYY-MM-DD, hora, red (linkedin|instagram), formato, titulo, estado (idea|en_produccion|programado|publicado), pilar.","posts":[]}
+{
+ "_nota": "Publicaciones reales. fecha YYYY-MM-DD, hora, red (linkedin|instagram), formato, titulo, estado (idea|en_produccion|programado|publicado), pilar.",
+ "posts": [
+  {
+   "fecha": "2026-12-07",
+   "hora": "09:20",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "22:15. Estás cerrando el día y entran 3 consultas por precios.",
+   "estado": "publicado",
+   "pilar": "",
+   "url": "https://www.instagram.com/reel/DgpZcmAAmtk/"
+  },
+  {
+   "fecha": "2026-12-07",
+   "hora": "13:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Publicas un depto en arriendo y en 2 horas tienes 63 mensajes que dicen lo mismo",
+   "estado": "publicado",
+   "pilar": "",
+   "url": "https://www.instagram.com/reel/Dgpxefdhp0y/"
+  },
+  {
+   "fecha": "2026-12-07",
+   "hora": "17:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Mientras atiendes a un cliente en el local, entran 15 consultas por los autos publicados.",
+   "estado": "publicado",
+   "pilar": "",
+   "url": "https://www.instagram.com/reel/DgqQe02JsO2/"
+  },
+  {
+   "fecha": "2026-12-07",
+   "hora": "21:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Hicimos la cuenta: más de $2.000.000 al mes que pueden terminar en otra tienda",
+   "estado": "publicado",
+   "pilar": "",
+   "url": "https://www.instagram.com/reel/DgqoaVduwDV/"
+  },
+  {
+   "fecha": "2026-12-08",
+   "hora": "09:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Antes de contratar un agente de IA para tu negocio, haz estas 5 preguntas",
+   "estado": "publicado",
+   "pilar": "",
+   "url": "https://www.instagram.com/reel/Dgr627ki-Wy/"
+  },
+  {
+   "fecha": "2026-12-08",
+   "hora": "13:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Son las 23:47. Un paciente con dolor busca hora y tu clínica está cerrada.",
+   "estado": "publicado",
+   "pilar": "",
+   "url": "https://www.instagram.com/reel/DgsWWVgh0qp/"
+  },
+  {
+   "fecha": "2026-12-08",
+   "hora": "17:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "«¿Cuánto sale el plan?» «¿Tienen clase de prueba?» (gimnasio)",
+   "estado": "publicado",
+   "pilar": "",
+   "url": "https://www.instagram.com/reel/Dgs1LHBPCSS/"
+  },
+  {
+   "fecha": "2026-12-08",
+   "hora": "21:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Así cambia el día a día de una academia de inglés con un agente de IA",
+   "estado": "publicado",
+   "pilar": "",
+   "url": "https://www.instagram.com/reel/DgtNNQNgIlQ/"
+  },
+  {
+   "fecha": "2026-12-09",
+   "hora": "09:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Día 10 del mes: persiguiendo facturas por WhatsApp (estudio contable)",
+   "estado": "publicado",
+   "pilar": "",
+   "url": "https://www.instagram.com/reel/DgufmtviH-N/"
+  },
+  {
+   "fecha": "2026-12-09",
+   "hora": "17:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "En 1950, Alan Turing hizo una pregunta que hoy respondemos todos los días",
+   "estado": "publicado",
+   "pilar": "",
+   "url": "https://www.instagram.com/reel/DgvWitChTPI/"
+  },
+  {
+   "fecha": "2026-12-09",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Klarna y sus 700 agentes de IA: lo que aprendimos",
+   "estado": "publicado",
+   "pilar": "",
+   "url": "https://www.instagram.com/reel/DgvntYtAeok/"
+  },
+  {
+   "fecha": "2026-12-10",
+   "hora": "13:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "«Creé mi app en 2 horas.» Una app no es un negocio",
+   "estado": "publicado",
+   "pilar": "",
+   "url": "https://www.instagram.com/reel/Dgxf36iztlf/"
+  },
+  {
+   "fecha": "2026-12-10",
+   "hora": "19:30",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "«¿Un café a $25.000?» La IA que te da la razón (adulación)",
+   "estado": "publicado",
+   "pilar": "",
+   "url": "https://www.instagram.com/reel/DgyMlc4O9TX/"
+  },
+  {
+   "fecha": "2026-12-11",
+   "hora": "",
+   "red": "linkedin",
+   "formato": "Video",
+   "titulo": "Tu equipo no está lento. Está tapado de papeleo. (Zoe, nuestra agente de IA)",
+   "estado": "publicado",
+   "pilar": "",
+   "url": ""
+  },
+  {
+   "fecha": "2026-12-11",
+   "hora": "13:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "23:47. Tu cliente quiere comprar por WhatsApp y tú estás durmiendo",
+   "estado": "publicado",
+   "pilar": "",
+   "url": "https://www.instagram.com/reel/Dg0Ep00BA83/"
+  }
+ ]
+}
