@@ -10,7 +10,8 @@
   // Salas en baldosas (incluyen muros). door: "top" | "bottom" | "both"
   const ROOMS = {
     marketing:  { x: 1,  y: 1,  w: 22, h: 11, door: "bottom", floor: ["#F3E6FA", "#EBD9F6"] },
-    comercial:  { x: 25, y: 1,  w: 22, h: 11, door: "bottom", floor: ["#EDE3F5", "#E2D3EF"] },
+    comercial:  { x: 25, y: 1,  w: 11, h: 11, door: "bottom", floor: ["#EDE3F5", "#E2D3EF"] },
+    ventas:     { x: 36, y: 1,  w: 11, h: 11, door: "bottom", floor: ["#F1E4F7", "#E7D6F1"] },
     cerebro:    { x: 1,  y: 13, w: 14, h: 9,  door: "both",   floor: ["#5B4630", "#54402C"] },
     direccion:  { x: 16, y: 13, w: 16, h: 9,  door: "both",   floor: ["#2A1638", "#311B41"] },
     descanso:   { x: 33, y: 13, w: 14, h: 9,  door: "both",   floor: ["#E7F3EE", "#DCEDE6"] },
@@ -20,7 +21,7 @@
     operaciones:  { x: 16, y: 35, w: 16, h: 11, door: "top",  floor: ["#E2EEF8", "#D4E5F3"] },
     clientes:     { x: 33, y: 35, w: 14, h: 11, door: "top",  floor: ["#FBE6EC", "#F5D8E1"] },
   };
-  const ROOM_NAME = { marketing: "MARKETING", comercial: "COMERCIAL Y VENTAS", desarrollo: "DESARROLLO Y TI", finanzas: "ADMINISTRACIÓN Y FINANZAS", cerebro: "CEREBRO", direccion: "DIRECCIÓN", descanso: "DESCANSO", inteligencia: "INTELIGENCIA", operaciones: "OPERACIONES", clientes: "ATENCIÓN AL CLIENTE" };
+  const ROOM_NAME = { marketing: "MARKETING", comercial: "COMERCIAL", ventas: "VENTAS", desarrollo: "DESARROLLO Y TI", finanzas: "ADMINISTRACIÓN Y FINANZAS", cerebro: "CEREBRO", direccion: "DIRECCIÓN", descanso: "DESCANSO", inteligencia: "INTELIGENCIA", operaciones: "OPERACIONES", clientes: "ATENCIÓN AL CLIENTE" };
 
   const FONT = '"Pixelify Sans", "Courier New", monospace';
   let state = null;
@@ -79,7 +80,7 @@
 
   function deco(g, id, r, model) {
     const X = r.x * T, Y = r.y * T;
-    if (["marketing", "comercial", "desarrollo", "finanzas", "inteligencia", "operaciones", "clientes"].includes(id)) {
+    if (["marketing", "comercial", "ventas", "desarrollo", "finanzas", "inteligencia", "operaciones", "clientes"].includes(id)) {
       const col = (model.areas.find((a) => a.id === id) || {}).color || "#500868";
       board(g, X + (r.w - (r.w > 16 ? 6 : 4)) * T, Y + 2, 3 * T, col);
       plant(g, X + T / 2 + 2, Y + (r.h - 2) * T);

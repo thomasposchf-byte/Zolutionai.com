@@ -3,6 +3,7 @@
   "ciclo": [
     "marketing",
     "comercial",
+    "ventas",
     "operaciones",
     "desarrollo",
     "clientes",
@@ -150,29 +151,41 @@
     },
     {
       "id": "comercial",
-      "nombre": "Comercial y ventas",
+      "nombre": "Comercial",
       "color": "#500868",
-      "mision": "Encontrar clientes, conversar con ellos y cerrar ventas.",
-      "entrega_a": "Desarrollo: lo vendido (alcance y requisitos). Finanzas: datos para facturar.",
+      "mision": "Definir a quién vender, qué ofrecer y a qué precio: estudio de mercado, segmentos, propuesta de valor y kit de ventas.",
+      "entrega_a": "Ventas: segmentos priorizados, lista de prospectos, ofertas con precio, guiones y demos.",
       "agentes": [
         {
           "id": "estratega-comercial",
           "nombre": "Estratega comercial",
-          "funcion": "Cliente ideal, industrias foco, ofertas y precios.",
-          "tipo": "planificado",
+          "funcion": "Segmentos foco, propuesta de valor, planes y precios, fases comerciales.",
+          "tipo": "manual",
           "requiere": [
-            "Definir cliente ideal y catálogo de soluciones"
+            "Estrategia v1 hecha en el chat (12-dic-2026); falta tu OK de segmentos y precios",
+            "Automatizar: revisión mensual con resultados del embudo"
           ],
           "corto": "Estratega"
         },
         {
+          "id": "investigador-mercado",
+          "nombre": "Investigador de mercado",
+          "funcion": "Estudia cada segmento con fuentes reales: tamaño, uso de IA, competencia y precios.",
+          "tipo": "manual",
+          "requiere": [
+            "Hoy se hace desde los chats (búsqueda web + Google Maps vía Firecrawl)",
+            "Automatizar: informe trimestral por segmento"
+          ],
+          "corto": "Mercado"
+        },
+        {
           "id": "prospector",
           "nombre": "Prospector",
-          "funcion": "Busca empresas y decisores que calzan con el cliente ideal.",
+          "funcion": "Arma listas de clínicas y corredoras desde Google Maps (nombre, web, Instagram, teléfono).",
           "tipo": "planificado",
           "requiere": [
-            "Fuente de datos B2B (ej. LinkedIn, Firecrawl)",
-            "Guardar leads fuera del repo público (Supabase)"
+            "Google Maps vía Firecrawl (ya disponible)",
+            "Guardar leads fuera del repo público (Supabase, pendiente tu OK)"
           ],
           "corto": "Prospector"
         },
@@ -185,17 +198,37 @@
             "Prospector funcionando"
           ],
           "corto": "Investigador"
-        },
+        }
+      ]
+    },
+    {
+      "id": "ventas",
+      "nombre": "Ventas",
+      "color": "#8E3FB0",
+      "mision": "Salir a vender con las herramientas de Comercial: contactar, mostrar la demo, proponer y cerrar.",
+      "entrega_a": "Desarrollo: lo vendido (alcance y requisitos). Finanzas: datos para facturar.",
+      "agentes": [
         {
           "id": "sdr",
-          "nombre": "Redactor de correos (SDR)",
-          "funcion": "Escribe y envía secuencias de correo y LinkedIn; Thom aprueba antes de enviar.",
+          "nombre": "Contacto 1 a 1 (SDR)",
+          "funcion": "Prepara mensajes personalizados por Instagram, WhatsApp y correo; Thom los envía. Nunca envíos masivos.",
           "tipo": "planificado",
           "requiere": [
-            "Correo corporativo de Zolutions",
-            "Dominio configurado para envío (SPF/DKIM)"
+            "Correo corporativo de Zolutions (pendiente tu OK)",
+            "Guiones del kit de ventas"
           ],
-          "corto": "SDR correos"
+          "corto": "SDR"
+        },
+        {
+          "id": "demo",
+          "nombre": "Armador de demos",
+          "funcion": "Crea un asistente demo con las preguntas reales de cada prospecto para mostrarlo en la reunión.",
+          "tipo": "planificado",
+          "requiere": [
+            "Plantilla de agente por segmento",
+            "Thom revisa antes de mostrar"
+          ],
+          "corto": "Demos"
         },
         {
           "id": "seguimiento",
