@@ -523,7 +523,7 @@
     const count = (st) => all.filter((a) => a.s.st === st).length;
     const act = D.metrics.actual, seg = act ? (act.linkedin?.seguidores || 0) + (act.instagram?.seguidores || 0) : null;
     SUB = `${count("trabajando") + count("listo")} agentes trabajando o al día · ${count("manual")} manuales · ${count("plan")} puestos por activar`;
-    const ZONAS = [["todo", "Toda la oficina"], ["direccion", "Dirección"], ...O.areas.map((a) => [a.id, a.nombre]), ["cerebro", "Cerebro"], ["descanso", "Descanso"]];
+    const ZONAS = [["todo", "Toda la oficina"], ["direccion", "Dirección"], ...O.areas.map((a) => [a.id, a.nombre]), ["cerebro", "Cerebro"], ["creatividad", "Creatividad"], ["descanso", "Café y descanso"], ["terraza", "Terraza"]];
 
     setTimeout(() => {
       document.querySelectorAll("[data-zona]").forEach((b) => (b.onclick = () => { ofZona = b.dataset.zona; document.querySelectorAll("[data-zona]").forEach((x) => x.classList.toggle("on", x === b)); if (ofCtl) ofCtl.zoom(ofZona); }));
