@@ -433,15 +433,15 @@
   }
 
   // ---------- Oficina virtual ----------
-  // Mapa pixel art (oficina.js). Cada agente es un muñequito: trabaja, está al día o duerme
-  // según datos reales del panel. Los puestos planificados son escritorios vacíos "Se busca".
+  // Mapa futurista (oficina-futuro.js). Cada agente es un nodo: trabaja, está al día o duerme
+  // según datos reales del panel. Los puestos planificados se muestran como nodos vacíos "por activar".
   const ST = {
     trabajando: { label: "Trabajando", cls: "st-en_curso", dot: "#7AD19B" },
     listo: { label: "Al día", cls: "st-listo", dot: "#7AD19B" },
-    espera: { label: "Durmiendo", cls: "st-por_hacer", dot: "#8E86A0" },
+    espera: { label: "En reposo", cls: "st-por_hacer", dot: "#8E86A0" },
     manual: { label: "Manual (chats)", cls: "st-programado", dot: "#D9B7F2" },
     persona: { label: "Persona", cls: "st-programado", dot: "#F2C14E" },
-    plan: { label: "Por contratar", cls: "st-idea", dot: "#F2C14E" },
+    plan: { label: "Por activar", cls: "st-idea", dot: "#F2C14E" },
   };
   const LOOKS = [
     { skin: "#F2C9A8", hair: "#3A2618", shirt: "#B04FCF", pants: "#2A2F45" },
@@ -485,7 +485,7 @@
     const dirSlots = { direccion: 0, cerebro: 0 };
     O.direccion.forEach((a) => {
       const room = a.sala || "direccion", area = { id: room, nombre: room === "cerebro" ? "Cerebro" : "Dirección", color: "#170A21" };
-      if (a.tipo === "persona") list.push({ ...a, area, room, pos: [OficinaPixel.ROOMS[room].x + 8, OficinaPixel.ROOMS[room].y + 6] });
+      if (a.tipo === "persona") list.push({ ...a, area, room, slot: dirSlots[room]++ });
       else list.push({ ...a, area, room, slot: dirSlots[room]++ });
     });
     return list.map((a, i) => {
@@ -501,10 +501,10 @@
     if (!sel) return `<h3>Cómo funciona</h3>
       <ul class="of-req">
         <li><b>Trabajando / Al día</b>: agente real; su estado sale de los datos del panel.</li>
-        <li><b>Durmiendo</b>: agente real sin trabajo hoy; se va a la sala de descanso.</li>
+        <li><b>En reposo</b>: agente real sin trabajo hoy; se muestra atenuado.</li>
         <li><b>Manual</b>: la tarea existe, pero hoy la hago contigo desde los chats.</li>
-        <li><b>Se busca</b>: escritorio vacío; el agente aún no existe.</li>
-      </ul><p class="note">Toca un muñequito o un escritorio para ver su función. El paseo por la sala es decorativo; el estado no.</p>`;
+        <li><b>Por activar</b>: nodo vacío con “+”; el agente aún no existe.</li>
+      </ul><p class="note">Toca un nodo para ver su función. Las líneas conectan cada área con Dirección; son decorativas.</p>`;
     const s = sel.s;
     return `<div class="of-pill" style="background:${sel.area.color}"></div>
       <h3 style="margin:8px 0 2px">${esc(sel.nombre)}</h3>
@@ -518,44 +518,35 @@
       ${sel.area.entrega_a ? `<div class="note"><b>El área entrega a:</b> ${esc(sel.area.entrega_a)}</div>` : ""}`;
   }
 
-  function ofZoom() {
-    const cv = document.getElementById("of-canvas"); if (!cv) return;
-    if (ofZona === "todo") { cv.style.transform = ""; return; }
-    const R = OficinaPixel.ROOMS[ofZona], cx = (R.x + R.w / 2) / OficinaPixel.COLS, cy = (R.y + R.h / 2) / OficinaPixel.ROWS;
-    const s = Math.min(2.2, Math.min(OficinaPixel.COLS / R.w, OficinaPixel.ROWS / R.h) * 0.92);
-    cv.style.transformOrigin = `${cx * 100}% ${cy * 100}%`;
-    cv.style.transform = `translate(${(0.5 - cx) * 100}%, ${(0.5 - cy) * 100}%) scale(${s})`;
-  }
-
   function renderOficina() {
     const O = D.oficina, all = ofModel();
     const count = (st) => all.filter((a) => a.s.st === st).length;
     const act = D.metrics.actual, seg = act ? (act.linkedin?.seguidores || 0) + (act.instagram?.seguidores || 0) : null;
-    SUB = `${count("trabajando") + count("listo")} agentes trabajando o al día · ${count("manual")} manuales · ${count("plan")} puestos por contratar`;
+    SUB = `${count("trabajando") + count("listo")} agentes trabajando o al día · ${count("manual")} manuales · ${count("plan")} puestos por activar`;
     const ZONAS = [["todo", "Toda la oficina"], ["direccion", "Dirección"], ...O.areas.map((a) => [a.id, a.nombre]), ["cerebro", "Cerebro"], ["descanso", "Descanso"]];
 
     setTimeout(() => {
-      document.querySelectorAll("[data-zona]").forEach((b) => (b.onclick = () => { ofZona = b.dataset.zona; document.querySelectorAll("[data-zona]").forEach((x) => x.classList.toggle("on", x === b)); ofZoom(); }));
+      document.querySelectorAll("[data-zona]").forEach((b) => (b.onclick = () => { ofZona = b.dataset.zona; document.querySelectorAll("[data-zona]").forEach((x) => x.classList.toggle("on", x === b)); document.querySelectorAll(".of-pod").forEach((p) => p.classList.toggle("dim", ofZona !== "todo" && p.dataset.pod !== ofZona)); }));
       const lb = document.getElementById("of-lista"); if (lb) lb.onclick = () => { ofLista = !ofLista; render(); };
-      const pick = (id) => { ofSel = ofSel === id ? null : id; OficinaPixel.select(ofSel); document.getElementById("of-detail").innerHTML = ofDetail(all); };
+      const pick = (id) => { ofSel = ofSel === id ? null : id; const st = document.getElementById("of-stage"); if (st) OficinaFuturo.select(st, ofSel); document.getElementById("of-detail").innerHTML = ofDetail(all); };
       document.querySelectorAll("[data-ag]").forEach((r) => (r.onclick = () => pick(r.dataset.ag)));
-      const cv = document.getElementById("of-canvas");
-      if (cv) { OficinaPixel.mount(cv, { areas: O.areas, agents: all, sel: ofSel }, (id) => id && pick(id)); ofZoom(); }
+      const st = document.getElementById("of-stage");
+      if (st) OficinaFuturo.mount(st, (id) => pick(id));
     });
 
     const legend = [...O.areas, { id: "direccion", nombre: "Dirección", color: "#170A21", agentes: O.direccion.filter((a) => (a.sala || "direccion") === "direccion") }, { id: "cerebro", nombre: "Cerebro", color: "#6B4428", agentes: O.direccion.filter((a) => a.sala === "cerebro") }]
-      .map((ar) => { const ag = all.filter((a) => a.room === ar.id), real = ag.filter((a) => !a.planned).length; return `<li><i style="background:${ar.color}"></i><span>${esc(ar.nombre)}</span><b>${real}/${ag.length}</b></li>`; }).join("");
+      .map((ar) => { const ag = all.filter((a) => a.room === ar.id), real = ag.filter((a) => !a.planned).length; return `<li><i style="background:${OficinaFuturo.PAL[ar.id] || ar.color}"></i><span>${esc(ar.nombre)}</span><b>${real}/${ag.length}</b></li>`; }).join("");
 
     const lista = `<table><thead><tr><th>Agente</th><th>Sala</th><th>Estado</th><th>Dato real</th></tr></thead><tbody>${all.map((a) => `<tr data-ag="${esc(a.id)}" style="cursor:pointer"><td><b>${esc(a.nombre)}</b><div class="note" style="margin:2px 0 0">${esc(a.funcion)}</div></td><td>${esc(a.area.nombre)}</td><td><span class="badge ${ST[a.s.st].cls}">${ST[a.s.st].label}</span></td><td>${esc(a.planned ? "—" : a.metric)}</td></tr>`).join("")}</tbody></table>`;
 
     return `
       <div class="of-head">
         <div class="toggle of-tabs">${ZONAS.map(([k, n]) => `<button data-zona="${k}" class="${ofZona === k ? "on" : ""}">${esc(n)}</button>`).join("")}</div>
-        <span class="of-count"><i style="background:#7AD19B"></i>${count("trabajando") + count("listo")} trabajando o al día · <i style="background:#8E86A0"></i>${count("espera")} durmiendo · <i style="background:#F2C14E"></i>${count("plan")} por contratar</span>
+        <span class="of-count"><i style="background:#7AD19B"></i>${count("trabajando") + count("listo")} trabajando o al día · <i style="background:#8E86A0"></i>${count("espera")} en reposo · <i style="background:#F2C14E"></i>${count("plan")} por activar</span>
         <button class="btn" id="of-lista">${ofLista ? "Ver mapa" : "≡ Lista"}</button>
       </div>
       <div class="of-wrap section-gap">
-        ${ofLista ? `<div class="card">${lista}</div>` : `<div class="of-map"><canvas id="of-canvas" aria-label="Oficina virtual de Zolutions AI en pixel art"></canvas></div>`}
+        ${ofLista ? `<div class="card">${lista}</div>` : `<div class="of-map" id="of-stage" aria-label="Oficina virtual de Zolutions AI">${OficinaFuturo.html([...O.areas, { id: "direccion", nombre: "Dirección", color: "#D9B7F2" }, { id: "cerebro", nombre: "Cerebro", color: "#F2C14E" }], all, ofSel, ofZona)}</div>`}
         <div class="of-side">
           <div class="card of-legend"><h3>Sección</h3><ul>${legend}</ul>${seg != null ? `<div class="of-kpi"><span>Seguidores LI + IG</span><b>${num(seg)}</b></div>` : ""}<div class="note">Números: agentes que existen / puestos totales.</div></div>
           <div class="card of-detail" id="of-detail">${ofDetail(all)}</div>
@@ -663,7 +654,7 @@
       const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       try { localStorage.setItem("zp-theme", next); } catch {}
       apply();
-      if (document.getElementById("of-canvas")) render(); // la oficina toma la paleta al montarse
+      if (document.getElementById("of-stage")) render();
     };
     mq.addEventListener?.("change", () => { if (!saved()) { apply(); render(); } });
     apply();
