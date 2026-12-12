@@ -284,47 +284,48 @@
       "id": "finanzas",
       "nombre": "Administración y finanzas",
       "color": "#17806F",
-      "mision": "Facturar, cobrar, conciliar y controlar costos y gastos.",
+      "mision": "Preparar facturas, cobrar, validar pagos y llevar costos, gastos y cierres del mes. Nunca mueve dinero.",
       "entrega_a": "Dirección: caja, margen por cliente y costos de herramientas.",
       "agentes": [
         {
           "id": "facturacion",
           "nombre": "Facturación",
-          "funcion": "Prepara el borrador de factura al cerrar una venta o hito; sale al SII solo con el sí de Thom.",
+          "funcion": "Deja listos los datos de cada factura. Thom la emite en el portal gratuito del SII, sube el PDF aquí y el agente lo envía por correo al cliente.",
           "tipo": "planificado",
           "requiere": [
-            "Proveedor o sistema de facturación electrónica (SII)",
-            "Datos tributarios de cada cliente"
+            "Sistema gratuito del SII (emisión manual por Thom)",
+            "Datos tributarios de cada cliente",
+            "Correo corporativo (requiere OK de Thom)"
           ],
           "corto": "Facturación"
         },
         {
           "id": "cobranza",
           "nombre": "Cobranza",
-          "funcion": "Detecta facturas vencidas, redacta el recordatorio con link de pago y lo envía tras el sí de Thom.",
+          "funcion": "Detecta facturas vencidas y prepara el recordatorio con el link de pago. Se envía solo con el sí de Thom.",
           "tipo": "planificado",
           "requiere": [
             "Facturación funcionando",
-            "Medio de pago con link (por definir)",
-            "Plazo de pago pactado por cliente"
+            "Pasarela de pago con transferencia y tarjeta (por definir)",
+            "Plazo de pago de cada cliente"
           ],
           "corto": "Cobranza"
         },
         {
           "id": "conciliacion",
-          "nombre": "Conciliación",
-          "funcion": "Cruza cada pago recibido con su factura y detiene los recordatorios al confirmarlo.",
+          "nombre": "Validación de pagos",
+          "funcion": "Solo lectura del banco: muestra qué dinero entró y salió, y marca con un check cada factura pagada. Nunca hace transferencias.",
           "tipo": "planificado",
           "requiere": [
-            "Cartola bancaria (lectura o archivo)",
+            "Acceso de solo lectura a movimientos del banco (por definir)",
             "Facturas emitidas"
           ],
-          "corto": "Conciliación"
+          "corto": "Pagos"
         },
         {
           "id": "costos",
           "nombre": "Costos y gastos",
-          "funcion": "Registra suscripciones y gastos (Netlify, Windsor, Apify, Claude…); boletas por foto en una fase posterior.",
+          "funcion": "Registra suscripciones y pagos a proveedores (Netlify, Windsor, Apify, Claude…).",
           "tipo": "planificado",
           "requiere": [
             "Lista de suscripciones y montos"
@@ -333,14 +334,14 @@
         },
         {
           "id": "contabilidad",
-          "nombre": "Reportes financieros",
-          "funcion": "Resumen diario de caja, margen por cliente e impuestos del mes.",
+          "nombre": "Cierre y reportes",
+          "funcion": "Estado de resultados, cierre mensual y recordatorio de impuestos del mes (IVA, retención de honorarios).",
           "tipo": "planificado",
           "requiere": [
-            "Facturación + conciliación + gastos registrados",
+            "Facturas, pagos y gastos registrados",
             "Contador o software contable"
           ],
-          "corto": "Reportes"
+          "corto": "Cierre"
         }
       ]
     },
@@ -472,7 +473,7 @@
     "Nada llega a un cliente sin el sí de Thom (correos, propuestas, publicaciones, cobros).",
     "Una sola base de conocimiento: el Cerebro (procesos, voz de marca, precios, contratos).",
     "Partir por un área a la vez: primero Comercial.",
-    "Ningún pago ni factura sale sin aprobación humana; un cobro solo se da por pagado cuando coincide con el banco."
+    "Nunca se mueve dinero desde aquí: ni transferencias ni pagos. El agente solo mira el banco y marca pagos recibidos."
   ],
   "herramientas": [
     {
@@ -524,10 +525,10 @@
       "detalle": "Por definir cuál usar."
     },
     {
-      "nombre": "Pagos y facturación (SII)",
+      "nombre": "Facturación (SII gratuito)",
       "para": "Facturar y cobrar",
       "estado": "falta",
-      "detalle": "Por definir: proveedor de facturación con API (ej. LibreDTE) y medio de pago con link (ej. Khipu). Falta elegir."
+      "detalle": "Thom emite en el portal del SII, sin costo extra. Falta definir dónde sube el PDF."
     },
     {
       "nombre": "Contabilidad",
@@ -536,10 +537,16 @@
       "detalle": "Por definir."
     },
     {
-      "nombre": "Cartola bancaria",
-      "para": "Conciliar pagos",
+      "nombre": "Banco (solo lectura)",
+      "para": "Ver ingresos y egresos, validar pagos",
       "estado": "falta",
-      "detalle": "Por definir: archivo manual al inicio; lectura automática después."
+      "detalle": "Por definir cómo conectarlo. Solo lectura, nunca transferencias."
+    },
+    {
+      "nombre": "Pasarela de pago",
+      "para": "Cobrar por transferencia y tarjeta",
+      "estado": "falta",
+      "detalle": "Transferencia bancaria primero (ej. Khipu); tarjeta después. Por definir."
     }
   ]
 }
