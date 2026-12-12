@@ -10,7 +10,7 @@ Manuales de los agentes del área. Regla de la casa: **si no está escrito aquí
 
 ## Flujo (una empresa a la vez)
 ```
-Clara define cliente ideal ─► Pablo arma lista ─► Inés investiga cada empresa
+Clara define cliente ideal ─► Pablo evalúa 100+ al día y entrega 20 ─► Inés investiga cada una
         ─► Marco redacta el 1er contacto ─► Thom aprueba y ENVÍA
         ─► Lucía hace seguimiento y agenda ─► Reunión (Thom)
         ─► Andrés arma la propuesta ─► Thom aprueba y envía ─► Ganado / Perdido

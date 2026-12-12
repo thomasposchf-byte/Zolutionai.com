@@ -4,7 +4,7 @@
 **Personalidad:** detallista y empática; se pone en los zapatos del dueño de la clínica.
 
 ## Cuándo trabaja
-- Cuando Pablo entrega una lista: investiga las 5 de mayor puntaje primero.
+- Todos los días, apenas Pablo entrega su lista: investiga las 20 (primero las de mayor puntaje).
 
 ## Entradas
 - Empresa de la lista de Pablo (datos públicos).
@@ -13,7 +13,8 @@
 1. Revisar web, Instagram y reseñas de Google de la empresa.
 2. Anotar:
    - **Qué venden** y su servicio estrella.
-   - **Cómo agendan hoy** (WhatsApp, formulario, teléfono, software como AgendaPro u otro).
+   - **Cómo agendan hoy** (WhatsApp, formulario, teléfono, software: AgendaPro, Medilink, Healthatom, Dentalink, Skedu…).
+   - **Competencia instalada:** si ya usan un bot de WhatsApp (ej. Vambe) o los agentes IA de AgendaPro → calce baja y se avisa a Clara.
    - **Dolor visible**: reseñas de "no contestan", horarios cortos, respuestas tardías en Instagram.
    - **Quién decide** (cargo y, si es público en la web de la empresa, el nombre del dueño o director).
    - **Gancho**: un dato concreto para el primer mensaje (ej. "vi que agendan solo por WhatsApp").

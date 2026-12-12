@@ -182,9 +182,9 @@
           "nombre": "Prospector",
           "personaje": "Pablo",
           "corto": "Pablo",
-          "funcion": "Arma cada lunes 10 empresas que calzan con el cliente ideal y las puntúa de 1 a 5.",
-          "tipo": "planificado",
-          "personalidad": "Metódico y curioso; prefiere 10 buenas empresas a 100 regulares.",
+          "funcion": "Cada día evalúa 100+ empresas en Google Maps, las puntúa de 1 a 5 y entrega las 20 mejores a Inés.",
+          "tipo": "manual",
+          "personalidad": "Incansable y metódico; trae la mayor cantidad de datos posible y deja que el puntaje decida.",
           "manual": "https://github.com/thomasposchf-byte/Zolutionai.com/blob/main/cerebro/comercial/prospector.md",
           "herramientas": [
             "Firecrawl (Google Maps)",
@@ -193,8 +193,9 @@
           "entradas": "Ficha de cliente ideal, empresas ya contactadas",
           "salidas": "Lista privada priorizada (etapa nuevo)",
           "requiere": [
-            "Falta su primera lista real",
-            "Guardar leads fuera del repo público (CRM privado, espera OK)"
+            "Día 1 (12-dic): 138 clínicas evaluadas, 10 elegidas; se hace desde los chats",
+            "Automatizar: corrida diaria programada",
+            "CRM privado para guardar leads (espera OK de Thom)"
           ]
         },
         {
@@ -202,8 +203,8 @@
           "nombre": "Investigadora de cuentas",
           "personaje": "Inés",
           "corto": "Inés",
-          "funcion": "Estudia cada empresa antes de escribirle: cómo agenda, su dolor y a quién hablarle.",
-          "tipo": "planificado",
+          "funcion": "Estudia cada empresa de la lista diaria: cómo agenda, su dolor, competencia instalada y a quién hablarle.",
+          "tipo": "manual",
           "personalidad": "Detallista y empática; se pone en los zapatos del dueño de la clínica.",
           "manual": "https://github.com/thomasposchf-byte/Zolutionai.com/blob/main/cerebro/comercial/investigador-cuentas.md",
           "herramientas": [
@@ -214,7 +215,8 @@
           "entradas": "Empresas de la lista de Pablo",
           "salidas": "Ficha de cuenta con gancho para el primer mensaje",
           "requiere": [
-            "Parte cuando Pablo entregue su primera lista"
+            "Día 1 (12-dic): 10 clínicas investigadas desde los chats",
+            "Automatizar: parte sola apenas Pablo entrega"
           ]
         }
       ]
@@ -232,7 +234,7 @@
           "personaje": "Marco",
           "corto": "Marco",
           "funcion": "Escribe el primer contacto y 2 seguimientos, uno a uno. Thom aprueba y envía.",
-          "tipo": "planificado",
+          "tipo": "manual",
           "personalidad": "Cercano y breve; escribe como un chileno profesional, sin sonar a robot.",
           "manual": "https://github.com/thomasposchf-byte/Zolutionai.com/blob/main/cerebro/comercial/redactor-correos.md",
           "herramientas": [
@@ -242,6 +244,7 @@
           "entradas": "Ficha de cuenta de Inés, argumentario de Clara",
           "salidas": "Borradores listos para que Thom envíe (etapa contactado)",
           "requiere": [
+            "Día 1 (12-dic): 6 borradores; Thom aprueba y envía",
             "Correo corporativo con SPF/DKIM (espera OK de Thom)"
           ]
         },
@@ -251,7 +254,7 @@
           "personaje": "Lucía",
           "corto": "Lucía",
           "funcion": "Revisa cada mañana qué lead toca, propone horarios de reunión y prepara a Thom antes de cada reunión.",
-          "tipo": "planificado",
+          "tipo": "manual",
           "personalidad": "Ordenada y constante; nunca olvida una fecha.",
           "manual": "https://github.com/thomasposchf-byte/Zolutionai.com/blob/main/cerebro/comercial/seguimiento.md",
           "herramientas": [
@@ -261,6 +264,7 @@
           "entradas": "Leads abiertos y sus próximas acciones, respuestas recibidas",
           "salidas": "Lista diaria 'Hoy toca' e invitaciones en borrador",
           "requiere": [
+            "Día 1 (12-dic): calendario de seguimientos desde los chats",
             "CRM privado con leads reales (espera OK de Thom)"
           ]
         },
