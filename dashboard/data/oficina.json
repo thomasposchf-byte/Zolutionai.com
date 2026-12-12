@@ -284,33 +284,47 @@
       "id": "finanzas",
       "nombre": "Administración y finanzas",
       "color": "#17806F",
-      "mision": "Facturar, cobrar y controlar costos y gastos.",
+      "mision": "Facturar, cobrar, conciliar y controlar costos y gastos.",
       "entrega_a": "Dirección: caja, margen por cliente y costos de herramientas.",
       "agentes": [
         {
           "id": "facturacion",
           "nombre": "Facturación",
-          "funcion": "Emite facturas al cerrar una venta o un hito.",
+          "funcion": "Prepara el borrador de factura al cerrar una venta o hito; sale al SII solo con el sí de Thom.",
           "tipo": "planificado",
           "requiere": [
-            "Sistema de facturación electrónica (SII)"
+            "Proveedor o sistema de facturación electrónica (SII)",
+            "Datos tributarios de cada cliente"
           ],
           "corto": "Facturación"
         },
         {
           "id": "cobranza",
           "nombre": "Cobranza",
-          "funcion": "Sigue pagos pendientes y avisa atrasos.",
+          "funcion": "Detecta facturas vencidas, redacta el recordatorio con link de pago y lo envía tras el sí de Thom.",
           "tipo": "planificado",
           "requiere": [
-            "Facturación funcionando"
+            "Facturación funcionando",
+            "Medio de pago con link (por definir)",
+            "Plazo de pago pactado por cliente"
           ],
           "corto": "Cobranza"
         },
         {
+          "id": "conciliacion",
+          "nombre": "Conciliación",
+          "funcion": "Cruza cada pago recibido con su factura y detiene los recordatorios al confirmarlo.",
+          "tipo": "planificado",
+          "requiere": [
+            "Cartola bancaria (lectura o archivo)",
+            "Facturas emitidas"
+          ],
+          "corto": "Conciliación"
+        },
+        {
           "id": "costos",
           "nombre": "Costos y gastos",
-          "funcion": "Registra suscripciones y gastos (Netlify, Windsor, Apify, Claude…).",
+          "funcion": "Registra suscripciones y gastos (Netlify, Windsor, Apify, Claude…); boletas por foto en una fase posterior.",
           "tipo": "planificado",
           "requiere": [
             "Lista de suscripciones y montos"
@@ -320,10 +334,10 @@
         {
           "id": "contabilidad",
           "nombre": "Reportes financieros",
-          "funcion": "Flujo de caja, margen por cliente e impuestos del mes.",
+          "funcion": "Resumen diario de caja, margen por cliente e impuestos del mes.",
           "tipo": "planificado",
           "requiere": [
-            "Facturación + gastos registrados",
+            "Facturación + conciliación + gastos registrados",
             "Contador o software contable"
           ],
           "corto": "Reportes"
@@ -457,7 +471,8 @@
     "Un trabajo por agente y un manual escrito por trabajo: si no está escrito, el agente no lo hace.",
     "Nada llega a un cliente sin el sí de Thom (correos, propuestas, publicaciones, cobros).",
     "Una sola base de conocimiento: el Cerebro (procesos, voz de marca, precios, contratos).",
-    "Partir por un área a la vez: primero Comercial."
+    "Partir por un área a la vez: primero Comercial.",
+    "Ningún pago ni factura sale sin aprobación humana; un cobro solo se da por pagado cuando coincide con el banco."
   ],
   "herramientas": [
     {
@@ -512,13 +527,19 @@
       "nombre": "Pagos y facturación (SII)",
       "para": "Facturar y cobrar",
       "estado": "falta",
-      "detalle": "Por definir."
+      "detalle": "Por definir: proveedor de facturación con API (ej. LibreDTE) y medio de pago con link (ej. Khipu). Falta elegir."
     },
     {
       "nombre": "Contabilidad",
       "para": "Caja, costos e impuestos",
       "estado": "falta",
       "detalle": "Por definir."
+    },
+    {
+      "nombre": "Cartola bancaria",
+      "para": "Conciliar pagos",
+      "estado": "falta",
+      "detalle": "Por definir: archivo manual al inicio; lectura automática después."
     }
   ]
 }
