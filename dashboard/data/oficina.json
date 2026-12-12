@@ -214,7 +214,7 @@
           "entradas": "Empresas de la lista de Pablo",
           "salidas": "Ficha de cuenta con gancho para el primer mensaje",
           "requiere": [
-            "Parte cuando pablo entregue su primera lista"
+            "Parte cuando Pablo entregue su primera lista"
           ]
         }
       ]
