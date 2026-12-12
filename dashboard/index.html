@@ -4,40 +4,57 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Zolutions AI · Panel interno</title>
+    <title>Zolutions AI · Panel interno</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Pixelify+Sans:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>/* tema antes de pintar: elección guardada o la del sistema */
+    try { document.documentElement.dataset.theme = localStorage.getItem("zp-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); } catch (e) { document.documentElement.dataset.theme = "dark"; }
+  </script>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">
-      <span class="brand-mark">Z</span>
-      <div><strong>Zolutions AI</strong><small>Panel interno</small></div>
-    </div>
+  <aside class="rail" aria-label="Secciones">
+    <a class="rail-brand" href="#resumen" title="Zolutions AI · Panel interno"><span>Z</span></a>
     <nav id="nav">
-      <a href="#resumen" data-view="resumen">Resumen</a>
-      <a href="#calendario" data-view="calendario">Calendario</a>
-      <a href="#trabajo" data-view="trabajo">Trabajo en curso</a>
-      <a href="#metricas" data-view="metricas">Métricas redes</a>
-      <a href="#crm" data-view="crm">CRM · Leads</a>
-      <a href="#propuestas" data-view="propuestas">Propuestas</a>
-      <a href="#campana" data-view="campana">Campaña pagada</a>
-      <a href="#viral" data-view="viral">Estudio viral</a>
-      <a href="#oficina" data-view="oficina">Oficina virtual</a>
+      <span class="pill" id="pill" aria-hidden="true"></span>
+      <!-- se llena desde app.js -->
     </nav>
-    <div class="sidebar-foot" id="updated"></div>
+    <div class="rail-foot">
+      <span class="avatar" title="Thom · Dirección">TP</span>
+    </div>
   </aside>
   <main>
     <header class="topbar">
-      <h1 id="view-title">Resumen</h1>
-      <span class="sample-badge" id="sample-badge" hidden>Datos de ejemplo</span>
-      <span class="live" id="live-status"></span>
+      <div class="crumbs" id="crumbs"></div>
+      <button class="search" id="search-btn" type="button" aria-label="Buscar sección">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Buscar sección…</span><kbd>⌘K</kbd>
+      </button>
+      <div class="top-right">
+        <span class="sample-badge" id="sample-badge" hidden>Datos de ejemplo</span>
+        <span class="live" id="live-status"></span>
+        <span class="today" id="updated"></span>
+        <button class="icon-btn" id="theme-btn" type="button" aria-label="Cambiar tema"></button>
+      </div>
     </header>
+    <div class="page-head">
+      <div>
+        <h1 id="view-title">Resumen</h1>
+        <p class="page-sub" id="view-sub"></p>
+      </div>
+      <div class="page-actions" id="view-actions"></div>
+    </div>
     <section id="view"></section>
   </main>
+  <div class="palette" id="palette" hidden>
+    <div class="palette-box" role="dialog" aria-label="Ir a sección">
+      <input id="palette-input" type="text" placeholder="Ir a… (calendario, métricas, viral)" autocomplete="off">
+      <ul id="palette-list"></ul>
+      <div class="palette-foot">↑↓ para moverte · Enter para abrir · Esc para cerrar</div>
+    </div>
+  </div>
   <div id="tooltip" class="tooltip" hidden></div>
   <script src="oficina.js"></script>
   <script src="app.js"></script>
