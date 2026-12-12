@@ -34,20 +34,46 @@ const PLANTA = {
   clientes: ['Soporte', 'Éxito cliente'],
 };
 const COLOR = { marketing: '#B04FCF', comercial: '#8E2FB0', desarrollo: '#6A56D6', finanzas: '#17A08A', inteligencia: '#E0A12A', operaciones: '#3D95DB', clientes: '#E0567A' };
-// foco: [col0, fila0, col1, fila1] de escritorios dentro de la sala (lo demás se atenúa)
 const AREAS = [
-  { t: 'VENTAS', s: 'Encuentra clientes y hace el seguimiento', room: 'comercial', chips: ['Prospector', 'Redactor de correos', 'Agendador', 'Ejecutivo de ventas'] },
-  { t: 'MARKETING', s: 'Detecta qué funciona en tu rubro', room: 'marketing', foco: 0, chips: ['Estratega de marca', 'Tendencias', 'Métricas', 'Campañas'] },
-  { t: 'CONTENIDO', s: 'Guiones, diseño y calendario', room: 'marketing', foco: 1, chips: ['Redactor', 'Diseñador', 'Planificador', 'Community'] },
-  { t: 'ADMINISTRACIÓN', s: 'Factura y cobra a tiempo', room: 'finanzas', lado: 0, chips: ['Facturación', 'Cobranza'] },
-  { t: 'FINANZAS Y CONTABILIDAD', s: 'Costos y reportes al día', room: 'finanzas', lado: 1, chips: ['Costos y gastos', 'Reportes financieros'] },
-  { t: 'OPERACIONES', s: 'Cada proyecto, con su manual', room: 'operaciones', chips: ['Onboarding', 'Jefe de proyectos', 'Procesos'] },
-  { t: 'TI', s: 'Construye y mantiene tus sistemas', room: 'desarrollo', chips: ['Arquitecto', 'Desarrollador', 'QA', 'Soporte'] },
-  { t: 'ATENCIÓN AL CLIENTE', s: 'Responde por WhatsApp y correo', room: 'clientes', chips: ['Soporte', 'Éxito del cliente'] },
-  { t: 'INTELIGENCIA', s: 'Vigila tu mercado y tu competencia', room: 'inteligencia', chips: ['Competencia', 'Mercado'] },
+  { t: 'VENTAS', room: 'comercial', n: 6, chips: ['Prospector', 'Correos', 'Agendador', 'Ejecutivo'] },
+  { t: 'MARKETING', room: 'marketing', foco: 0, n: 4, chips: ['Estratega', 'Tendencias', 'Métricas', 'Campañas'] },
+  { t: 'CONTENIDO', room: 'marketing', foco: 1, n: 4, chips: ['Redactor', 'Diseñador', 'Planificador', 'Community'] },
+  { t: 'ADMINISTRACIÓN', room: 'finanzas', lado: 0, n: 2, chips: ['Facturación', 'Cobranza'] },
+  { t: 'FINANZAS Y CONTABILIDAD', room: 'finanzas', lado: 1, n: 2, chips: ['Costos y gastos', 'Reportes'] },
+  { t: 'OPERACIONES', room: 'operaciones', n: 3, chips: ['Onboarding', 'Proyectos', 'Procesos'] },
+  { t: 'TI', room: 'desarrollo', n: 4, chips: ['Arquitecto', 'Desarrollador', 'QA', 'Soporte'] },
+  { t: 'ATENCIÓN AL CLIENTE', room: 'clientes', n: 2, chips: ['Soporte', 'Éxito del cliente'] },
+  { t: 'INTELIGENCIA', room: 'inteligencia', n: 2, chips: ['Competencia', 'Mercado'] },
 ];
-const T_INTRO = 5.2, T_AREA = 2.75, T_DIR = 6.6, T_CTA = 8.45;
-const T1 = T_INTRO + AREAS.length * T_AREA, T2 = T1 + T_DIR, DUR = T2 + T_CTA;
+// Narración: cada frase es un segmento; las escenas son segmentos seguidos con la misma clave.
+// Para calzar con una voz grabada, poner en TIEMPOS la duración real de cada frase (en segundos).
+const TIEMPOS = null;
+const SEGS = [
+  { k: 'intro', x: '¿Sabías que puedes armar una oficina virtual con agentes de IA trabajando para ti?' },
+  { k: 'intro', x: 'Te muestro cómo se ve.' },
+  { k: 'a0', x: 'En ventas, un agente busca clientes y hace el seguimiento.' },
+  { k: 'a1', x: 'En marketing, otro detecta qué funciona en tu rubro.' },
+  { k: 'a2', x: 'En contenido, escriben los guiones y arman el calendario.' },
+  { k: 'a3', x: 'En administración, facturan y cobran a tiempo.' },
+  { k: 'a4', x: 'En finanzas y contabilidad, costos y reportes al día.' },
+  { k: 'a5', x: 'También hay operaciones,' },
+  { k: 'a6', x: 'TI,' , min: 1.2 },
+  { k: 'a7', x: 'atención al cliente' },
+  { k: 'a8', x: 'e inteligencia de mercado.' },
+  { k: 'dir', x: '¿Y tú? Tú diriges.' },
+  { k: 'dir', x: 'Cada agente tiene un solo trabajo y un manual escrito.' },
+  { k: 'dir', x: 'Y nada sale a un cliente sin tu aprobación.' },
+  { k: 'cta', x: 'Armé una guía completa para que armes la tuya, paso a paso.' },
+  { k: 'cta', x: 'Comenta GUÍA y te la envío.', cola: 2.4 },
+];
+let _t = 0.35;
+SEGS.forEach((s, i) => { s.habla = TIEMPOS ? TIEMPOS[i] : Math.max(s.min || 1.25, s.x.length / 15.5); s.t0 = _t; _t += s.habla + 0.32 + (s.cola || 0); });
+const DUR = _t;
+const ESC = [];
+SEGS.forEach((s) => { const l = ESC[ESC.length - 1]; if (l && l.k === s.k) l.segs.push(s); else ESC.push({ k: s.k, t0: ESC.length ? s.t0 - 0.2 : 0, segs: [s] }); });
+ESC.forEach((e, i) => { e.t1 = i + 1 < ESC.length ? ESC[i + 1].t0 : DUR; e.dur = e.t1 - e.t0; e.area = e.k[0] === 'a' ? AREAS[+e.k.slice(1)] : null; e.ai = e.area ? +e.k.slice(1) : -1; });
+let _n = 0; AREAS.forEach((a) => { a.n0 = _n; _n += a.n; });
+const TOTAL = _n + 3;
 
 // ---------- Mapa ----------
 const LOOKS = [
@@ -85,44 +111,52 @@ const eo = (x) => 1 - Math.pow(1 - x, 3);
 const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 const back = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
 const lerp = (a, b, k) => a + (b - a) * k;
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 function text(s, x, y, font, color, align = 'center', alpha = 1) { g.save(); g.globalAlpha = alpha; g.font = font; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); g.restore(); }
-function fit(s, font, size, max) { g.font = font.replace('SZ', size); while (g.measureText(s).width > max && size > 30) { size -= 2; g.font = font.replace('SZ', size); } return font.replace('SZ', size); }
+function fit(s, font, size, max) { g.font = font.replace('SZ', size); while (g.measureText(s).width > max && size > 30) { size -= 2; g.font = font.replace('SZ', size); } return size; }
+// Título que cae letra por letra.
+function titulo(s, y, size, color, lt, al = 1) {
+  const f = `800 ${size}px ${JAK}`; g.font = f; const tw = g.measureText(s).width; let x = 540 - tw / 2;
+  [...s].forEach((ch, i) => { const p = back(prog(lt, 0.05 + i * 0.022, 0.3)), a = prog(lt, 0.05 + i * 0.022, 0.12); g.font = f; const w = g.measureText(ch).width; text(ch, x + w / 2, y - (1 - p) * 46, f, color, 'center', a * al); x += w; });
+  return tw;
+}
 
 // Cámara: centro y ancho en px del mapa + alto del visor en pantalla.
 const VY = 500;
-const CAM_ALL = { cx: MW / 2, cy: MH / 2, w: MW + 24, h: 1040 };
+const CAM_ALL = { cx: MW / 2, cy: MH / 2, w: 1480, h: 840 };
+const CAM_DIR = (() => { const r = ROOMS.direccion; return { cx: (r.x + r.w / 2) * T, cy: (r.y + r.h / 2) * T + 10, w: (r.w + 4) * T, h: 520 }; })();
 function camRoom(a) {
   const r = ROOMS[a.room];
   let cx = (r.x + r.w / 2) * T, w = (r.w + 2) * T;
   if (a.lado != null) { w = 15 * T; cx = (r.x + (a.lado ? 15.2 : 6.8)) * T; }
-  return { cx, cy: (r.y + r.h / 2) * T + 4, w, h: 720 };
+  return { cx, cy: (r.y + r.h / 2) * T + 4, w, h: 680 };
 }
-const CAM_DIR = (() => { const r = ROOMS.direccion; return { cx: (r.x + r.w / 2) * T, cy: (r.y + r.h / 2) * T, w: (r.w + 4) * T, h: 720 }; })();
 const mix = (a, b, k) => ({ cx: lerp(a.cx, b.cx, k), cy: lerp(a.cy, b.cy, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k) });
-function sceneAt(t) {
-  if (t < T_INTRO) return { k: 'intro', i: -1, lt: t };
-  if (t < T1) { const i = Math.floor((t - T_INTRO) / T_AREA); return { k: 'area', i, lt: t - T_INTRO - i * T_AREA }; }
-  if (t < T2) return { k: 'dir', i: AREAS.length, lt: t - T1 };
-  return { k: 'cta', i: AREAS.length + 1, lt: t - T2 };
-}
-const camOf = (k, i) => (k === 'area' ? camRoom(AREAS[i]) : k === 'dir' ? CAM_DIR : CAM_ALL);
+const camOf = (e) => (e.area ? camRoom(e.area) : e.k === 'dir' ? CAM_DIR : CAM_ALL);
+const escAt = (t) => ESC.find((e) => t < e.t1) || ESC[ESC.length - 1];
 function camAt(t) {
-  const s = sceneAt(t), cur = camOf(s.k, s.i);
-  if (s.k === 'intro') return cur;
-  const prev = s.k === 'area' ? (s.i ? camRoom(AREAS[s.i - 1]) : CAM_ALL) : s.k === 'dir' ? camRoom(AREAS[AREAS.length - 1]) : CAM_DIR;
-  return mix(prev, cur, eio(prog(s.lt, 0, s.k === 'cta' ? 1.1 : 0.7)));
+  const e = escAt(t), i = ESC.indexOf(e), lt = t - e.t0;
+  let c = camOf(e);
+  if (e.k === 'intro') { const z = eio(prog(t, 0.1, 2.6)); c = mix({ ...CAM_DIR, w: 300, h: 840 }, CAM_ALL, z); }
+  else c = mix(camOf(ESC[i - 1]), c, eio(prog(lt, 0, e.k === 'cta' ? 1.0 : Math.min(0.6, e.dur * 0.4))));
+  if (e.area) c = { ...c, w: c.w * (1 - 0.07 * clamp(lt / e.dur)) };   // empuje lento hacia adentro
+  return c;
 }
 
 function fondo(t) {
   const gr = g.createLinearGradient(0, 0, 0, 1920); gr.addColorStop(0, '#1D0B2B'); gr.addColorStop(0.55, '#170A21'); gr.addColorStop(1, '#2B0F3D');
   g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
-  for (let i = 0; i < 26; i++) {                                    // polvo de pixeles
-    const x = (i * 197 + 60) % 1080, y = ((i * 331 + t * (14 + (i % 5) * 6)) % 2000) - 40, s = 6 + (i % 3) * 4;
-    g.fillStyle = `rgba(217,183,242,${0.05 + (i % 4) * 0.025})`; g.fillRect(x, 1920 - y, s, s);
+  const e = escAt(t), col = e.area ? COLOR[e.area.room] : '#B04FCF';   // resplandor del color del área
+  const rg = g.createRadialGradient(540, 300, 20, 540, 300, 720); rg.addColorStop(0, col + '55'); rg.addColorStop(1, col + '00');
+  g.fillStyle = rg; g.fillRect(0, 0, 1080, 1100);
+  for (let i = 0; i < 34; i++) {                                    // polvo de pixeles
+    const x = (i * 197 + 60) % 1080, y = ((i * 331 + t * (22 + (i % 5) * 9)) % 2000) - 40, s = 6 + (i % 3) * 4;
+    g.fillStyle = `rgba(217,183,242,${0.06 + (i % 4) * 0.03})`; g.fillRect(x, 1920 - y, s, s);
   }
 }
 
+let VIEW = null;
 function mapa(t, cam, dim) {
   const sh = cam.w * cam.h / 1080, sx = cam.cx - cam.w / 2, k = 1080 / cam.w;
   const sy = sh >= MH ? cam.cy - sh / 2 : clamp(cam.cy - sh / 2, -10, MH - sh + 10);
@@ -131,107 +165,173 @@ function mapa(t, cam, dim) {
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   g.drawImage(of, sx * Q, sy * Q, cam.w * Q, sh * Q, 0, VY, 1080, cam.h);
   const P = (x, y) => [(x - sx) * k, VY + (y - sy) * k];
+  VIEW = { P, k, h: cam.h };
   if (dim) dim(P, k);
   g.restore();
   g.save(); rr(24, VY, 1032, cam.h, 36); g.lineWidth = 5; g.strokeStyle = 'rgba(217,183,242,.55)'; g.stroke(); g.restore();
 }
-// Atenúa todo menos un rectángulo (en px del mapa).
 function spot(P, k, x0, y0, x1, y1, a) {
   const [ax, ay] = P(x0, y0), [bx, by] = P(x1, y1);
   g.fillStyle = `rgba(23,10,33,${a})`;
   g.beginPath(); g.rect(-10, VY - 10, 1100, 1100); g.roundRect(ax, ay, bx - ax, by - ay, 18); g.fill('evenodd');
   g.lineWidth = 4; g.strokeStyle = `rgba(255,255,255,${a * 1.2})`; g.beginPath(); g.roundRect(ax, ay, bx - ax, by - ay, 18); g.stroke();
 }
+// Barrido de color al entrar a una escena.
+function barrido(lt, col, h) {
+  const p = prog(lt, 0, 0.42); if (p >= 1) return;
+  g.save(); rr(24, VY, 1032, h, 36); g.clip(); g.globalAlpha = 0.85 * (1 - p * p);
+  const x = -400 + eo(p) * 1900; g.fillStyle = col; g.beginPath(); g.moveTo(x, VY); g.lineTo(x + 300, VY); g.lineTo(x + 120, VY + h); g.lineTo(x - 180, VY + h); g.fill();
+  g.fillStyle = '#fff'; g.globalAlpha *= 0.6; g.beginPath(); g.moveTo(x + 320, VY); g.lineTo(x + 360, VY); g.lineTo(x + 180, VY + h); g.lineTo(x + 140, VY + h); g.fill(); g.restore();
+}
+// Fichas que suben desde los escritorios: tareas hechas.
+function tareas(lt, dur, col, h, n) {
+  g.save(); rr(24, VY, 1032, h, 36); g.clip();
+  for (let i = 0; i < n; i++) {
+    const t0 = 0.5 + rnd(i) * Math.max(0.3, dur - 1.5), p = prog(lt, t0, 1.25); if (p <= 0 || p >= 1) continue;
+    const x = 120 + rnd(i + 40) * 840, y = VY + h * (0.42 + rnd(i + 80) * 0.4) - eo(p) * 150, s = 0.7 + 0.5 * back(prog(p, 0, 0.3));
+    g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = p < 0.7 ? 1 : (1 - p) / 0.3;
+    g.fillStyle = col; g.fillRect(-26, -26, 52, 52); g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(-26, -26, 52, 8);
+    g.fillStyle = '#fff'; g.fillRect(-14, 0, 8, 8); g.fillRect(-6, 8, 8, 8); g.fillRect(2, 0, 8, 8); g.fillRect(10, -8, 8, 8); g.fillRect(14, -16, 8, 8);
+    g.restore();
+  }
+  g.restore();
+}
 
 function chips(list, y, lt, color) {
-  g.font = `600 40px ${FIG}`;
+  const F = `600 36px ${FIG}`; g.font = F;
   const rows = [[]]; let w = 0;
-  list.forEach((c) => { const cw = g.measureText(c).width + 76; if (w + cw > 1000 && rows[rows.length - 1].length) { rows.push([]); w = 0; } rows[rows.length - 1].push([c, cw]); w += cw + 18; });
+  list.forEach((c) => { const cw = g.measureText(c).width + 68; if (w + cw > 1010 && rows[rows.length - 1].length) { rows.push([]); w = 0; } rows[rows.length - 1].push([c, cw]); w += cw + 14; });
   let n = 0;
   rows.forEach((row, ri) => {
-    const tw = row.reduce((s, [, cw]) => s + cw, 0) + 18 * (row.length - 1); let x = 540 - tw / 2;
+    const tw = row.reduce((s, [, cw]) => s + cw, 0) + 14 * (row.length - 1); let x = 540 - tw / 2;
     row.forEach(([c, cw]) => {
-      const p = back(prog(lt, 0.55 + n * 0.12, 0.32)), a = prog(lt, 0.55 + n * 0.12, 0.2); n++;
-      g.save(); g.globalAlpha = a; g.translate(x + cw / 2, y + ri * 96 + 36); g.scale(0.7 + 0.3 * p, 0.7 + 0.3 * p);
-      rr(-cw / 2, -36, cw, 72, 36); g.fillStyle = 'rgba(255,255,255,.1)'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = 'rgba(217,183,242,.6)'; g.stroke();
-      g.fillStyle = color; g.beginPath(); g.arc(-cw / 2 + 32, 0, 9, 0, 7); g.fill();
-      g.font = `600 40px ${FIG}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(c, -cw / 2 + 52, 2);
-      g.restore(); x += cw + 18;
+      const p = back(prog(lt, 0.4 + n * 0.1, 0.3)), a = prog(lt, 0.4 + n * 0.1, 0.18); n++;
+      g.save(); g.globalAlpha *= a; g.translate(x + cw / 2, y + ri * 76 + 32 + (1 - p) * 30); g.scale(0.7 + 0.3 * p, 0.7 + 0.3 * p);
+      rr(-cw / 2, -32, cw, 64, 32); g.fillStyle = 'rgba(255,255,255,.1)'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = color; g.stroke();
+      g.fillStyle = color; g.beginPath(); g.arc(-cw / 2 + 28, 0, 8, 0, 7); g.fill();
+      g.font = F; g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(c, -cw / 2 + 46, 2);
+      g.restore(); x += cw + 14;
     });
   });
 }
 
-function puntos(i) {
-  const n = AREAS.length, x0 = 540 - (n - 1) * 17;
-  for (let j = 0; j < n; j++) { g.fillStyle = j === i ? '#fff' : j < i ? 'rgba(217,183,242,.75)' : 'rgba(217,183,242,.25)'; rr(x0 + j * 34 - (j === i ? 13 : 6), 1530, j === i ? 26 : 12, 12, 6); g.fill(); }
+// Contador de agentes trabajando + barra de avance.
+function contador(n, pulso, al) {
+  const s = `${Math.round(n)} agentes trabajando`, F = `700 32px ${JAK}`; g.font = F; const w = g.measureText(s).width + 76;
+  g.save(); g.globalAlpha = al; g.translate(540, 250); const k = 1 + 0.12 * pulso; g.scale(k, k);
+  rr(-w / 2, -30, w, 60, 30); g.fillStyle = 'rgba(122,209,155,.16)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#7AD19B'; g.stroke();
+  g.fillStyle = '#7AD19B'; g.beginPath(); g.arc(-w / 2 + 30, 0, 9, 0, 7); g.fill();
+  g.font = F; g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(s, -w / 2 + 50, 2); g.restore();
+}
+
+// ---------- Narradora y subtítulos ----------
+const NX = 140, NY = 1478, NR = 96;
+function narradora(t) {
+  const seg = SEGS.find((s) => t >= s.t0 - 0.05 && t < s.t0 + s.habla + 0.3), habla = seg && t >= seg.t0 && t < seg.t0 + seg.habla;
+  const pin = back(prog(t, 0.15, 0.5));
+  g.save(); g.translate(NX, NY + Math.sin(t * 2.2) * 5); g.scale(pin, pin);
+  if (habla) for (let i = 0; i < 2; i++) { const p = ((t * 1.3 + i * 0.5) % 1); g.strokeStyle = `rgba(217,183,242,${0.5 * (1 - p)})`; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, NR + 6 + p * 34, 0, 7); g.stroke(); }
+  g.beginPath(); g.arc(0, 0, NR, 0, 7); g.fillStyle = '#3A1750'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#D9B7F2'; g.stroke();
+  g.save(); g.beginPath(); g.arc(0, 0, NR - 4, 0, 7); g.clip();
+  const u = 11, px = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x * u, y * u, w * u, h * u); };
+  const nod = habla ? Math.sin(t * 9) * 2 : 0; g.translate(0, nod);
+  px(-7, 3, 14, 8, '#B04FCF'); px(-7, 3, 14, 1, '#C773E0');                         // polera
+  px(-2, 2, 4, 2, '#E8B894');                                                        // cuello
+  px(-5, -6, 10, 9, '#F2C9A8');                                                      // cara
+  px(-6, -8, 12, 3, '#500868'); px(-6, -6, 2, 9, '#500868'); px(4, -6, 2, 9, '#500868'); px(-4, -9, 8, 1, '#500868'); // pelo
+  const blink = Math.floor(t * 30) % 96 < 4;
+  px(-3, -3, 2, blink ? 0.4 : 2, '#170A21'); px(1, -3, 2, blink ? 0.4 : 2, '#170A21');
+  px(-4.5, -0.6, 1.4, 1, 'rgba(229,107,143,.55)'); px(3.1, -0.6, 1.4, 1, 'rgba(229,107,143,.55)');
+  const boca = habla ? [0.5, 1.6, 1, 2, 0.6, 1.4][Math.floor(t * 9) % 6] : 0.5;
+  px(-1.5, 0.4, 3, boca, habla ? '#7A1F3A' : '#B8695A');
+  g.restore(); g.restore();
+  // subtítulos tipo karaoke
+  if (!seg) return;
+  const F = `700 46px ${FIG}`; g.font = F; const words = seg.x.split(' '), lines = [[]]; let w = 0, sp = g.measureText(' ').width;
+  words.forEach((wd) => { const ww = g.measureText(wd).width; if (w + ww > 760 && lines[lines.length - 1].length) { lines.push([]); w = 0; } lines[lines.length - 1].push([wd, ww]); w += ww + sp; });
+  const tot = seg.x.length, k = clamp((t - seg.t0) / seg.habla); let acc = 0, y = NY - (lines.length - 1) * 30;
+  const al = prog(t, seg.t0 - 0.05, 0.12);
+  lines.forEach((ln) => { let x = 272; ln.forEach(([wd, ww]) => {
+    const a0 = acc / tot, a1 = (acc + wd.length) / tot; acc += wd.length + 1;
+    const act = k >= a0 && k < a1 + 0.02, done = k >= a1;
+    g.save(); g.globalAlpha = al; g.font = F; g.textAlign = 'left'; g.textBaseline = 'middle';
+    if (act) { rr(x - 8, y - 30, ww + 16, 60, 12); g.fillStyle = '#B04FCF'; g.fill(); }
+    g.fillStyle = act || done ? '#fff' : 'rgba(255,255,255,.42)'; g.fillText(wd, x, y + (act ? -2 : 0)); g.restore(); x += ww + sp; });
+    y += 60; });
 }
 
 // ---------- Escenas ----------
-function intro(t) {
-  const l = [['¿Sabías que puedes armar una', `700 52px ${JAK}`, '#fff', 268, 0.15], ['OFICINA VIRTUAL', `800 104px ${JAK}`, '#D9B7F2', 358, 0.5], ['con agentes de IA en cada área?', `700 52px ${JAK}`, '#fff', 444, 0.95]];
-  l.forEach(([s, f, c, y, d]) => { const p = eo(prog(t, d, 0.45)); text(s, 540, y + (1 - p) * 26, f, c, 'center', p); });
-  mapa(t, CAM_ALL, (P, k) => {                                      // las salas se encienden una a una
+function intro(e, t) {
+  const l = [['¿Sabías que puedes armar una', 50, '#fff', 262, 0.15], ['OFICINA VIRTUAL', 104, '#D9B7F2', 352, 0.55], ['con agentes de IA en cada área?', 50, '#fff', 440, 1.2]];
+  l.forEach(([s, sz, c, y, d]) => { if (sz > 60) titulo(s, y, sz, c, t - d); else { const p = eo(prog(t, d, 0.45)); text(s, 540, y + (1 - p) * 26, `700 ${sz}px ${JAK}`, c, 'center', p); } });
+  mapa(t, camAt(t), (P, k) => {                                      // las salas se encienden una a una
     Object.keys(ROOMS).forEach((id, j) => {
-      const r = ROOMS[id], a = 0.82 * (1 - eo(prog(t, 0.9 + j * 0.3, 0.45)));
+      const r = ROOMS[id], a = 0.86 * (1 - eo(prog(t, 1.1 + j * 0.26, 0.4)));
       if (a <= 0.01) return; const [x, y] = P(r.x * T, r.y * T); g.fillStyle = `rgba(23,10,33,${a})`; g.fillRect(x, y, r.w * T * k, r.h * T * k);
     });
   });
-  const p = prog(t, 4.0, 0.4); text('Ilustración del modelo completo', 540, 1578, `500 30px ${FIG}`, '#B9A6CF', 'center', p);
+  const pc = prog(t, 3.9, 1.0); if (pc > 0) { g.save(); g.translate(0, -62); contador(eo(pc) * TOTAL, Math.sin(clamp(pc) * Math.PI), prog(t, 3.9, 0.25)); g.restore(); }
+  text('Ilustración del modelo completo', 540, 1364, `500 26px ${FIG}`, '#B9A6CF', 'center', prog(t, 3.2, 0.4));
 }
 
-function area(i, lt, t) {
-  const a = AREAS[i], r = ROOMS[a.room], col = COLOR[a.room];
+function area(e, lt, t) {
+  const a = e.area, r = ROOMS[a.room], col = COLOR[a.room], corta = e.dur < 2.2;
   mapa(t, camAt(t), (P, k) => {
-    const al = 0.5 * prog(lt, 0.45, 0.3);
+    const al = 0.5 * prog(lt, 0.4, 0.3);
     if (a.foco != null && al > 0) spot(P, k, (r.x + 1) * T, (r.y + (a.foco ? 4.55 : 1.0)) * T, (r.x + r.w - 1) * T, (r.y + (a.foco ? 10.4 : 6.3)) * T, al);
   });
-  const pin = eo(prog(lt, 0.08, 0.35)), po = 1 - prog(lt, T_AREA - 0.16, 0.16), al = pin * po;
-  text(`${i + 1} / ${AREAS.length}`, 540, 262, `700 30px ${JAK}`, '#B9A6CF', 'center', al);
-  const f = fit(a.t, `800 SZpx ${JAK}`, 104, 980);
-  g.save(); g.globalAlpha = al; g.font = f; const tw = g.measureText(a.t).width;
-  g.fillStyle = col; rr(540 - tw / 2, 408, tw * pin, 10, 5); g.fill(); g.restore();
-  text(a.t, 540, 342 + (1 - pin) * 22, f, '#fff', 'center', al);
-  text(a.s, 540, 456, `500 40px ${FIG}`, '#D9B7F2', 'center', al * prog(lt, 0.25, 0.3));
-  g.save(); g.globalAlpha = po; chips(a.chips, 1296, lt, col); g.restore();
-  puntos(i);
+  tareas(lt, e.dur, col, 680, corta ? 3 : 7);
+  barrido(lt, col, 680);
+  const po = 1 - prog(lt, e.dur - 0.14, 0.14);
+  contador(a.n0 + a.n * eo(prog(lt, 0.3, 0.7)), Math.sin(prog(lt, 0.3, 0.7) * Math.PI), 1);
+  const sz = fit(a.t, `800 SZpx ${JAK}`, 112, 990);
+  const tw = titulo(a.t, 372, sz, '#fff', lt, po);
+  g.save(); g.globalAlpha = po; g.fillStyle = col; const bw = tw * eo(prog(lt, 0.2, 0.4)); rr(540 - bw / 2, 440, bw, 12, 6); g.fill(); g.restore();
+  g.save(); g.globalAlpha = po; chips(a.chips, 1206, lt, col); g.restore();
+  // barra de avance
+  const n = AREAS.length, pv = (e.ai + clamp(lt / e.dur)) / n; rr(60, 180, 960, 8, 4); g.fillStyle = 'rgba(217,183,242,.2)'; g.fill(); rr(60, 180, 960 * pv, 8, 4); g.fillStyle = '#D9B7F2'; g.fill();
 }
 
-function dir(lt, t) {
-  mapa(t, camAt(t));
-  const p0 = eo(prog(lt, 0.1, 0.4)), po = 1 - prog(lt, T_DIR - 0.2, 0.2);
-  text('Y TÚ DIRIGES', 540, 340 + (1 - p0) * 22, `800 100px ${JAK}`, '#fff', 'center', p0 * po);
-  text('Los agentes hacen. Tú decides.', 540, 448, `500 42px ${FIG}`, '#D9B7F2', 'center', prog(lt, 0.4, 0.3) * po);
-  const reglas = [['1 agente', '= 1 trabajo + 1 manual escrito'], ['Si no está escrito,', 'el agente no lo hace'], ['Nada sale a un cliente', 'sin tu aprobación']];
+function dir(e, lt, t) {
+  mapa(t, camAt(t)); barrido(lt, '#F2C14E', camAt(t).h);
+  const po = 1 - prog(lt, e.dur - 0.2, 0.2);
+  text('¿Y TÚ?', 540, 262, `700 46px ${JAK}`, '#F2C14E', 'center', prog(lt, 0.05, 0.25) * po);
+  titulo('TÚ DIRIGES', 372, 116, '#fff', lt - 0.5, po);
+  const reglas = [['1 agente', '= 1 trabajo + 1 manual'], ['Nada sale a un cliente', 'sin tu aprobación']];
   reglas.forEach(([b, n], j) => {
-    const p = eo(prog(lt, 1.0 + j * 1.25, 0.4)), y = 1288 + j * 104;
-    g.save(); g.globalAlpha = p * po; g.translate((1 - p) * -40, 0);
-    rr(70, y - 42, 940, 84, 22); g.fillStyle = 'rgba(255,255,255,.08)'; g.fill();
-    g.fillStyle = '#7AD19B'; rr(96, y - 20, 40, 40, 10); g.fill();
-    g.strokeStyle = '#170A21'; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(106, y + 1); g.lineTo(114, y + 9); g.lineTo(127, y - 8); g.stroke();
-    g.font = `700 38px ${JAK}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(b, 158, y + 2);
-    const bw = g.measureText(b).width; g.font = `500 38px ${FIG}`; g.fillStyle = '#D9B7F2'; g.fillText(n, 158 + bw + 14, y + 2);
+    const p = back(prog(t, e.segs[j + 1].t0 + 0.1, 0.45)), a = prog(t, e.segs[j + 1].t0 + 0.1, 0.2), y = 1100 + j * 112;
+    g.save(); g.globalAlpha = a * po; g.translate(540, y); g.scale(0.85 + 0.15 * p, 0.85 + 0.15 * p); g.translate(-540, 0);
+    rr(60, -46, 960, 92, 24); g.fillStyle = 'rgba(255,255,255,.09)'; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(122,209,155,.7)'; g.stroke();
+    g.fillStyle = '#7AD19B'; rr(86, -22, 44, 44, 11); g.fill();
+    g.strokeStyle = '#170A21'; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(97, 1); g.lineTo(105, 10); g.lineTo(120, -9); g.stroke();
+    g.font = `700 38px ${JAK}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(b, 152, 2);
+    const bw = g.measureText(b).width; g.font = `500 38px ${FIG}`; g.fillStyle = '#D9B7F2'; g.fillText(n, 152 + bw + 14, 2);
     g.restore();
   });
 }
 
-function cta(lt, t) {
-  mapa(t, camAt(t));
-  const p0 = eo(prog(lt, 0.3, 0.45));
-  text('Tu oficina con agentes de IA', 540, 300 + (1 - p0) * 22, `800 68px ${JAK}`, '#fff', 'center', p0);
-  text('Hice la guía completa para armarla paso a paso', 540, 404, `500 40px ${FIG}`, '#D9B7F2', 'center', prog(lt, 0.7, 0.35));
-  // velo y llamado a la acción sobre el mapa
-  const v = eo(prog(lt, 1.5, 0.5));
-  g.save(); rr(24, VY, 1032, 1040, 36); g.clip(); g.fillStyle = `rgba(23,10,33,${0.72 * v})`; g.fillRect(0, VY, 1080, 1040); g.restore();
-  const pc = back(prog(lt, 1.8, 0.5)), pulse = 1 + 0.035 * Math.sin((lt - 2.3) * 5.2) * (lt > 2.3 ? 1 : 0);
-  text('Comenta', 540, 870, `700 76px ${JAK}`, '#fff', 'center', prog(lt, 1.7, 0.3));
-  g.save(); g.globalAlpha = prog(lt, 1.8, 0.2); g.translate(540, 1030); g.scale(pc * pulse, pc * pulse);
-  g.shadowColor = 'rgba(176,79,207,.75)'; g.shadowBlur = 60; rr(-300, -100, 600, 200, 100); g.fillStyle = '#B04FCF'; g.fill(); g.shadowBlur = 0;
+function cta(e, lt, t) {
+  mapa(t, camAt(t)); barrido(lt, '#B04FCF', 840);
+  titulo('Arma la tuya', 290, 96, '#fff', lt - 0.2);
+  text('Guía completa, paso a paso', 540, 396, `500 44px ${FIG}`, '#D9B7F2', 'center', prog(lt, 0.7, 0.35));
+  const c0 = e.segs[1].t0 - e.t0 - 0.3, v = eo(prog(lt, c0, 0.5));
+  g.save(); rr(24, VY, 1032, 840, 36); g.clip(); g.fillStyle = `rgba(23,10,33,${0.74 * v})`; g.fillRect(0, VY, 1080, 840);
+  for (let i = 0; i < 46; i++) {                                    // confeti de pixeles
+    const p = ((lt - c0 - 0.3) * (0.28 + rnd(i) * 0.25) + rnd(i + 9)) % 1; if (lt < c0 + 0.3) break;
+    const x = rnd(i + 3) * 1080 + Math.sin(lt * 2 + i) * 20, y = VY - 20 + p * 880, s = 10 + (i % 3) * 5;
+    g.fillStyle = ['#D9B7F2', '#B04FCF', '#7AD19B', '#F2C14E', '#E56B8F'][i % 5]; g.globalAlpha = 0.85; g.fillRect(x, y, s, s);
+  }
+  g.restore();
+  const pc = back(prog(lt, c0 + 0.25, 0.5)), on = lt > c0 + 0.75, pulse = 1 + (on ? 0.04 * Math.sin((lt - c0) * 6) : 0);
+  text('Comenta', 540, 770, `700 84px ${JAK}`, '#fff', 'center', prog(lt, c0 + 0.15, 0.3));
+  g.save(); g.globalAlpha = prog(lt, c0 + 0.25, 0.2); g.translate(540, 940); g.scale(pc * pulse, pc * pulse);
+  g.shadowColor = 'rgba(176,79,207,.8)'; g.shadowBlur = 70; rr(-310, -105, 620, 210, 105); g.fillStyle = '#B04FCF'; g.fill(); g.shadowBlur = 0;
   g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke();
-  g.font = `800 132px ${JAK}`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('GUIA', 0, 8); g.restore();
-  text('y te la envío por mensaje', 540, 1196, `600 48px ${FIG}`, '#fff', 'center', prog(lt, 2.4, 0.35));
-  const pl = prog(lt, 3.0, 0.4);
-  text('ZOLUTIONS AI', 540, 1400, `700 44px "Pixelify Sans"`, '#D9B7F2', 'center', pl);
-  text('zolutionsai.com', 540, 1454, `500 32px ${FIG}`, '#B9A6CF', 'center', pl);
+  g.font = `800 140px ${JAK}`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('GUIA', 0, 8); g.restore();
+  text('y te la envío por mensaje', 540, 1112, `600 48px ${FIG}`, '#fff', 'center', prog(lt, c0 + 0.9, 0.35));
+  const pl = prog(lt, c0 + 1.3, 0.4), by = Math.abs(Math.sin((lt - c0) * 4)) * 16;
+  g.save(); g.globalAlpha = pl; g.fillStyle = '#F2C14E'; g.translate(540, 1164 + by); g.fillRect(-12, 0, 24, 40); g.beginPath(); g.moveTo(-40, 40); g.lineTo(40, 40); g.lineTo(0, 84); g.fill(); g.restore();
+  text('ZOLUTIONS AI', 540, 1308, `700 40px "Pixelify Sans"`, '#D9B7F2', 'center', pl);
 }
 
 window.render = function (t) {
@@ -239,18 +339,14 @@ window.render = function (t) {
   if (t + 4 < simT - 0.05) throw new Error('render solo avanza');
   sim(t + 4);                                                         // la oficina ya está en marcha al partir
   g.setTransform(1, 0, 0, 1, 0, 0); fondo(t);
-  const s = sceneAt(t);
-  if (s.k === 'intro') intro(t); else if (s.k === 'area') area(s.i, s.lt, t); else if (s.k === 'dir') dir(s.lt, t); else cta(s.lt, t);
-  const f = Math.min(prog(t, 0, 0.25), 1); if (f < 1) { g.fillStyle = `rgba(23,10,33,${1 - f})`; g.fillRect(0, 0, 1080, 1920); }
+  const e = escAt(t), lt = t - e.t0;
+  if (e.k === 'intro') intro(e, t); else if (e.area) area(e, lt, t); else if (e.k === 'dir') dir(e, lt, t); else cta(e, lt, t);
+  narradora(t);
+  const f = prog(t, 0, 0.25); if (f < 1) { g.fillStyle = `rgba(23,10,33,${1 - f})`; g.fillRect(0, 0, 1080, 1920); }
 };
-window.DURATION = DUR; window.COVER_AT = T2 + 4;
-// Sonido para fabrica/audio.py (música y efectos sintetizados, sin muestras).
-const ev = [{ t: 0.2, s: 'pop' }];
-Object.keys(ROOMS).forEach((_, j) => ev.push({ t: 0.9 + j * 0.3, s: 'tick', vol: 0.5 }));
-AREAS.forEach((_, i) => { ev.push({ t: T_INTRO + i * T_AREA, s: 'whoosh' }); ev.push({ t: T_INTRO + i * T_AREA + 0.2, s: 'pop', n: i % 5 }); });
-ev.push({ t: T1, s: 'whoosh' }); [0, 1, 2].forEach((j) => ev.push({ t: T1 + 1.0 + j * 1.25, s: 'check' }));
-ev.push({ t: T2, s: 'whoosh' }, { t: T2 + 1.8, s: 'tada' });
-window.SONIDOS = { duracion: DUR, secciones: [{ t: 0, modo: 'pulso' }, { t: T_INTRO, modo: 'brillante' }, { t: T1, modo: 'suave' }, { t: T2, modo: 'cierre' }], eventos: ev };
+window.DURATION = DUR; window.COVER_AT = ESC[ESC.length - 1].segs[1].t0 + 1.6;
+// Datos para el audio: escenas (música y efectos suaves) y frases (para calzar la voz).
+window.SONIDOS = { duracion: DUR, escenas: ESC.map((e) => ({ t: e.t0, k: e.k })), frases: SEGS.map((s) => ({ t: s.t0, dur: s.habla, texto: s.x })) };
 window.READY = true;
 })().catch((e) => { window.FALLA = String(e && e.stack || e); });
 </script></body></html>
