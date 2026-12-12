@@ -302,7 +302,7 @@
         {
           "id": "cobranza",
           "nombre": "Cobranza",
-          "funcion": "Detecta facturas vencidas y prepara el recordatorio con el link de pago. Se envía solo con el sí de Thom.",
+          "funcion": "Detecta facturas vencidas según una regla (ej. más de 15 días) y prepara un recordatorio personalizado con el link de pago. Se envía solo con el sí de Thom y deja de insistir apenas se valida el pago.",
           "tipo": "planificado",
           "requiere": [
             "Facturación funcionando",
@@ -325,10 +325,11 @@
         {
           "id": "costos",
           "nombre": "Costos y gastos",
-          "funcion": "Registra suscripciones y pagos a proveedores (Netlify, Windsor, Apify, Claude…).",
+          "funcion": "Registra suscripciones y gastos. Thom manda la foto de la boleta o factura de compra y el agente lee RUT, monto e IVA y lo deja anotado en su categoría; los gastos grandes los revisa Thom.",
           "tipo": "planificado",
           "requiere": [
-            "Lista de suscripciones y montos"
+            "Lista de suscripciones y montos",
+            "Canal para recibir fotos de boletas (chat del proyecto hoy; WhatsApp después)"
           ],
           "corto": "Costos"
         },
