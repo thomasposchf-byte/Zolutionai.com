@@ -1,5 +1,5 @@
 {
-  "_nota": "Estructura de la empresa para la vista Oficina. tipo: activo (conectado a datos reales del panel) | manual (se hace hoy a mano desde los chats con Claude) | planificado (aún no existe). 'fuente' solo en agentes activos: indica de qué dato real sale su estado. No inventar actividad. Dirección: cada persona/agente indica 'sala' (direccion | cerebro).",
+  "_nota": "Estructura de la empresa para la vista Oficina. tipo: activo (conectado a datos reales del panel) | manual (se hace hoy a mano desde los chats con Claude) | planificado (aún no existe). 'fuente' solo en agentes activos: indica de qué dato real sale su estado. No inventar actividad. Dirección: cada persona/agente indica 'sala' (direccion | cerebro). 'herramientas' = capa de herramientas sobre la que trabajan los agentes (estado real: en_uso | falta). 'reglas' = reglas de la casa.",
   "ciclo": [
     "marketing",
     "comercial",
@@ -23,8 +23,8 @@
     {
       "id": "coordinador",
       "nombre": "Coordinador",
-      "rol": "Claude · jefe de operaciones",
-      "funcion": "Recibe los pedidos en el chat del proyecto y los reparte a cada área.",
+      "rol": "Claude · agente central",
+      "funcion": "Agente central: lee todo lo que entra (chat del proyecto, datos del panel, memoria) y reparte el trabajo a cada área. Hoy funciona desde el chat del proyecto.",
       "tipo": "manual",
       "piel": "#F2C9A8",
       "pelo": "#500868",
@@ -168,7 +168,7 @@
         {
           "id": "prospector",
           "nombre": "Prospector",
-          "funcion": "Busca empresas y decisores que calzan con el cliente ideal.",
+          "funcion": "Arma la lista de empresas y decisores que calzan con el cliente ideal y los puntúa (qué tan buen cliente sería) para priorizar.",
           "tipo": "planificado",
           "requiere": [
             "Fuente de datos B2B (ej. LinkedIn, Firecrawl)",
@@ -451,6 +451,74 @@
           ]
         }
       ]
+    }
+  ],
+  "reglas": [
+    "Un trabajo por agente y un manual escrito por trabajo: si no está escrito, el agente no lo hace.",
+    "Nada llega a un cliente sin el sí de Thom (correos, propuestas, publicaciones, cobros).",
+    "Una sola base de conocimiento: el Cerebro (procesos, voz de marca, precios, contratos).",
+    "Partir por un área a la vez: primero Comercial."
+  ],
+  "herramientas": [
+    {
+      "nombre": "Redes (Instagram y LinkedIn)",
+      "para": "Métricas en vivo",
+      "estado": "en_uso",
+      "detalle": "Windsor.ai conectado; el panel lo lee en vivo."
+    },
+    {
+      "nombre": "Meta Ads",
+      "para": "Campaña pagada",
+      "estado": "en_uso",
+      "detalle": "Conectado en Windsor; campaña aún sin fecha."
+    },
+    {
+      "nombre": "Apify",
+      "para": "Estudio viral",
+      "estado": "en_uso",
+      "detalle": "Plan gratis; lun, mié y vie 5:39."
+    },
+    {
+      "nombre": "Repositorio + panel",
+      "para": "Archivos y este panel",
+      "estado": "en_uso",
+      "detalle": "GitHub + Netlify."
+    },
+    {
+      "nombre": "Chat del proyecto",
+      "para": "Chat del equipo",
+      "estado": "en_uso",
+      "detalle": "Donde Thom pide y el agente central reparte."
+    },
+    {
+      "nombre": "Correo corporativo",
+      "para": "Prospección y seguimiento",
+      "estado": "falta",
+      "detalle": "Requiere tu OK antes de crearlo."
+    },
+    {
+      "nombre": "CRM (Supabase)",
+      "para": "Leads, ventas y clientes",
+      "estado": "falta",
+      "detalle": "Requiere tu OK antes de crearlo."
+    },
+    {
+      "nombre": "Calendario de reuniones",
+      "para": "Agendar con clientes",
+      "estado": "falta",
+      "detalle": "Por definir cuál usar."
+    },
+    {
+      "nombre": "Pagos y facturación (SII)",
+      "para": "Facturar y cobrar",
+      "estado": "falta",
+      "detalle": "Por definir."
+    },
+    {
+      "nombre": "Contabilidad",
+      "para": "Caja, costos e impuestos",
+      "estado": "falta",
+      "detalle": "Por definir."
     }
   ]
 }

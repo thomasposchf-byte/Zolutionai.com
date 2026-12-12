@@ -326,3 +326,15 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .of-map{overflow-x:auto}.of-map canvas{min-width:900px}.of-count{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Oficina: herramientas y reglas (PR #10) */
+.of-tools ul,.of-rules ol{margin:0;padding:0}
+.of-tools ul{list-style:none;columns:2;column-gap:20px}
+.of-tools li{break-inside:avoid}
+.of-tools li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.of-tools li i{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none;background:transparent;border:2px solid #8E86A0}
+.of-tools li i.on{background:#7AD19B;border-color:#7AD19B}
+.of-tools li span{display:flex;flex-direction:column}
+.of-tools li small{color:var(--muted,#6B6478);font-size:11.5px}
+.of-rules ol{padding-left:18px;font-size:13px;line-height:1.45}
+.of-rules li{margin:4px 0}

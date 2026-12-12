@@ -514,6 +514,7 @@
       <p><b>Estado:</b> ${esc(s.txt)}</p>
       ${sel.vista ? `<p><a href="#${esc(sel.vista)}">Ver su trabajo en el panel →</a></p>` : ""}
       ${(sel.requiere || []).length ? `<p style="margin-bottom:4px"><b>${sel.tipo === "manual" ? "Para automatizarlo" : "Para contratarlo falta"}:</b></p><ul class="of-req">${sel.requiere.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+      ${sel.tipo === "planificado" || sel.tipo === "manual" ? `<p class="note"><b>Antes de activarlo:</b> escribir su manual (qué hace, paso a paso, cuándo pide aprobación) y guardarlo en el Cerebro.</p>` : ""}
       ${sel.area.entrega_a ? `<div class="note"><b>El área entrega a:</b> ${esc(sel.area.entrega_a)}</div>` : ""}`;
   }
 
@@ -559,6 +560,10 @@
           <div class="card of-legend"><h3>Sección</h3><ul>${legend}</ul>${seg != null ? `<div class="of-kpi"><span>Seguidores LI + IG</span><b>${num(seg)}</b></div>` : ""}<div class="note">Números: agentes que existen / puestos totales.</div></div>
           <div class="card of-detail" id="of-detail">${ofDetail(all)}</div>
         </div>
+      </div>
+      <div class="grid two section-gap">
+        ${(O.herramientas || []).length ? `<div class="card of-tools"><h3>Herramientas <small>${O.herramientas.filter((h) => h.estado === "en_uso").length}/${O.herramientas.length} en uso</small></h3><ul>${O.herramientas.map((h) => `<li title="${esc(h.detalle)}"><i class="${h.estado === "en_uso" ? "on" : ""}"></i><span><b>${esc(h.nombre)}</b><small>${esc(h.para)} · ${esc(h.detalle)}</small></span></li>`).join("")}</ul><div class="note">La capa de abajo: los agentes trabajan sobre estas herramientas. Nada se conecta sin tu OK.</div></div>` : ""}
+        ${(O.reglas || []).length ? `<div class="card of-rules"><h3>Reglas de la casa</h3><ol>${O.reglas.map((r) => `<li>${esc(r)}</li>`).join("")}</ol></div>` : ""}
       </div>`;
   }
 
