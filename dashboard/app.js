@@ -34,8 +34,28 @@
   const net = (k) => { const n = NET[k] || { name: k, color: "var(--muted)" }; return `<span class="badge"><i class="dot" style="background:${n.color}"></i>${esc(n.name)}</span>`; };
   const pct = (a, b) => (b ? ((a - b) / b) * 100 : 0);
   const delta = (a, b) => { if (b == null) return "primera semana registrada"; const p = pct(a, b); const cls = p >= 0 ? "up" : "down"; return `<span class="${cls}">${p >= 0 ? "▲" : "▼"} ${Math.abs(p).toFixed(0)}%</span> vs semana anterior`; };
+  const diffTxt = (a, b) => { const d = a - b; return `<span class="${d >= 0 ? "up" : "down"}">${d >= 0 ? "▲ +" : "▼ "}${num(d)}</span> vs semana anterior (${num(b)})`; };
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const empty = (title, text) => `<div class="empty"><strong>${esc(title)}</strong>${esc(text)}</div>`;
+
+  // Íconos de trazo propio (24x24), mismo estilo en riel, KPIs y paleta.
+  const IC = {
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>',
+    cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    task: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16M15 4v10"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.5 3.5 5.2"/>',
+    doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    mega: '<path d="M3 10v4h4l7 5V5L7 10z"/><path d="M18 9a4 4 0 0 1 0 6"/>',
+    flame: '<path d="M12 21c-4 0-7-2.7-7-6.5 0-3 2-5 3.5-6.5.3 2 1.5 3 2.5 3.2C11 8 12 5 14.5 3c.3 3 4.5 5.5 4.5 11 0 4-3 7-7 7z"/>',
+    office: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2M11 21v-3h2v3"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    heart: '<path d="M12 20s-8-4.6-8-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.8C20 15.4 12 20 12 20z"/>',
+    money: '<rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+    star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  };
+  const icon = (k) => (IC[k] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>` : "");
 
   function showTip(html, e) {
     tip.innerHTML = html; tip.hidden = false;
@@ -60,7 +80,7 @@
     series.forEach((s) => {
       const d = s.values.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join("");
       g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-      s.values.forEach((v, i) => (g += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${s.color}" stroke="#fff" stroke-width="2"/>`));
+      s.values.forEach((v, i) => (g += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${s.color}" stroke="var(--card-solid)" stroke-width="2"/>`));
     });
     ends.forEach(({ s, yy }) => (g += `<text class="series-label" x="${W - P.r + 8}" y="${yy + 4}" style="fill:var(--text)">${esc(s.name)}</text>`));
     g += `<line id="${id}-x" class="grid-line" y1="${P.t}" y2="${H - P.b}" style="stroke:var(--line-strong)" visibility="hidden"/>`;
@@ -103,17 +123,20 @@
   const short = (v) => (v >= 1e6 ? (v / 1e6).toFixed(1).replace(".0", "") + "M" : v >= 1e3 ? (v / 1e3).toFixed(v >= 1e4 ? 0 : 1).replace(".0", "") + "k" : num(v));
 
   // ---------- views ----------
+  // group = sección de la ruta (barra superior) y separador del riel; nav = nombre corto.
   const VIEWS = {
-    resumen: { title: "Resumen", render: renderResumen },
-    calendario: { title: "Calendario de publicaciones", render: renderCalendario },
-    trabajo: { title: "Trabajo en curso", render: renderTrabajo },
-    metricas: { title: "Métricas de redes", render: renderMetricas },
-    crm: { title: "CRM · Leads", render: renderCRM },
-    propuestas: { title: "Propuestas", render: renderPropuestas },
-    campana: { title: "Campaña pagada", render: renderCampana },
-    viral: { title: "Estudio viral diario", render: renderViral },
-    oficina: { title: "Oficina virtual", render: renderOficina },
+    resumen: { title: "Resumen", nav: "Resumen", group: "Inicio", icon: "home", render: renderResumen },
+    calendario: { title: "Calendario de publicaciones", nav: "Calendario", group: "Contenido", icon: "cal", render: renderCalendario },
+    metricas: { title: "Métricas de redes", nav: "Métricas", group: "Contenido", icon: "chart", render: renderMetricas },
+    viral: { title: "Estudio viral", nav: "Estudio viral", group: "Contenido", icon: "flame", render: renderViral },
+    crm: { title: "CRM · Leads", nav: "CRM", group: "Comercial", icon: "users", render: renderCRM },
+    propuestas: { title: "Propuestas", nav: "Propuestas", group: "Comercial", icon: "doc", render: renderPropuestas },
+    campana: { title: "Campaña pagada", nav: "Campaña", group: "Comercial", icon: "mega", render: renderCampana },
+    trabajo: { title: "Trabajo en curso", nav: "Tareas", group: "Operación", icon: "task", render: renderTrabajo },
+    oficina: { title: "Oficina virtual", nav: "Oficina virtual", group: "Operación", icon: "office", render: renderOficina },
   };
+  // Cada vista deja aquí su línea de resumen (bajo el título) y sus acciones.
+  let SUB = "", ACTIONS = "";
 
   function renderResumen() {
     const posts = D.posts.posts, tasks = D.tasks.tasks, leads = D.leads.leads;
@@ -132,18 +155,24 @@
     const c = D.campaign.campana, days = D.campaign.diario;
     const spent = days.reduce((s, d) => s + (d.gasto || 0), 0);
 
+    SUB = [act ? `${num(followers)} seguidores entre LinkedIn e Instagram` : null, `${next.length} publicaciones en los próximos 7 días`, `${open.length} leads abiertos`].filter(Boolean).join(" · ");
+    ACTIONS = `<a class="btn" href="#metricas">${icon("chart")}Métricas</a><a class="btn primary" href="#calendario">${icon("cal")}Calendario</a>`;
     return `
       <div class="grid kpis">
-        ${kpi("Publicaciones próximos 7 días", next.length, `${next.filter((p) => p.estado === "programado").length} ya programadas`)}
-        ${kpi("Seguidores (LI + IG)", act ? num(followers) : "—", act ? `LinkedIn ${num(act.linkedin.seguidores)} · Instagram ${num(act.instagram.seguidores)}` : "Sin datos aún")}
-        ${kpi("Interacciones esta semana", a ? num(inter) : "—", a ? `LinkedIn ${num(a.linkedin.interacciones)} · Instagram ${num(a.instagram.interacciones)}` : "Sin datos aún")}
-        ${kpi("Leads abiertos", open.length, `${leads.filter((l) => l.etapa === "nuevo").length} nuevos sin contactar`)}
-        ${kpi("Pipeline mensual", clp(pipe), `Ganado: ${clp(won)}/mes`)}
-        ${kpi("Campaña", days.length ? clp(spent) : "Por iniciar", days.length ? (c.presupuesto_total ? `de ${clp(c.presupuesto_total)}` : "gastado") : c.inicio ? `Arranca ${fdate(c.inicio, { weekday: "long", day: "numeric", month: "short" })}` : "Sin datos aún")}
+        ${kpi("Seguidores LI + IG", act ? num(followers) : "—", act ? `LinkedIn ${num(act.linkedin.seguidores)} · Instagram ${num(act.instagram.seguidores)}` : "Sin datos aún", "users", "hero")}
+        ${kpi("Interacciones esta semana", a ? num(inter) : "—", a ? (b ? diffTxt(inter, tot(b, "interacciones")) : `LinkedIn ${num(a.linkedin.interacciones)} · Instagram ${num(a.instagram.interacciones)}`) : "Sin datos aún", "heart")}
+        ${kpi("Publicaciones próximos 7 días", next.length, `${next.filter((p) => p.estado === "programado").length} ya programadas`, "cal")}
+        ${kpi("Leads abiertos", open.length, `${leads.filter((l) => l.etapa === "nuevo").length} nuevos sin contactar`, "users")}
+        ${kpi("Pipeline mensual", clp(pipe), `Ganado: ${clp(won)}/mes`, "money")}
+        ${kpi("Campaña", days.length ? clp(spent) : "Por iniciar", days.length ? (c.presupuesto_total ? `de ${clp(c.presupuesto_total)}` : "gastado") : c.inicio ? `Arranca ${fdate(c.inicio, { weekday: "long", day: "numeric", month: "short" })}` : "Sin datos aún", "mega")}
+      </div>
+      <div class="card section-gap"><h3>Ritmo de publicación <a href="#calendario"><small>Ver calendario →</small></a></h3>
+        <p class="desc">Publicaciones por día, LinkedIn + Instagram. Filas = semanas (empiezan el lunes). Pasa el mouse por una celda para ver qué salió.</p>
+        ${heatmap(D.posts.posts)}
       </div>
       <div class="grid two section-gap">
         <div class="card"><h3>Hoy y próximos 7 días <a href="#calendario"><small>Ver calendario →</small></a></h3>
-          ${next.length ? `<ul class="list">${next.map((p) => `<li><span class="when">${fdate(p.fecha, { weekday: "short", day: "numeric" })}<br>${esc(p.hora)}</span><div class="grow"><div>${esc(p.titulo)}</div><div class="meta">${[p.formato, p.pilar].filter(Boolean).map(esc).join(" · ")}</div></div>${net(p.red)} ${badge(p.estado)}</li>`).join("")}</ul>` : empty("Nada programado", "No hay publicaciones en los próximos 7 días.")}
+          ${next.length ? `<ul class="list">${next.slice(0, 7).map((p) => `<li><span class="when">${fdate(p.fecha, { weekday: "short", day: "numeric" })}<br>${esc(p.hora)}</span><div class="grow"><div>${esc(p.titulo)}</div><div class="meta">${[p.formato, p.pilar].filter(Boolean).map(esc).join(" · ")}</div></div>${net(p.red)} ${badge(p.estado)}</li>`).join("")}</ul>${next.length > 7 ? `<p class="note"><a href="#calendario">y ${next.length - 7} más en el calendario →</a></p>` : ""}` : empty("Nada programado", "No hay publicaciones en los próximos 7 días.")}
         </div>
         <div class="card"><h3>Seguimientos de leads esta semana <a href="#crm"><small>Ver CRM →</small></a></h3>
           ${actions.length ? `<ul class="list">${actions.map((l) => `<li><span class="when ${l.proxima_fecha < TODAY ? "down" : ""}">${fdate(l.proxima_fecha, { weekday: "short", day: "numeric" })}</span><div class="grow"><div><b>${esc(l.proxima_accion)}</b> · ${esc(l.nombre)}</div><div class="meta">${esc(l.empresa)} · ${clp(l.valor_mensual)}/mes</div></div>${net(l.canal)}</li>`).join("")}</ul>` : empty("Sin seguimientos", "No hay acciones pendientes esta semana.")}
@@ -159,7 +188,42 @@
         </div>
       </div>`;
   }
-  const kpi = (label, value, sub) => `<div class="card kpi"><div class="label">${esc(label)}</div><div class="value">${value}</div><div class="sub">${sub}</div></div>`;
+  const kpi = (label, value, sub, ic, cls = "") => `<div class="card kpi ${cls}"><div class="label">${icon(ic)}${esc(label)}</div><div class="value">${value}</div><div class="sub">${sub}</div></div>`;
+
+  // Mapa de calor: publicaciones por día (filas = semanas). Pasado = publicado; futuro = programado / en producción.
+  function heatmap(posts, weeksBack = 5, weeksAhead = 2) {
+    const mon = addDays(today, -((today.getDay() + 6) % 7));
+    const rows = [];
+    for (let w = -weeksBack + 1; w <= weeksAhead; w++) {
+      const start = addDays(mon, w * 7);
+      const cells = [...Array(7)].map((_, i) => {
+        const k = iso(addDays(start, i)), fut = k > TODAY;
+        const list = posts.filter((p) => p.fecha === k && (fut ? ["programado", "en_produccion"].includes(p.estado) : p.estado === "publicado" || (k === TODAY && p.estado === "programado")));
+        return { k, fut, list };
+      });
+      rows.push({ start, cells });
+    }
+    const max = Math.max(1, ...rows.flatMap((r) => r.cells.map((c) => c.list.length)));
+    const lvl = (n) => (n ? Math.max(1, Math.ceil((n / max) * 4)) : 0);
+    setTimeout(() => document.querySelectorAll(".heat .c[data-tip]").forEach((el) => { el.onmousemove = (e) => showTip(el.dataset.tip, e); el.onmouseleave = hideTip; }));
+    const head = `<span></span>${["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((d) => `<span class="h">${d}</span>`).join("")}<span class="h">Total</span>`;
+    const body = rows.map((r) => `<span class="r">${fdate(iso(r.start))}</span>${r.cells.map((c) => {
+      const n = c.list.length;
+      const tipTxt = `<b>${fdate(c.k, { weekday: "long", day: "numeric", month: "short" })}</b><br>` + (n ? c.list.map((p) => `<i class="dot" style="background:${(NET[p.red] || {}).color || "var(--muted)"}"></i> ${esc(p.titulo).slice(0, 60)}`).join("<br>") : c.fut ? "Nada programado" : "Sin publicaciones");
+      return `<span class="c l${lvl(n)} ${n ? "" : "z"} ${c.fut ? "f" : ""} ${c.k === TODAY ? "now" : ""}" data-tip="${esc(tipTxt)}">${n || "·"}</span>`;
+    }).join("")}<span class="t">${r.cells.reduce((s, c) => s + c.list.length, 0)}</span>`).join("");
+    return `<div class="heat">${head}${body}</div>
+      <div class="scale" style="margin-top:12px"><span>Menos</span>${[1, 2, 3, 4].map((l) => `<i class="l${l}"></i>`).join("")}<span>Más</span><span style="margin-left:auto">Borde punteado = semanas por venir (programado)</span></div>`;
+  }
+
+  // Embudo con fondo rayado: cada barra es el % del primer paso.
+  function funnel(steps, cls = "") {
+    const base = steps[0].v || 0;
+    return `<div class="funnel" style="--n:${steps.length}">${steps.map((s, i) => {
+      const p = base ? (s.v / base) * 100 : 0;
+      return `<div class="step ${cls}"><div class="k">${i + 1}. ${esc(s.k)}</div><div class="v">${num(s.v)}</div><div class="p">${i === 0 ? "100% del inicio" : (p < 1 && p > 0 ? p.toFixed(1) : p.toFixed(0)) + "% del inicio"}</div><div class="bar"><i style="height:calc(${Math.max(p, 0).toFixed(2)}% - 12px)"></i></div></div>`;
+    }).join("")}</div>`;
+  }
 
   let calMonth = new Date(today.getFullYear(), today.getMonth(), 1);
   let calNet = "todas";
@@ -176,6 +240,7 @@
     }
     const monthPosts = D.posts.posts.filter((p) => parse(p.fecha).getMonth() === m && parse(p.fecha).getFullYear() === y);
     const cnt = (st) => monthPosts.filter((p) => p.estado === st).length;
+    SUB = `${cap(calMonth.toLocaleDateString("es-CL", { month: "long", year: "numeric" }))} · ${cnt("publicado")} publicadas · ${cnt("programado")} programadas`;
     setTimeout(() => {
       document.getElementById("prev").onclick = () => { calMonth = new Date(y, m - 1, 1); render(); };
       document.getElementById("next").onclick = () => { calMonth = new Date(y, m + 1, 1); render(); };
@@ -185,7 +250,7 @@
     });
     return `
       <div class="grid kpis">
-        ${kpi("Publicadas este mes", cnt("publicado"), "")}${kpi("Programadas", cnt("programado"), "")}${kpi("En producción", cnt("en_produccion"), "")}${kpi("Ideas", cnt("idea"), "")}
+        ${kpi("Publicadas este mes", cnt("publicado"), "LinkedIn + Instagram", "star", "hero")}${kpi("Programadas", cnt("programado"), "por salir", "cal")}${kpi("En producción", cnt("en_produccion"), "", "spark")}${kpi("Ideas", cnt("idea"), "", "doc")}
       </div>
       <div class="card section-gap">
         <div class="cal-head">
@@ -203,12 +268,14 @@
   function renderTrabajo() {
     const t = D.tasks.tasks;
     const cols = ["por_hacer", "en_curso", "revision", "listo"];
+    SUB = t.length ? `${t.filter((x) => x.estado !== "listo").length} tareas abiertas · ${t.filter((x) => x.estado !== "listo" && x.vence < TODAY).length} atrasadas` : "Sin tareas cargadas aún";
     return `<div class="board">${cols.map((c) => {
       const items = t.filter((x) => x.estado === c).sort((a, b) => a.vence.localeCompare(b.vence));
       return `<div class="col"><h4>${LABEL[c]} <small>${items.length}</small></h4>${items.map((x) => `<div class="item"><div class="t">${esc(x.titulo)}</div><div class="m"><span class="badge">${esc(x.area)}</span><span>${esc(x.responsable)}</span><span class="${x.vence < TODAY && c !== "listo" ? "down" : ""}">· vence ${fdate(x.vence)}</span>${x.prioridad === "alta" ? '<span class="prio-alta">· Alta</span>' : ""}</div></div>`).join("") || '<div class="note">—</div>'}</div>`;
     }).join("")}</div>`;
   }
 
+  let funNet = "linkedin";
   const wlabel = (w) => fdate(w.semana) + (w.dias_con_datos < 7 ? "*" : "");
   function renderMetricas() {
     const M = D.metrics, s = M.semanas, act = M.actual;
@@ -217,15 +284,41 @@
     const sum = (k1, k2) => s.reduce((t, w) => t + (w[k1]?.[k2] || 0), 0);
     const top = [...M.top_posts].sort((x, y) => y.interacciones - x.interacciones || y.alcance - x.alcance);
     const partial = s.some((w) => w.dias_con_datos < 7);
+    SUB = `Fuente: Windsor.ai${D.live ? " en vivo" : ""} · actualizado ${fdate(M.actualizado, { day: "numeric", month: "long" })} · últimos 30 días`;
+    setTimeout(() => document.querySelectorAll("[data-fun]").forEach((b) => (b.onclick = () => { funNet = b.dataset.fun; render(); })));
+    const liSteps = [{ k: "Impresiones", v: sum("linkedin", "impresiones") }, { k: "Interacciones", v: sum("linkedin", "interacciones") }, { k: "Clics", v: sum("linkedin", "clics") }, { k: "Nuevos seguidores", v: sum("linkedin", "nuevos_seguidores") }];
+    const igSteps = [{ k: "Vistas", v: sum("instagram", "vistas") }, { k: "Interacciones", v: sum("instagram", "interacciones") }];
+    const igRate = sum("instagram", "vistas") ? (sum("instagram", "interacciones") / sum("instagram", "vistas")) * 100 : 0;
+    const liRate = sum("linkedin", "impresiones") ? (sum("linkedin", "interacciones") / sum("linkedin", "impresiones")) * 100 : 0;
     return `
-      <p class="note" style="margin:0 0 12px">Fuente: Windsor.ai · actualizado ${fdate(M.actualizado, { day: "numeric", month: "long", year: "numeric" })} · últimos 30 días.</p>
       <div class="grid kpis">
-        ${kpi("Seguidores LinkedIn", num(act.linkedin.seguidores), `+${num(sum("linkedin", "nuevos_seguidores"))} nuevos en 30 días`)}
-        ${kpi("Impresiones LinkedIn", num(sum("linkedin", "impresiones")), "últimos 30 días")}
-        ${kpi("Interacciones LinkedIn", num(sum("linkedin", "interacciones")), "últimos 30 días")}
-        ${kpi("Seguidores Instagram", num(act.instagram.seguidores), `${num(act.instagram.publicaciones)} publicaciones en total`)}
-        ${kpi("Vistas Instagram", num(sum("instagram", "vistas")), "últimos 30 días")}
-        ${kpi("Interacciones Instagram", num(sum("instagram", "interacciones")), "últimos 30 días")}
+        ${kpi("Seguidores LinkedIn", num(act.linkedin.seguidores), `+${num(sum("linkedin", "nuevos_seguidores"))} nuevos en 30 días`, "users", "hero")}
+        ${kpi("Impresiones LinkedIn", num(sum("linkedin", "impresiones")), "últimos 30 días", "eye")}
+        ${kpi("Interacciones LinkedIn", num(sum("linkedin", "interacciones")), `${liRate.toFixed(1)}% de las impresiones`, "heart")}
+        ${kpi("Seguidores Instagram", num(act.instagram.seguidores), `${num(act.instagram.publicaciones)} publicaciones en total`, "users", "hero")}
+        ${kpi("Vistas Instagram", num(sum("instagram", "vistas")), "últimos 30 días", "eye")}
+        ${kpi("Interacciones Instagram", num(sum("instagram", "interacciones")), `${igRate.toFixed(1)}% de las vistas`, "heart")}
+      </div>
+      <div class="grid wide section-gap">
+        <div class="card"><h3>Embudo de 30 días <span class="toggle"><button data-fun="linkedin" class="${funNet === "linkedin" ? "on" : ""}">LinkedIn</button><button data-fun="instagram" class="${funNet === "instagram" ? "on" : ""}">Instagram</button></span></h3>
+          <p class="desc">${funNet === "linkedin" ? "De quienes vieron una publicación, cuántos interactuaron, hicieron clic y empezaron a seguir." : "De las vistas de reels y publicaciones, cuántas terminaron en una interacción."} Barras = % del primer paso.</p>
+          ${funnel(funNet === "linkedin" ? liSteps : igSteps, funNet === "linkedin" ? "li" : "ig")}
+        </div>
+        <div class="card"><h3>Totales 30 días <small>LI + IG</small></h3>
+          <div class="big">${num(sum("linkedin", "interacciones") + sum("instagram", "interacciones"))}</div>
+          <div class="note" style="margin-top:2px">interacciones entre ambas redes</div>
+          <ul class="totals">
+            <li><span>Impresiones LinkedIn</span><b>${num(sum("linkedin", "impresiones"))}</b></li>
+            <li><span>Vistas Instagram</span><b>${num(sum("instagram", "vistas"))}</b></li>
+            <li><span>Clics LinkedIn</span><b>${num(sum("linkedin", "clics"))}</b></li>
+            <li><span>Seguidores totales</span><b>${num((act.linkedin?.seguidores || 0) + (act.instagram?.seguidores || 0))}</b></li>
+            <li><span>Publicaciones en el período</span><b>${num(M.top_posts.length)}</b></li>
+          </ul>
+        </div>
+      </div>
+      <div class="card section-gap"><h3>Ritmo de publicación <small>publicaciones por día</small></h3>
+        <p class="desc">Para cruzar con el embudo: qué días publicamos y cuánto. Celdas más intensas = más publicaciones.</p>
+        ${heatmap(D.posts.posts)}
       </div>
       <div class="grid two section-gap">
         <div class="card"><h3>Interacciones por semana <small>LinkedIn vs Instagram</small></h3>${lineChart("m-int", lab, [
@@ -236,8 +329,8 @@
       </div>
       ${partial ? '<p class="note">* Semana incompleta (los datos cubren solo algunos días).</p>' : ""}
       <div class="card section-gap"><h3>Publicaciones <small>orden: más interacciones</small></h3>
-        ${top.length ? `<table><thead><tr><th>Publicación</th><th>Red</th><th>Fecha</th><th class="num">Alcance / impresiones</th><th class="num">Vistas</th><th class="num">Interacciones</th></tr></thead>
-        <tbody>${top.map((p) => `<tr><td>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.titulo)}</a>` : esc(p.titulo)}</td><td>${net(p.red)}</td><td>${fdate(p.fecha)}</td><td class="num">${num(p.alcance)}</td><td class="num">${p.vistas == null ? "—" : num(p.vistas)}</td><td class="num"><b>${num(p.interacciones)}</b></td></tr>`).join("")}</tbody></table>
+        ${top.length ? `<div class="scroll-x"><table><thead><tr><th>Publicación</th><th>Red</th><th>Fecha</th><th class="num">Alcance / impresiones</th><th class="num">Vistas</th><th class="num">Interacciones</th></tr></thead>
+        <tbody>${top.map((p) => `<tr><td>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.titulo)}</a>` : esc(p.titulo)}</td><td>${net(p.red)}</td><td>${fdate(p.fecha)}</td><td class="num">${num(p.alcance)}</td><td class="num">${p.vistas == null ? "—" : num(p.vistas)}</td><td class="num"><b>${num(p.interacciones)}</b></td></tr>`).join("")}</tbody></table></div>
         <p class="note">Interacciones = me gusta + comentarios + guardados + compartidos (Instagram) o clics + reacciones + comentarios + compartidos (LinkedIn). Alcance = cuentas únicas (Instagram); impresiones (LinkedIn).</p>` : empty("Sin publicaciones en el período", "")}
       </div>`;
   }
@@ -250,14 +343,15 @@
     const byCh = ["whatsapp", "instagram", "linkedin", "web"].map((c) => ({ c, n: L.filter((l) => l.canal === c).length }));
     const closed = L.filter((l) => ["ganado", "perdido"].includes(l.etapa));
     const winRate = closed.length ? (L.filter((l) => l.etapa === "ganado").length / closed.length) * 100 : 0;
+    SUB = L.length ? `${open.length} leads abiertos · ${clp(open.reduce((s, l) => s + l.valor_mensual, 0))}/mes en pipeline` : "Sin leads cargados aún";
     setTimeout(() => document.querySelectorAll("[data-crm]").forEach((b) => (b.onclick = () => { crmView = b.dataset.crm; render(); })));
     const card = (l) => `<div class="item"><div class="t">${esc(l.nombre)}</div><div class="meta" style="color:var(--muted);font-size:12px">${esc(l.empresa)}</div><div class="m">${net(l.canal)}<b style="color:var(--text)">${clp(l.valor_mensual)}</b>/mes</div>${l.proxima_accion ? `<div class="m"><span class="${l.proxima_fecha < TODAY ? "down" : ""}">→ ${esc(l.proxima_accion)} · ${fdate(l.proxima_fecha)}</span></div>` : ""}</div>`;
     return `
       <div class="grid kpis">
-        ${kpi("Leads abiertos", open.length, "")}
-        ${kpi("Pipeline mensual", clp(open.reduce((s, l) => s + l.valor_mensual, 0)), "suma de leads abiertos")}
-        ${kpi("Tasa de cierre", winRate.toFixed(0) + "%", `${closed.length} cerrados`)}
-        <div class="card kpi"><div class="label">Origen de leads</div><div class="m" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${byCh.map((x) => `${net(x.c)}<b>${x.n}</b>`).join(" ")}</div></div>
+        ${kpi("Leads abiertos", open.length, "", "users", "hero")}
+        ${kpi("Pipeline mensual", clp(open.reduce((s, l) => s + l.valor_mensual, 0)), "suma de leads abiertos", "money")}
+        ${kpi("Tasa de cierre", winRate.toFixed(0) + "%", `${closed.length} cerrados`, "star")}
+        <div class="card kpi"><div class="label">${icon("spark")}Origen de leads</div><div class="m" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${byCh.map((x) => `${net(x.c)}<b>${x.n}</b>`).join(" ")}</div></div>
       </div>
       <div class="card section-gap">
         <h3>Pipeline <span class="toggle"><button data-crm="tablero" class="${crmView === "tablero" ? "on" : ""}">Tablero</button><button data-crm="tabla" class="${crmView === "tabla" ? "on" : ""}">Tabla</button></span></h3>
@@ -271,9 +365,10 @@
   function renderPropuestas() {
     const P = D.proposals.proposals;
     const sum = (st) => P.filter((p) => p.estado === st).reduce((s, p) => s + p.monto_mensual, 0);
+    SUB = P.length ? `${P.length} propuestas · ${clp(sum("aceptada"))}/mes aceptado` : "Sin propuestas cargadas aún";
     return `
       <div class="grid kpis">
-        ${kpi("Propuestas", P.length, "")}${kpi("Enviadas (en espera)", clp(sum("enviada")), "por mes")}${kpi("Aceptadas", clp(sum("aceptada")), "por mes")}
+        ${kpi("Propuestas", P.length, "", "doc", "hero")}${kpi("Enviadas (en espera)", clp(sum("enviada")), "por mes", "spark")}${kpi("Aceptadas", clp(sum("aceptada")), "por mes", "money")}
       </div>
       <div class="card section-gap"><h3>Listado</h3>
         <table><thead><tr><th>Cliente</th><th>Propuesta</th><th>Fecha</th><th>Estado</th><th class="num">Monto/mes</th><th>Archivo</th></tr></thead>
@@ -285,6 +380,7 @@
   function renderCampana() {
     const c = D.campaign.campana, d = D.campaign.diario;
     const F = { day: "numeric", month: "short", year: "numeric" };
+    SUB = d.length ? `${d.length} días con datos de Meta Ads` : c.inicio ? `Arranca el ${fdate(c.inicio, { weekday: "long", day: "numeric", month: "long" })}` : "Fechas y presupuesto por definir";
     const chips = [...(c.plataformas || []).map(esc), c.objetivo && "Objetivo: " + esc(c.objetivo), c.presupuesto_total && "Presupuesto: " + clp(c.presupuesto_total)].filter(Boolean);
     const head = `<div class="card"><h3>${esc(c.nombre || "Campaña pagada")} <small>${c.inicio ? fdate(c.inicio, F) + " → " + (c.fin ? fdate(c.fin, F) : "sin fecha de término") : "Fechas por definir"}</small></h3>
       <div class="m" style="display:flex;gap:8px;flex-wrap:wrap">${chips.length ? chips.map((x) => `<span class="badge">${x}</span>`).join("") : '<span class="note" style="margin:0">Plataformas, objetivo y presupuesto: por definir.</span>'}</div></div>`;
@@ -301,8 +397,8 @@
         ${kpi("CPC", clp(tot.clics ? tot.gasto / tot.clics : 0), "")}${kpi("Leads", num(tot.leads), "")}${kpi("Costo por lead", clp(tot.leads ? tot.gasto / tot.leads : 0), "")}
       </div>
       <div class="grid two section-gap">
-        <div class="card"><h3>Gasto diario</h3>${barChart("c-g", lab, d.map((x) => x.gasto || 0), "#7A2E97", (v) => "$" + short(v))}</div>
-        <div class="card"><h3>Leads diarios</h3>${barChart("c-l", lab, d.map((x) => x.leads || 0), "#7A2E97")}</div>
+        <div class="card"><h3>Gasto diario</h3>${barChart("c-g", lab, d.map((x) => x.gasto || 0), "var(--accent)", (v) => "$" + short(v))}</div>
+        <div class="card"><h3>Leads diarios</h3>${barChart("c-l", lab, d.map((x) => x.leads || 0), "var(--accent)")}</div>
       </div>`;
   }
 
@@ -312,6 +408,7 @@
     if (!V || !V.cuentas?.length) return empty("Sin datos aún", "El estudio diario todavía no ha corrido.");
     const F = { day: "numeric", month: "long", year: "numeric" };
     const own = V.cuentas.find((c) => c.propia);
+    SUB = `Estudio del ${fdate(V.fecha, F)} · ${V.virales.length} virales en ${num(V.reels_analizados)} reels de ${V.cuentas.length} cuentas`;
     const ig = (r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener">@${esc(r.cuenta)}</a>`;
     const fichas = Object.fromEntries((V.analisis || []).map((a) => [a.shortcode, a]));
     const fila = (r) => `<tr><td>${ig(r)}${fichas[r.shortcode] ? `<div class="note" style="margin:2px 0 0">“${esc(fichas[r.shortcode].gancho)}”</div>` : ""}</td><td class="num"><b>${r.multiplicador}x</b></td><td class="num">${num(r.vistas)}</td><td class="num">${r.comentarios_por_mil}</td><td class="num">${Math.round(r.duracion_s)} s</td><td>${fdate(r.fecha.slice(0, 10))}</td></tr>`;
@@ -319,10 +416,10 @@
     return `
       <p class="note" style="margin:0 0 12px">Fuente: ${esc(V.fuente)} · estudio del ${fdate(V.fecha, F)} · ${num(V.reels_analizados)} reels de ${V.cuentas.length} cuentas. Viral = ≥ ${V.reglas.viral_x}x la mediana de vistas de su propio creador (últimos ${V.reglas.ventana_dias} días, ≥ ${num(V.reglas.min_vistas)} vistas).</p>
       <div class="grid kpis">
-        ${kpi("Virales detectados", V.virales.length, `${V.destacados.length} destacados (≥ ${V.reglas.destacado_x}x)`)}
-        ${kpi("Fichas de desarme", (V.analisis || []).length, "gancho, estructura y CTA")}
-        ${kpi("Ideas para Zolutions", (V.ideas || []).length, "pendientes de aprobar")}
-        ${own ? kpi("Mediana @zolutions.ai", num(own.mediana_vistas), `${own.reels_30d} reels en 30 días`) : ""}
+        ${kpi("Virales detectados", V.virales.length, `${V.destacados.length} destacados (≥ ${V.reglas.destacado_x}x)`, "flame", "hero")}
+        ${kpi("Fichas de desarme", (V.analisis || []).length, "gancho, estructura y CTA", "doc")}
+        ${kpi("Ideas para Zolutions", (V.ideas || []).length, "pendientes de aprobar", "spark")}
+        ${own ? kpi("Mediana @zolutions.ai", num(own.mediana_vistas), `${own.reels_30d} reels en 30 días`, "eye") : ""}
       </div>
       ${(V.hallazgos || []).length ? `<div class="card section-gap"><h3>Qué aprendimos hoy</h3><ul class="list">${V.hallazgos.map((h) => `<li><div class="grow">${esc(h)}</div></li>`).join("")}</ul></div>` : ""}
       ${(V.ideas || []).length ? `<div class="card section-gap"><h3>Ideas para nuestro contenido <small>para aprobar antes de producir</small></h3><div class="grid two">${V.ideas.map((i) => `<div class="item"><div class="t">${esc(i.titulo)}</div><div class="m"><span class="badge">Plantilla: ${esc(i.plantilla)}</span><span>Basado en ${esc(i.basado_en)}</span></div><p style="margin:8px 0 4px"><b>Gancho:</b> ${esc(i.gancho)}</p><p style="margin:0 0 4px"><b>CTA:</b> ${esc(i.cta)}</p>${i.nota ? `<div class="note" style="margin:4px 0 0">${esc(i.nota)}</div>` : ""}</div>`).join("")}</div></div>` : ""}
@@ -434,6 +531,7 @@
     const O = D.oficina, all = ofModel();
     const count = (st) => all.filter((a) => a.s.st === st).length;
     const act = D.metrics.actual, seg = act ? (act.linkedin?.seguidores || 0) + (act.instagram?.seguidores || 0) : null;
+    SUB = `${count("trabajando") + count("listo")} agentes trabajando o al día · ${count("manual")} manuales · ${count("plan")} puestos por contratar`;
     const ZONAS = [["todo", "Toda la oficina"], ["direccion", "Dirección"], ...O.areas.map((a) => [a.id, a.nombre]), ["cerebro", "Cerebro"], ["descanso", "Descanso"]];
 
     setTimeout(() => {
@@ -470,14 +568,106 @@
   }
 
   // ---------- router ----------
-  function render() {
-    const key = (location.hash || "#resumen").slice(1);
-    const v = VIEWS[key] || VIEWS.resumen;
-    document.getElementById("view-title").textContent = v.title;
-    document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.view === (VIEWS[key] ? key : "resumen")));
-    hideTip();
-    $view.innerHTML = v.render();
+  // Riel de íconos: separador entre grupos, nombre al pasar el mouse.
+  (function buildNav() {
+    const nav = document.getElementById("nav");
+    let last = null, html = "";
+    for (const [k, v] of Object.entries(VIEWS)) {
+      if (last && v.group !== last) html += '<span class="sep" aria-hidden="true"></span>';
+      last = v.group;
+      html += `<a href="#${k}" data-view="${k}" aria-label="${esc(v.nav)}">${icon(v.icon)}<span class="tip">${esc(v.nav)}</span></a>`;
+    }
+    nav.insertAdjacentHTML("beforeend", html);
+    nav.querySelectorAll("a").forEach((a) => a.addEventListener("mouseenter", () => { const r = a.getBoundingClientRect(); a.querySelector(".tip").style.top = r.top + r.height / 2 + "px"; }));
+  })();
+
+  // Píldora que se desliza hasta la sección activa: primero se estira hacia el destino
+  // (borde delantero rápido) y luego recoge el borde trasero (más lento).
+  const pill = document.getElementById("pill");
+  let pillRect = null, pillTimer = null;
+  function movePill(a, instant) {
+    if (!a) return;
+    const to = { t: a.offsetTop, l: a.offsetLeft, w: a.offsetWidth, h: a.offsetHeight };
+    const set = (r, ms) => { pill.style.transition = ms ? `top ${ms}ms cubic-bezier(.3,.7,.2,1),left ${ms}ms cubic-bezier(.3,.7,.2,1),width ${ms}ms cubic-bezier(.3,.7,.2,1),height ${ms}ms cubic-bezier(.3,.7,.2,1)` : "none"; Object.assign(pill.style, { top: r.t + "px", left: r.l + "px", width: r.w + "px", height: r.h + "px", marginLeft: 0, marginTop: 0 }); };
+    clearTimeout(pillTimer);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (instant || !pillRect || reduce) { set(to, 0); }
+    else {
+      const t = Math.min(pillRect.t, to.t), l = Math.min(pillRect.l, to.l);
+      set({ t, l, w: Math.max(pillRect.l + pillRect.w, to.l + to.w) - l, h: Math.max(pillRect.t + pillRect.h, to.t + to.h) - t }, 220);
+      pillTimer = setTimeout(() => set(to, 320), 200);
+    }
+    pillRect = to; pill.classList.add("ready");
   }
+  window.addEventListener("resize", () => movePill(document.querySelector("#nav a.active"), true));
+
+  function render() {
+    const key = VIEWS[(location.hash || "#resumen").slice(1)] ? (location.hash || "#resumen").slice(1) : "resumen";
+    const v = VIEWS[key];
+    SUB = ""; ACTIONS = "";
+    hideTip();
+    $view.style.animation = "none"; void $view.offsetWidth; $view.style.animation = "";
+    $view.innerHTML = v.render();
+    document.title = `${v.nav} · Zolutions AI`;
+    document.getElementById("view-title").textContent = v.title;
+    document.getElementById("view-sub").textContent = SUB;
+    document.getElementById("view-actions").innerHTML = ACTIONS;
+    document.getElementById("crumbs").innerHTML = `<span>${esc(v.group)}</span><i>›</i><b>${esc(v.nav)}</b>`;
+    document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.view === key));
+    movePill(document.querySelector("#nav a.active"));
+  }
+
+  // Paleta ⌘K: saltar a cualquier sección escribiendo su nombre.
+  (function palette() {
+    const box = document.getElementById("palette"), inp = document.getElementById("palette-input"), ul = document.getElementById("palette-list");
+    let sel = 0, items = [];
+    const norm = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const draw = () => {
+      const q = norm(inp.value.trim());
+      items = Object.entries(VIEWS).filter(([k, v]) => !q || norm(`${v.title} ${v.nav} ${v.group} ${k}`).includes(q));
+      sel = Math.min(sel, Math.max(items.length - 1, 0));
+      ul.innerHTML = items.map(([k, v], i) => `<li data-k="${k}" class="${i === sel ? "on" : ""}">${icon(v.icon)}${esc(v.title)}<small>${esc(v.group)}</small></li>`).join("") || '<li>Sin resultados</li>';
+      ul.querySelectorAll("li[data-k]").forEach((li) => (li.onclick = () => go(li.dataset.k)));
+    };
+    const open = () => { box.hidden = false; inp.value = ""; sel = 0; draw(); inp.focus(); };
+    const close = () => (box.hidden = true);
+    const go = (k) => { close(); location.hash = k; };
+    document.getElementById("search-btn").onclick = open;
+    box.onclick = (e) => e.target === box && close();
+    inp.oninput = () => { sel = 0; draw(); };
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); box.hidden ? open() : close(); return; }
+      if (box.hidden) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowDown") { sel = Math.min(sel + 1, items.length - 1); draw(); e.preventDefault(); }
+      else if (e.key === "ArrowUp") { sel = Math.max(sel - 1, 0); draw(); e.preventDefault(); }
+      else if (e.key === "Enter" && items[sel]) go(items[sel][0]);
+    });
+  })();
+
+  // Tema claro / oscuro: por defecto el del sistema; si Thom elige uno, se recuerda.
+  (function theme() {
+    const btn = document.getElementById("theme-btn");
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const saved = () => { try { return localStorage.getItem("zp-theme"); } catch { return null; } };
+    const apply = () => {
+      const t = saved() || (mq.matches ? "dark" : "light");
+      document.documentElement.dataset.theme = t;
+      btn.setAttribute("aria-label", t === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+      btn.title = btn.getAttribute("aria-label");
+      btn.innerHTML = t === "dark"
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/></svg>';
+    };
+    btn.onclick = () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("zp-theme", next); } catch {}
+      apply();
+      if (document.getElementById("of-canvas")) render(); // la oficina toma la paleta al montarse
+    };
+    mq.addEventListener?.("change", () => { if (!saved()) { apply(); render(); } });
+    apply();
+  })();
 
   Promise.all(FILES.map((f) => fetch(`data/${f}.json`, { cache: "no-store" }).then((r) => r.json()).then((j) => (D[f] = j))))
     .then(() => {
@@ -495,7 +685,7 @@
         D.posts.posts = [...planned, ...live.posts];
         if (live.ads_diario?.length) D.campaign.diario = live.ads_diario;
         const t = new Date(live.generado);
-        st.textContent = "● En vivo · " + t.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+        st.textContent = "En vivo · " + t.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
         st.className = "live on";
         st.title = live.errors?.length ? "Algunas fuentes fallaron: " + live.errors.join("; ") : "Datos consultados a Windsor.ai al abrir el panel";
       } else {
@@ -507,7 +697,7 @@
     .then(() => {
       const sample = FILES.some((f) => /EJEMPLO/.test(D[f]._nota || ""));
       document.getElementById("sample-badge").hidden = !sample;
-      document.getElementById("updated").textContent = "Hoy: " + today.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long" });
+      document.getElementById("updated").textContent = cap(today.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long" }));
       window.addEventListener("hashchange", render);
       render();
     })
