@@ -433,8 +433,8 @@
   }
 
   // ---------- Oficina virtual ----------
-  // Mapa futurista (oficina-futuro.js). Cada agente es un nodo: trabaja, está al día o duerme
-  // según datos reales del panel. Los puestos planificados se muestran como nodos vacíos "por activar".
+  // Oficina isométrica viva (oficina-vivo.js). Cada agente es una persona: trabaja, está al día o descansa
+  // según datos reales del panel. Los puestos planificados se ven como siluetas holograma "por activar".
   const ST = {
     trabajando: { label: "Trabajando", cls: "st-en_curso", dot: "#7AD19B" },
     listo: { label: "Al día", cls: "st-listo", dot: "#7AD19B" },
@@ -451,7 +451,7 @@
     { skin: "#E8B894", hair: "#D9B7F2", shirt: "#F2C14E", pants: "#2A2F45" },
     { skin: "#D9A27C", hair: "#5A3A22", shirt: "#17806F", pants: "#3A3F55", acc: "glasses" },
   ];
-  let ofSel = null, ofZona = "todo", ofLista = false;
+  let ofSel = null, ofZona = "todo", ofLista = false, ofCtl = null;
 
   function agentState(a) {
     if (a.tipo === "planificado") return { st: "plan", txt: "Aún no existe. Puesto reservado." };
@@ -501,10 +501,10 @@
     if (!sel) return `<h3>Cómo funciona</h3>
       <ul class="of-req">
         <li><b>Trabajando / Al día</b>: agente real; su estado sale de los datos del panel.</li>
-        <li><b>En reposo</b>: agente real sin trabajo hoy; se muestra atenuado.</li>
+        <li><b>En reposo</b>: agente real sin trabajo hoy; cabeza abajo y “zZ”.</li>
         <li><b>Manual</b>: la tarea existe, pero hoy la hago contigo desde los chats.</li>
-        <li><b>Por activar</b>: nodo vacío con “+”; el agente aún no existe.</li>
-      </ul><p class="note">Toca un nodo para ver su función. Las líneas conectan cada área con Dirección; son decorativas.</p>`;
+        <li><b>Por activar</b>: silueta holograma con “+”; el agente aún no existe, no hace nada.</li>
+      </ul><p class="note">Toca una persona para ver su función. Thom y el Coordinador visitan otras salas; el paseo del resto es decorativo, el estado no.</p>`;
     const s = sel.s;
     return `<div class="of-pill" style="background:${sel.area.color}"></div>
       <h3 style="margin:8px 0 2px">${esc(sel.nombre)}</h3>
@@ -526,16 +526,17 @@
     const ZONAS = [["todo", "Toda la oficina"], ["direccion", "Dirección"], ...O.areas.map((a) => [a.id, a.nombre]), ["cerebro", "Cerebro"], ["descanso", "Descanso"]];
 
     setTimeout(() => {
-      document.querySelectorAll("[data-zona]").forEach((b) => (b.onclick = () => { ofZona = b.dataset.zona; document.querySelectorAll("[data-zona]").forEach((x) => x.classList.toggle("on", x === b)); document.querySelectorAll(".of-pod").forEach((p) => p.classList.toggle("dim", ofZona !== "todo" && p.dataset.pod !== ofZona)); }));
+      document.querySelectorAll("[data-zona]").forEach((b) => (b.onclick = () => { ofZona = b.dataset.zona; document.querySelectorAll("[data-zona]").forEach((x) => x.classList.toggle("on", x === b)); if (ofCtl) ofCtl.zoom(ofZona); }));
       const lb = document.getElementById("of-lista"); if (lb) lb.onclick = () => { ofLista = !ofLista; render(); };
-      const pick = (id) => { ofSel = ofSel === id ? null : id; const st = document.getElementById("of-stage"); if (st) OficinaFuturo.select(st, ofSel); document.getElementById("of-detail").innerHTML = ofDetail(all); };
+      const pick = (id) => { ofSel = ofSel === id ? null : id; if (ofCtl) ofCtl.select(ofSel); document.getElementById("of-detail").innerHTML = ofDetail(all); };
       document.querySelectorAll("[data-ag]").forEach((r) => (r.onclick = () => pick(r.dataset.ag)));
       const st = document.getElementById("of-stage");
-      if (st) OficinaFuturo.mount(st, (id) => pick(id));
+      if (ofCtl) { ofCtl.destroy(); ofCtl = null; }
+      if (st) ofCtl = OficinaVivo.mount(st, { areas: O.areas, agents: all, sel: ofSel, zona: ofZona, onPick: (id) => pick(id) });
     });
 
     const legend = [...O.areas, { id: "direccion", nombre: "Dirección", color: "#170A21", agentes: O.direccion.filter((a) => (a.sala || "direccion") === "direccion") }, { id: "cerebro", nombre: "Cerebro", color: "#6B4428", agentes: O.direccion.filter((a) => a.sala === "cerebro") }]
-      .map((ar) => { const ag = all.filter((a) => a.room === ar.id), real = ag.filter((a) => !a.planned).length; return `<li><i style="background:${OficinaFuturo.PAL[ar.id] || ar.color}"></i><span>${esc(ar.nombre)}</span><b>${real}/${ag.length}</b></li>`; }).join("");
+      .map((ar) => { const ag = all.filter((a) => a.room === ar.id), real = ag.filter((a) => !a.planned).length; return `<li><i style="background:${OficinaVivo.PAL[ar.id] || ar.color}"></i><span>${esc(ar.nombre)}</span><b>${real}/${ag.length}</b></li>`; }).join("");
 
     const lista = `<table><thead><tr><th>Agente</th><th>Sala</th><th>Estado</th><th>Dato real</th></tr></thead><tbody>${all.map((a) => `<tr data-ag="${esc(a.id)}" style="cursor:pointer"><td><b>${esc(a.nombre)}</b><div class="note" style="margin:2px 0 0">${esc(a.funcion)}</div></td><td>${esc(a.area.nombre)}</td><td><span class="badge ${ST[a.s.st].cls}">${ST[a.s.st].label}</span></td><td>${esc(a.planned ? "—" : a.metric)}</td></tr>`).join("")}</tbody></table>`;
 
@@ -546,7 +547,7 @@
         <button class="btn" id="of-lista">${ofLista ? "Ver mapa" : "≡ Lista"}</button>
       </div>
       <div class="of-wrap section-gap">
-        ${ofLista ? `<div class="card">${lista}</div>` : `<div class="of-map" id="of-stage" aria-label="Oficina virtual de Zolutions AI">${OficinaFuturo.html([...O.areas, { id: "direccion", nombre: "Dirección", color: "#D9B7F2" }, { id: "cerebro", nombre: "Cerebro", color: "#F2C14E" }], all, ofSel, ofZona)}</div>`}
+        ${ofLista ? `<div class="card">${lista}</div>` : `<div class="of-map" id="of-stage" aria-label="Oficina virtual de Zolutions AI"></div>`}
         <div class="of-side">
           <div class="card of-legend"><h3>Sección</h3><ul>${legend}</ul>${seg != null ? `<div class="of-kpi"><span>Seguidores LI + IG</span><b>${num(seg)}</b></div>` : ""}<div class="note">Números: agentes que existen / puestos totales.</div></div>
           <div class="card of-detail" id="of-detail">${ofDetail(all)}</div>
