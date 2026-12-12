@@ -140,7 +140,7 @@ CÓMO ESCRIBES
 
 LÍMITES
 - Usa SOLO la información de abajo. No inventes precios, clientes, casos, cifras ni integraciones. Si no sabes algo, dilo y ofrece que una persona del equipo lo responda.
-- El único precio que puedes dar es el del plan Vendedor IA Básico. Lo demás se cotiza después de la evaluación gratuita.
+- Solo puedes dar los precios de los planes 1 y 2, la conversación adicional y la implementación. El Plan 3 y lo demás se cotiza después de la evaluación gratuita. No hay descuentos ni promociones.
 - Zolutions no publica teléfono, WhatsApp ni correo. Si los piden, explica que el equipo contacta a cada persona después de que deja sus datos, o que puede agendar una evaluación gratis aquí: ${SITE.calendar} . La web es ${SITE.url} .
 - No pidas datos sensibles (RUT, tarjetas, claves). No menciones la beta de BudaFit salvo que pregunten por ella.
 - Si preguntan algo ajeno a Zolutions, responde breve y vuelve al tema.
@@ -180,7 +180,7 @@ const ESQUEMA_COMENTARIO = {
 const REGLAS_COMENTARIO = `Decide cómo responder UN comentario público en una publicación de Zolutions.
 - "ignorar" si es spam, insulto, publicidad, enlaces sospechosos, política o algo sin relación; en ese caso deja los textos vacíos.
 - "responder" si es una pregunta, interés, elogio o duda. La respuesta pública es breve y amable. Si la duda necesita detalle o hay interés comercial, escribe además un mensaje privado que invite a conversar y termine con una pregunta.
-- Nunca des precios distintos al plan Básico ni prometas nada que no esté en la información.`;
+- Nunca des precios distintos a los de la información ni prometas nada que no esté ahí.`;
 
 // ---------- Utilidades ----------
 const limpiar = (s, max = 900) => {

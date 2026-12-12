@@ -15,15 +15,18 @@ export const SITE = {
   metaPixel: '1125359795698806',
 };
 
-// Plan Básico de Vendedor IA (único precio publicado).
-export const PLAN = {
-  name: 'Vendedor IA Básico',
-  amount: 500000,
-  price: '$500.000',
-  currency: 'CLP',
-  conversations: 100,
-};
+// Planes de Vendedor IA (decididos por Thom, 12-dic-2026). Valores CLP + IVA al mes.
+export const PLANS = [
+  { id: 'plan-1', name: 'Plan 1', amount: 300000, price: '$300.000', currency: 'CLP', conversations: 400, tag: 'Para empezar' },
+  { id: 'plan-2', name: 'Plan 2', amount: 500000, price: '$500.000', currency: 'CLP', conversations: 700, tag: 'Más volumen' },
+  { id: 'plan-3', name: 'Plan 3', amount: null, price: 'A medida', currency: 'CLP', conversations: 1000, tag: 'Desde 1.000 conversaciones' },
+];
+export const PLAN = PLANS[0];
+export const EXTRA_CONV = '$400 + IVA';
+// Implementación: pago único. Cambiar aquí si Thom decide otra cosa.
+export const IMPLEMENTATION = { amount: 0, line: 'sin costo' };
 export const PRICE_LINE = `${PLAN.price} + IVA al mes`;
+export const PLANS_LINE = `Plan 1: $300.000 + IVA al mes (400 conversaciones). Plan 2: $500.000 + IVA al mes (700 conversaciones). Plan 3: desde 1.000 conversaciones al mes, cotización a medida. Conversación adicional: ${EXTRA_CONV}. Implementación: ${IMPLEMENTATION.line}. Sin permanencia.`;
 
 export const CHANNELS = ['WhatsApp', 'Web', 'Instagram', 'Facebook'];
 
@@ -119,7 +122,7 @@ export const SOLUTIONS = [
     ],
     seo: {
       title: 'Agentes IA para WhatsApp, web y redes | Zolutions AI',
-      desc: 'Agentes de IA que responden 24/7 en WhatsApp, web, Instagram y Facebook, agendan y derivan a tu equipo. Desde $500.000 + IVA al mes.',
+      desc: 'Agentes de IA que responden 24/7 en WhatsApp, web, Instagram y Facebook, agendan y derivan a tu equipo. Desde $300.000 + IVA al mes.',
     },
   },
   {
@@ -220,7 +223,7 @@ export const INDUSTRIES = [
 export const FAQ = [
   ['¿Es un chatbot?', 'No. Usa IA generativa: entiende lo que te escriben, recuerda el contexto y responde con tu información.'],
   ['¿Cuánto demora?', 'Un agente queda funcionando en unos 7 días. Un proyecto a medida toma entre 1 y 6 meses.'],
-  ['¿Cuánto cuesta?', `El plan Básico cuesta ${PRICE_LINE}, sin costo de implementación y sin permanencia. Los proyectos a medida se cotizan tras una evaluación gratis.`],
+  ['¿Cuánto cuesta?', `Desde ${PRICE_LINE} con 400 conversaciones (Plan 1). El Plan 2 cuesta $500.000 + IVA con 700, y el Plan 3 se cotiza desde 1.000. Sin permanencia. Los proyectos a medida se cotizan tras una evaluación gratis.`],
   ['¿Trabajan fuera de Chile?', 'Sí. Trabajamos desde Santiago con empresas de cualquier país.'],
 ];
 
@@ -232,10 +235,11 @@ export const VFAQ = [
 
 export const PFAQ = [
   ['¿Qué cuenta como una conversación?', 'Todo lo que habla un mismo cliente en 24 horas, en cualquier canal. Si escribe diez veces ese día, es una.'],
-  ['¿La implementación tiene costo?', 'No, en el plan Básico. En los planes a medida se define en la propuesta.'],
+  ['¿La implementación tiene costo?', 'No. Entrenar al agente con tu información y conectarlo a tus canales no tiene costo en ningún plan.'],
+  ['¿Qué pasa si me paso de conversaciones?', `Cada conversación adicional cuesta ${EXTRA_CONV}. Si te pasas seguido, te conviene subir de plan.`],
   ['¿Hay permanencia?', 'No. Es un plan mensual y puedes cancelarlo cuando quieras.'],
   ['¿Qué pasa con las tarifas de WhatsApp?', 'Responder a quien te escribe no tiene costo de Meta. Los mensajes que inicia tu empresa tienen una tarifa de Meta aparte.'],
-  ['¿Puedo cambiar de plan?', 'Sí. Puedes partir con el Básico y pasar al Avanzado cuando lo necesites.'],
+  ['¿Puedo cambiar de plan?', 'Sí. Puedes partir con el Plan 1 y subir al 2 o al 3 cuando lo necesites.'],
 ];
 
 // Páginas que el agente puede mostrar al visitante (clave -> ruta y nombre).

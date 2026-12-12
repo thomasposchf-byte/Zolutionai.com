@@ -57,7 +57,7 @@ export const faqPage = (list) => ({
 export const agentOffer = () => ({
   '@type': 'Offer',
   name: PLAN.name,
-  description: `${PLAN.conversations} conversaciones al mes en WhatsApp, web, Instagram y Facebook. Implementación sin costo, sin permanencia.`,
+  description: `${PLAN.name}: ${PLAN.conversations} conversaciones al mes en WhatsApp, web, Instagram y Facebook. Sin permanencia.`,
   price: String(PLAN.amount),
   priceCurrency: PLAN.currency,
   priceSpecification: {

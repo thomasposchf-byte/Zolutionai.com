@@ -74,21 +74,10 @@ const schema = [
   <section class="section">
     <div class="wrap">
       <div class="head"><p class="eyebrow">Planes</p><h2 class="h-1">Parte simple y crece cuando lo necesites</h2></div>
-      <div class="grid-2">
-        <PlanCard />
-        <article class="price-card">
-          <h3 class="h-3">Vendedor IA Avanzado</h3>
-          <div class="price"><b class="quote">A medida</b></div>
-          <p class="price-sub">Para equipos que venden todos los días</p>
-          <ul class="checklist">
-            <li>Todo lo del plan Básico</li>
-            <li>Califica y cotiza con tu catálogo</li>
-            <li>Seguimiento automático</li>
-            <li>Conectado a tu CRM</li>
-            <li>Más conversaciones al mes</li>
-          </ul>
-          <a class="btn btn-secondary" href={SITE.calendar} target="_blank" rel="noopener" data-track="agendar">Cotizar el Avanzado</a>
-        </article>
+      <div class="plans">
+        <PlanCard plan="plan-1" featured />
+        <PlanCard plan="plan-2" />
+        <PlanCard plan="plan-3" />
       </div>
     </div>
   </section>

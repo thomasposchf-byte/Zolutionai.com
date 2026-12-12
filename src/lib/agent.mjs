@@ -1,7 +1,7 @@
 // Lógica del agente Zoe: instrucciones, herramientas, validación y el ciclo de conversación con Claude.
 // Se usa desde netlify/functions/chat.mjs. El cliente de Anthropic se inyecta para poder probarlo sin red.
 
-import { SITE, PLAN, PRICE_LINE, SOLUTIONS, INDUSTRIES, BUILD, BUILD_STEPS, CASES, VENDEDOR, FAQ, VFAQ, PFAQ, PAGES } from '../data/site.mjs';
+import { SITE, PLANS, EXTRA_CONV, IMPLEMENTATION, SOLUTIONS, INDUSTRIES, BUILD, BUILD_STEPS, CASES, VENDEDOR, FAQ, VFAQ, PFAQ, PAGES } from '../data/site.mjs';
 
 export const DEFAULT_MODEL = 'claude-opus-5-5';
 export const DEFAULT_EFFORT = 'low';
@@ -10,7 +10,7 @@ export const MAX_ROUNDS = 3;
 
 const LIMITS = { messages: 30, chars: 2000, total: 24000, page: 80 };
 
-export const SERVICE_NAMES = ['Vendedor IA Básico', 'Vendedor IA Avanzado', ...SOLUTIONS.map((s) => s.name), 'Por definir'];
+export const SERVICE_NAMES = ['Vendedor IA Plan 1', 'Vendedor IA Plan 2', 'Vendedor IA Plan 3', ...SOLUTIONS.map((s) => s.name), 'Por definir'];
 
 export function knowledge() {
   const sols = SOLUTIONS.map((s) => `- ${s.name} (página: ${s.key}). ${s.lead}${s.incluye ? ` Incluye: ${s.incluye.join('; ')}.` : ''} Plazo típico: ${s.plazo}.`).join('\n');
@@ -28,11 +28,13 @@ VENDEDOR IA (página: vendedor-ia)
 Agente comercial de IA, no un chatbot. Atiende 24/7 en WhatsApp, chat web, Instagram y Facebook Messenger. ${vend} Queda funcionando en unos 7 días.
 
 PRECIOS (página: precios). Valores en pesos chilenos (CLP) + IVA.
-- ${PLAN.name}: ${PRICE_LINE}. Incluye ${PLAN.conversations} conversaciones al mes, los 4 canales, entrenamiento con la información de la empresa, agenda, derivación al equipo con resumen, panel de conversaciones y leads, y soporte 24/7. Implementación sin costo. Plan mensual sin permanencia.
-- Vendedor IA Avanzado: a medida. Suma calificación y cotización con el catálogo, seguimiento automático, integración con CRM y más conversaciones. Se cotiza tras la evaluación gratuita.
+- Plan 1: $300.000 + IVA al mes. Incluye 400 conversaciones al mes, los 4 canales, entrenamiento con la información de la empresa, agenda, derivación al equipo con resumen, panel de conversaciones y leads, y soporte 24/7.
+- Plan 2: $500.000 + IVA al mes. Lo mismo que el Plan 1, con 700 conversaciones al mes.
+- Plan 3: desde 1.000 conversaciones al mes, a medida. Suma integración con CRM o sistema de agenda, seguimiento automático y cotización con el catálogo. Se cotiza tras la evaluación gratuita.
+- Conversación adicional sobre el plan: ${EXTRA_CONV}. Implementación: ${IMPLEMENTATION.line}. Todos los planes son mensuales y sin permanencia.
+- Para elegir plan, pregunta cuántas consultas o mensajes reciben al mes.
 - Soluciones de IA a medida: proyecto cotizado tras la evaluación gratuita.
 - Una conversación es todo lo que habla un mismo cliente en 24 horas, en cualquier canal.
-- Si preguntan por más de ${PLAN.conversations} conversaciones al mes, un especialista lo cotiza (no des montos). No lo menciones si no preguntan.
 - Tarifas de Meta: responder a quien escribe no tiene costo de Meta; los mensajes que inicia la empresa tienen tarifa de Meta aparte.
 
 SOLUCIONES DE IA A MEDIDA (página: desarrollo-a-medida)
@@ -80,7 +82,7 @@ ESTILO
 
 LÍMITES
 - Usa SOLO la información de abajo. No inventes precios, clientes, casos, cifras ni integraciones específicas. Si no sabes algo, dilo y ofrece que un especialista lo responda.
-- Precios: el único monto que puedes dar es el del plan Vendedor IA Básico ($500.000 + IVA al mes, 100 conversaciones, 4 canales, implementación sin costo y sin permanencia). Vendedor IA Avanzado, proyectos a medida y volúmenes mayores se cotizan después de la evaluación gratuita. No des otros montos, rangos ni descuentos.
+- Precios: los únicos montos que puedes dar son los de PRECIOS (Plan 1 $300.000 + IVA con 400 conversaciones, Plan 2 $500.000 + IVA con 700, conversación adicional e implementación). Plan 3 y proyectos a medida se cotizan después de la evaluación gratuita. No des otros montos, rangos ni descuentos. No hay promociones.
 - No pidas datos sensibles (RUT, tarjetas, contraseñas).
 - Si preguntan algo ajeno a Zolutions, responde breve y vuelve al tema.
 - Puedes usar mostrar_pagina para llevar al visitante a la página que amplía lo que pregunta (máximo una vez por respuesta, y dilo en tu respuesta).

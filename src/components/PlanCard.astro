@@ -1,22 +1,27 @@
 ---
-// Plan Básico de Vendedor IA (inicio, Vendedor IA y precios).
-import { SITE, PLAN, CHANNELS } from '../data/site.mjs';
-interface Props { cta?: boolean; titleTag?: 'h2' | 'h3'; title?: string }
-const { cta = true, titleTag = 'h3', title = 'Vendedor IA Básico' } = Astro.props;
+// Tarjeta de un plan de Vendedor IA (inicio, Vendedor IA y precios).
+import { SITE, PLANS, CHANNELS, IMPLEMENTATION } from '../data/site.mjs';
+interface Props { cta?: boolean; titleTag?: 'h2' | 'h3'; title?: string; plan?: string; featured?: boolean }
+const { cta = true, titleTag = 'h3', plan = 'plan-1', featured = false } = Astro.props;
+const P = PLANS.find((p) => p.id === plan) || PLANS[0];
+const title = Astro.props.title || P.name;
+const custom = P.amount == null;
 const T = titleTag;
 ---
-<article class="price-card featured">
-  <span class="badge">Para empezar</span>
+<article class={`price-card${featured ? ' featured' : ''}`}>
+  <span class="badge">{P.tag}</span>
   <T class="h-3">{title}</T>
-  <div class="price"><b>{PLAN.price}</b><span class="per">+ IVA / mes</span></div>
-  <p class="price-sub">{PLAN.conversations} conversaciones al mes</p>
+  {custom
+    ? <div class="price"><b class="quote">A medida</b></div>
+    : <div class="price"><b>{P.price}</b><span class="per">+ IVA / mes</span></div>}
+  <p class="price-sub">{custom ? `Desde ${P.conversations.toLocaleString('es-CL')} conversaciones al mes` : `${P.conversations} conversaciones al mes`}</p>
   <div class="chips">{CHANNELS.map((c) => <span>{c}</span>)}</div>
   <ul class="checklist">
     <li>Entrenado con la información de tu empresa</li>
     <li>Responde, agenda y deriva a tu equipo 24/7</li>
     <li>Panel de conversaciones y clientes</li>
-    <li>Soporte técnico 24/7</li>
+    {custom ? <><li>Conectado a tu CRM o sistema de agenda</li><li>Seguimiento automático y cotización con tu catálogo</li></> : <li>Soporte técnico 24/7</li>}
   </ul>
-  <div class="chips ok"><span>Implementación sin costo</span><span>Sin permanencia</span></div>
-  {cta && <a class="btn btn-primary" href={SITE.calendar} target="_blank" rel="noopener" data-track="agendar">Empezar ahora</a>}
+  <div class="chips ok"><span>Sin permanencia</span>{!custom && <span>Implementación {IMPLEMENTATION.amount ? `$${IMPLEMENTATION.amount.toLocaleString('es-CL')} + IVA` : 'sin costo'}</span>}</div>
+  {cta && <a class={`btn ${featured ? 'btn-primary' : 'btn-secondary'}`} href={SITE.calendar} target="_blank" rel="noopener" data-track="agendar">{custom ? 'Cotizar el Plan 3' : 'Empezar ahora'}</a>}
 </article>
