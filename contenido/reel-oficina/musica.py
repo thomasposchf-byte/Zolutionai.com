@@ -43,7 +43,7 @@ for e in S['escenas'][1:]:                                              # cambio
     w = lp(rs.randn(m), 500) * np.sin(np.pi * u / u[-1]) ** 2
     mix[j0:j0 + m] += 0.5 * w + 0.10 * np.sin(2 * np.pi * 196 * u) * np.exp(-u * 12) * (u > 0.12)
 mix *= np.minimum(1, t / 0.6) * np.minimum(1, (dur - t) / 1.6)
-mix = mix / np.abs(mix).max() * (0.28 if voz else 0.7)
+mix = mix / np.abs(mix).max() * (0.16 if voz else 0.7)
 w = wave.open(f'{d}/musica.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype('<i2').tobytes()); w.close()
 if voz: fc = ['-i', voz, '-filter_complex', '[1:a][2:a]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5[a]']
 else: fc = ['-filter_complex', '[1:a]loudnorm=I=-19:TP=-2[a]']
