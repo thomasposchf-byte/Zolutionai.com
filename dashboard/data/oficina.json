@@ -1,8 +1,9 @@
 {
-  "_nota": "Estructura de la empresa para la vista Oficina. tipo: activo (conectado a datos reales del panel) | manual (se hace hoy a mano desde los chats con Claude) | planificado (aún no existe). 'fuente' solo en agentes activos: indica de qué dato real sale su estado. No inventar actividad. Dirección: cada persona/agente indica 'sala' (direccion | cerebro). 'herramientas' = capa de herramientas sobre la que trabajan los agentes (estado real: en_uso | falta). 'reglas' = reglas de la casa.",
+  "_nota": "Estructura de la empresa para la vista Oficina. tipo: activo (conectado a datos reales del panel) | manual (se hace hoy a mano desde los chats con Claude) | planificado (aún no existe). 'fuente' solo en agentes activos: indica de qué dato real sale su estado. No inventar actividad. Dirección: cada persona/agente indica 'sala' (direccion | cerebro). 'herramientas' = capa de herramientas sobre la que trabajan los agentes (estado real: en_uso | falta). 'reglas' = reglas de la casa. Agentes con manual: 'personaje' (nombre en la oficina), 'personalidad', 'manual' (enlace al Cerebro), 'herramientas', 'entradas', 'salidas'.",
   "ciclo": [
     "marketing",
     "comercial",
+    "ventas",
     "operaciones",
     "desarrollo",
     "clientes",
@@ -150,73 +151,138 @@
     },
     {
       "id": "comercial",
-      "nombre": "Comercial y ventas",
+      "nombre": "Comercial",
       "color": "#500868",
-      "mision": "Encontrar clientes, conversar con ellos y cerrar ventas.",
-      "entrega_a": "Desarrollo: lo vendido (alcance y requisitos). Finanzas: datos para facturar.",
+      "mision": "Decidir a quién venderle y preparar cada empresa antes del contacto.",
+      "entrega_a": "Ventas: lista priorizada y ficha de cada empresa.",
       "agentes": [
         {
           "id": "estratega-comercial",
           "nombre": "Estratega comercial",
-          "funcion": "Cliente ideal, industrias foco, ofertas y precios.",
-          "tipo": "planificado",
-          "requiere": [
-            "Definir cliente ideal y catálogo de soluciones"
+          "personaje": "Clara",
+          "corto": "Clara",
+          "funcion": "Define a quién venderle, con qué oferta y con qué argumento de retorno.",
+          "tipo": "manual",
+          "personalidad": "Analítica y directa; todo lo traduce a retorno para el cliente.",
+          "manual": "https://github.com/thomasposchf-byte/Zolutionai.com/blob/main/cerebro/comercial/estratega-comercial.md",
+          "herramientas": [
+            "Documento de estrategia",
+            "Cerebro (memoria)",
+            "CRM del panel"
           ],
-          "corto": "Estratega"
+          "entradas": "Estrategia v1, resultados del mes, motivos de pérdida",
+          "salidas": "Ficha de cliente ideal y argumentario por segmento",
+          "requiere": [
+            "Estrategia v1 hecha en el chat (12-dic-2026)",
+            "Automatizar: revisión mensual con datos reales del CRM"
+          ]
         },
         {
           "id": "prospector",
           "nombre": "Prospector",
-          "funcion": "Arma la lista de empresas y decisores que calzan con el cliente ideal y los puntúa (qué tan buen cliente sería) para priorizar.",
+          "personaje": "Pablo",
+          "corto": "Pablo",
+          "funcion": "Arma cada lunes 10 empresas que calzan con el cliente ideal y las puntúa de 1 a 5.",
           "tipo": "planificado",
-          "requiere": [
-            "Fuente de datos B2B (ej. LinkedIn, Firecrawl)",
-            "Guardar leads fuera del repo público (Supabase)"
+          "personalidad": "Metódico y curioso; prefiere 10 buenas empresas a 100 regulares.",
+          "manual": "https://github.com/thomasposchf-byte/Zolutionai.com/blob/main/cerebro/comercial/prospector.md",
+          "herramientas": [
+            "Firecrawl (Google Maps)",
+            "Subagente Haiku"
           ],
-          "corto": "Prospector"
+          "entradas": "Ficha de cliente ideal, empresas ya contactadas",
+          "salidas": "Lista privada priorizada (etapa nuevo)",
+          "requiere": [
+            "Falta su primera lista real",
+            "Guardar leads fuera del repo público (CRM privado, espera OK)"
+          ]
         },
         {
           "id": "investigador-cuentas",
-          "nombre": "Investigador de cuentas",
-          "funcion": "Estudia cada empresa antes de contactarla: dolor, tamaño, a quién hablar.",
+          "nombre": "Investigadora de cuentas",
+          "personaje": "Inés",
+          "corto": "Inés",
+          "funcion": "Estudia cada empresa antes de escribirle: cómo agenda, su dolor y a quién hablarle.",
           "tipo": "planificado",
-          "requiere": [
-            "Prospector funcionando"
+          "personalidad": "Detallista y empática; se pone en los zapatos del dueño de la clínica.",
+          "manual": "https://github.com/thomasposchf-byte/Zolutionai.com/blob/main/cerebro/comercial/investigador-cuentas.md",
+          "herramientas": [
+            "Búsqueda web",
+            "Firecrawl",
+            "Subagente Haiku"
           ],
-          "corto": "Investigador"
-        },
+          "entradas": "Empresas de la lista de Pablo",
+          "salidas": "Ficha de cuenta con gancho para el primer mensaje",
+          "requiere": [
+            "Parte cuando pablo entregue su primera lista"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ventas",
+      "nombre": "Ventas",
+      "color": "#6D28D9",
+      "mision": "Contactar uno a uno, agendar reuniones, proponer y cerrar.",
+      "entrega_a": "Desarrollo: lo vendido (alcance y requisitos). Finanzas: datos para facturar.",
+      "agentes": [
         {
           "id": "sdr",
-          "nombre": "Redactor de correos (SDR)",
-          "funcion": "Escribe y envía secuencias de correo y LinkedIn; Thom aprueba antes de enviar.",
+          "nombre": "Redactor de correos",
+          "personaje": "Marco",
+          "corto": "Marco",
+          "funcion": "Escribe el primer contacto y 2 seguimientos, uno a uno. Thom aprueba y envía.",
           "tipo": "planificado",
-          "requiere": [
-            "Correo corporativo de Zolutions",
-            "Dominio configurado para envío (SPF/DKIM)"
+          "personalidad": "Cercano y breve; escribe como un chileno profesional, sin sonar a robot.",
+          "manual": "https://github.com/thomasposchf-byte/Zolutionai.com/blob/main/cerebro/comercial/redactor-correos.md",
+          "herramientas": [
+            "Chat (borradores)",
+            "Correo corporativo (falta)"
           ],
-          "corto": "SDR correos"
+          "entradas": "Ficha de cuenta de Inés, argumentario de Clara",
+          "salidas": "Borradores listos para que Thom envíe (etapa contactado)",
+          "requiere": [
+            "Correo corporativo con SPF/DKIM (espera OK de Thom)"
+          ]
         },
         {
           "id": "seguimiento",
-          "nombre": "Agendador y seguimiento",
-          "funcion": "Mueve leads en el CRM, agenda reuniones y recuerda próximos pasos.",
+          "nombre": "Agendadora y seguimiento",
+          "personaje": "Lucía",
+          "corto": "Lucía",
+          "funcion": "Revisa cada mañana qué lead toca, propone horarios de reunión y prepara a Thom antes de cada reunión.",
           "tipo": "planificado",
-          "requiere": [
-            "CRM con datos reales (Supabase)",
-            "Google Calendar"
+          "personalidad": "Ordenada y constante; nunca olvida una fecha.",
+          "manual": "https://github.com/thomasposchf-byte/Zolutionai.com/blob/main/cerebro/comercial/seguimiento.md",
+          "herramientas": [
+            "Google Calendar",
+            "CRM del panel"
           ],
-          "corto": "Seguimiento"
+          "entradas": "Leads abiertos y sus próximas acciones, respuestas recibidas",
+          "salidas": "Lista diaria 'Hoy toca' e invitaciones en borrador",
+          "requiere": [
+            "CRM privado con leads reales (espera OK de Thom)"
+          ]
         },
         {
           "id": "ejecutivo",
           "nombre": "Ejecutivo de ventas",
-          "funcion": "Prepara propuestas y cotizaciones, negocia y cierra.",
+          "personaje": "Andrés",
+          "corto": "Andrés",
+          "funcion": "Convierte la reunión en propuesta con plan y retorno; acompaña hasta el cierre.",
           "tipo": "planificado",
-          "requiere": [
-            "Plantilla de propuesta y lista de precios"
+          "personalidad": "Seguro y honesto; vende retorno, no precio bajo.",
+          "manual": "https://github.com/thomasposchf-byte/Zolutionai.com/blob/main/cerebro/comercial/ejecutivo.md",
+          "herramientas": [
+            "Plantilla de propuesta (falta)",
+            "Documento de estrategia",
+            "CRM del panel"
           ],
-          "corto": "Ejecutivo"
+          "entradas": "Notas de la reunión, ficha de cuenta, planes vigentes",
+          "salidas": "Propuesta en borrador para que Thom apruebe y envíe",
+          "requiere": [
+            "Plantilla de propuesta"
+          ]
         }
       ]
     },

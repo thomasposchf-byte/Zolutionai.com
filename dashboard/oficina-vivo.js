@@ -8,19 +8,19 @@
 const OficinaVivo = (function () {
   const TW = 56, TH = 28, WALL = 46;
   const RW = 9, RD = 8, GAP = 1.6, PAD = 1, PS = 1.25;
-  const GRID = [["marketing", "comercial", "desarrollo"], ["inteligencia", "direccion", "finanzas"], ["operaciones", "clientes", "cerebro"], ["creatividad", "descanso", "terraza"]];
-  const NC = 3, NR = 4;
+  const GRID = [["marketing", "comercial", "ventas", "desarrollo", "finanzas"], ["inteligencia", "operaciones", "direccion", "cerebro", "clientes"], [null, "creatividad", "descanso", "terraza", null]];
+  const NC = 5, NR = 3;
   const TOTW = PAD * 2 + NC * RW + (NC - 1) * GAP, TOTD = PAD * 2 + NR * RD + (NR - 1) * GAP;
   const HUBS = { creatividad: [4.4, 5.6], descanso: [4.4, 6.6], terraza: [4.4, 6.2] };
-  const PAL = { marketing: "#C77DFF", comercial: "#8B8CFF", desarrollo: "#4DA3FF", finanzas: "#2DD4BF", inteligencia: "#F2C14E", operaciones: "#38BDF8", clientes: "#F472B6", direccion: "#E9D5FF", cerebro: "#FBBF24", creatividad: "#FF7A59", descanso: "#FDA4AF", terraza: "#86EFAC" };
-  const NAMES = { marketing: "MARKETING", comercial: "COMERCIAL Y VENTAS", desarrollo: "DESARROLLO Y TI", finanzas: "ADMIN. Y FINANZAS", inteligencia: "INTELIGENCIA", operaciones: "OPERACIONES", clientes: "ATENCIÓN AL CLIENTE", direccion: "DIRECCIÓN", cerebro: "CEREBRO", creatividad: "ZONA CREATIVA", descanso: "CAFÉ Y DESCANSO", terraza: "TERRAZA" };
+  const PAL = { marketing: "#C77DFF", comercial: "#8B8CFF", ventas: "#7C3AED", desarrollo: "#4DA3FF", finanzas: "#2DD4BF", inteligencia: "#F2C14E", operaciones: "#38BDF8", clientes: "#F472B6", direccion: "#E9D5FF", cerebro: "#FBBF24", creatividad: "#FF7A59", descanso: "#FDA4AF", terraza: "#86EFAC" };
+  const NAMES = { marketing: "MARKETING", comercial: "COMERCIAL", ventas: "VENTAS", desarrollo: "DESARROLLO Y TI", finanzas: "ADMIN. Y FINANZAS", inteligencia: "INTELIGENCIA", operaciones: "OPERACIONES", clientes: "ATENCIÓN AL CLIENTE", direccion: "DIRECCIÓN", cerebro: "CEREBRO", creatividad: "ZONA CREATIVA", descanso: "CAFÉ Y DESCANSO", terraza: "TERRAZA" };
   const SKINS = ["#F2C9A8", "#E8B894", "#C68B63", "#8D5A3B", "#F6D7BE", "#D9A27C"];
   const HAIRS = ["#3A2618", "#141019", "#A0522D", "#5A3A22", "#D9B7F2", "#2B1B3A"];
   const STATE_COL = { trabajando: "#5BD69A", listo: "#5BD69A", manual: "#C9A6FF", persona: "#F2C14E", espera: "#8E86A0", plan: "#7DE8FF" };
   const ROOMS = {};
-  GRID.forEach((row, r) => row.forEach((id, c) => (ROOMS[id] = { id, c, r, x: PAD + c * (RW + GAP), y: PAD + r * (RD + GAP), w: RW, d: RD })));
-  const VX = [0, 1, 2, 3].map((c) => PAD + c * (RW + GAP) - GAP / 2);           // pasillos verticales
-  const HY = [0, 1, 2, 3].map((r) => PAD + r * (RD + GAP) + RD + GAP / 2);          // pasillos horizontales
+  GRID.forEach((row, r) => row.forEach((id, c) => id && (ROOMS[id] = { id, c, r, x: PAD + c * (RW + GAP), y: PAD + r * (RD + GAP), w: RW, d: RD })));
+  const VX = Array.from({ length: NC + 1 }, (_, c) => c).map((c) => PAD + c * (RW + GAP) - GAP / 2);           // pasillos verticales
+  const HY = Array.from({ length: NR }, (_, r) => r).map((r) => PAD + r * (RD + GAP) + RD + GAP / 2);          // pasillos horizontales
   const LANE = RW - 0.45;                                                   // carril lateral de cada sala
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hash = (s) => [...s].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
@@ -67,7 +67,7 @@ const OficinaVivo = (function () {
       if (T === p.R) { return [[p.seat[0] + 1.3, p.seat[1]], [p.seat[0] + 1.3, p.aisle], [T.x + T.hub[0], p.aisle]]; }
       let [cx, cy] = [lane(p.R), HY[p.R.r]];
       const goto = (x, y) => { out.push([x, y]); cx = x; cy = y; };
-      if (p.R.r !== T.r) { const vx = VX[Math.min(3, p.R.c + 1)] <= lane(p.R) ? VX[p.R.c] : VX[p.R.c + 1]; goto(vx, cy); goto(vx, HY[T.r]); }
+      if (p.R.r !== T.r) { const vx = VX[Math.min(NC, p.R.c + 1)] <= lane(p.R) ? VX[p.R.c] : VX[p.R.c + 1]; goto(vx, cy); goto(vx, HY[T.r]); }
       goto(lane(T), HY[T.r]); goto(lane(T), T.y + RD - 0.2); goto(lane(T), T.y + T.hub[1]); goto(T.x + T.hub[0], T.y + T.hub[1]);
       return out;
     }
