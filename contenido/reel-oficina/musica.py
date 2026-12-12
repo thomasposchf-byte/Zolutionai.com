@@ -1,51 +1,73 @@
-"""Música suave y grave para el reel (sin notas agudas) + efectos suaves. Uso: python3 musica.py salida [voz.wav]
-Lee salida/sonidos.json y salida/reel.mp4 -> salida/final.mp4. Si se entrega una voz, la música baja de volumen."""
+"""Música de acompañamiento para el reel + mezcla con la voz. Uso: python3 musica.py salida [voz.wav]
+Lee salida/sonidos.json y salida/reel.mp4 -> salida/final.mp4.
+Registro medio (se oye en parlante de celular), sin notas agudas ni chillonas. Sigue las escenas:
+intro liviana, áreas con ritmo, "Tú diriges" en calma, cierre completo. Con voz, la música baja sola cuando se habla."""
 import json, sys, subprocess, wave, numpy as np
 d = sys.argv[1]; voz = sys.argv[2] if len(sys.argv) > 2 else None
 S = json.load(open(f'{d}/sonidos.json')); SR = 44100; dur = S['duracion']; n = int(dur * SR); t = np.arange(n) / SR
-bpm = 84; beat = 60 / bpm; bar = beat * 4
-def lp(x, fc):                       # filtro pasa bajos simple (dos pasadas)
-    a = 1 - np.exp(-2 * np.pi * fc / SR)
-    for _ in range(2):
-        y = np.empty_like(x); acc = 0.0
-        for i in range(0, len(x), 4096):
-            seg = x[i:i + 4096]; o = np.empty_like(seg)
-            for j in range(len(seg)): acc += a * (seg[j] - acc); o[j] = acc
-            y[i:i + 4096] = o
-        x = y
-    return x
-# Fmaj7 - Am7 - Dm7 - Cmaj7, todo bajo 400 Hz
-ACORDES = [[87.31, 174.61, 220.0, 261.63, 329.63], [110.0, 164.81, 196.0, 261.63, 329.63], [73.42, 146.83, 174.61, 220.0, 261.63], [65.41, 130.81, 164.81, 196.0, 246.94]]
-mix = np.zeros(n)
+bpm = 96; beat = 60 / bpm; bar = beat * 4
+def filt(x, fc, tipo='low'):               # filtro suave de 12 dB/octava hecho con FFT (sin dependencias)
+    f = np.fft.rfftfreq(len(x), 1 / SR) + 1e-9
+    lo = lambda c: 1 / np.sqrt(1 + (f / c) ** 4); hi = lambda c: 1 / np.sqrt(1 + (c / f) ** 4)
+    g = lo(fc) if tipo == 'low' else hi(fc) if tipo == 'high' else hi(fc[0]) * lo(fc[1])
+    return np.fft.irfft(np.fft.rfft(x) * g, len(x))
+def nivel(k): return {'intro': 0.55, 'dir': 0.45, 'cta': 1.0}.get(k, 0.9)   # energía por escena
+esc = S['escenas']
+def energia(tt):
+    k = 'intro'
+    for e in esc:
+        if tt >= e['t']: k = e['k']
+    return k, nivel(k)
+# Fmaj7 - G6 - Am7 - Cmaj7: optimista, registro medio
+ACORDES = [[87.31, 261.63, 329.63, 349.23, 440.0], [98.0, 293.66, 329.63, 392.0, 493.88], [110.0, 261.63, 329.63, 392.0, 440.0], [130.81, 246.94, 329.63, 392.0, 523.25]]
+MEL = [523.25, 587.33, 659.25, 587.33, 523.25, 440.0, 392.0, 440.0]              # motivo sencillo, tope en Mi5
+def add(buf, j0, x):
+    m = min(len(x), n - j0)
+    if j0 >= 0 and m > 0: buf[j0:j0 + m] += x[:m]
+arm = np.zeros(n); perc = np.zeros(n)
 for b in range(int(dur / bar) + 1):
-    i0 = int(b * bar * SR); i1 = min(n, int((b + 1) * bar * SR) + int(0.4 * SR))
+    i0 = int(b * bar * SR)
     if i0 >= n: break
-    tt = np.arange(i1 - i0) / SR; L = len(tt); ch = ACORDES[b % 4]
-    env = np.minimum(1, tt / 0.5) * np.minimum(1, (tt[-1] - tt) / 0.5 + 0.001)
-    pad = sum(np.sin(2 * np.pi * f * tt + k) + 0.25 * np.sin(2 * np.pi * f * 2 * tt) * np.exp(-tt * 1.2) for k, f in enumerate(ch[1:]))
-    mix[i0:i1] += 0.075 * pad * env * (1 + 0.08 * np.sin(2 * np.pi * 0.35 * tt))
-    mix[i0:i1] += 0.20 * np.sin(2 * np.pi * ch[0] * tt) * env             # bajo
-    for k in range(8):                                                  # piano eléctrico suave, notas medias
-        j0 = i0 + int(k * beat / 2 * SR)
-        if j0 >= n or (b * 8 + k) % 3 == 1: continue
-        f = ch[1 + (k * 2 + b) % 4]; m = min(n - j0, int(1.2 * SR)); u = np.arange(m) / SR
-        mix[j0:j0 + m] += 0.055 * np.sin(2 * np.pi * f * u + 1.5 * np.sin(2 * np.pi * f * u) * np.exp(-u * 6)) * np.exp(-u * 3.2) * np.minimum(1, u / 0.008)
-    for k in range(4):                                                  # bombo blando + escobilla
-        j0 = i0 + int(k * beat * SR)
-        if j0 >= n: continue
-        m = min(n - j0, int(0.25 * SR)); u = np.arange(m) / SR
-        if k % 2 == 0: mix[j0:j0 + m] += 0.22 * np.sin(2 * np.pi * (48 * u + 30 * (1 - np.exp(-u * 30)) / 30)) * np.exp(-u * 14)
-        else: mix[j0:j0 + m] += 0.03 * np.random.RandomState(b * 4 + k).randn(m) * np.exp(-u * 26)
-mix = lp(mix, 1400)                                                     # nada brillante
+    k, en = energia(b * bar + 0.3); ch = ACORDES[b % 4]; calma = k in ('intro', 'dir')
+    tt = np.arange(int((bar + 0.5) * SR)) / SR
+    env = np.minimum(1, tt / 0.35) * np.minimum(1, (tt[-1] - tt) / 0.5 + 1e-3)
+    pad = sum(np.sin(2 * np.pi * f * tt + i) + 0.3 * np.sin(2 * np.pi * 2 * f * tt + i) for i, f in enumerate(ch[1:]))
+    add(arm, i0, 0.06 * pad * env)
+    for s8 in range(8):                                                       # bajo con rebote
+        if calma and s8 % 4: continue
+        if not calma and s8 in (1, 4, 6): continue
+        u = np.arange(int(0.42 * SR)) / SR; f = ch[0] * (2 if s8 in (3, 7) else 1)
+        add(arm, i0 + int(s8 * beat / 2 * SR), 0.30 * (np.sin(2 * np.pi * f * u) + 0.45 * np.sin(2 * np.pi * 2 * f * u) + 0.2 * np.sin(2 * np.pi * 3 * f * u)) * np.exp(-u * 5) * np.minimum(1, u / 0.006))
+    for s8 in range(8):                                                       # acordes rítmicos tipo teclado
+        if calma and s8 not in (0, 3, 6): continue
+        if not calma and s8 in (2, 5): continue
+        u = np.arange(int(0.5 * SR)) / SR
+        st = sum(np.sin(2 * np.pi * f * u + 1.2 * np.sin(2 * np.pi * f * u) * np.exp(-u * 9)) for f in ch[1:4])
+        add(arm, i0 + int(s8 * beat / 2 * SR), 0.085 * en * st * np.exp(-u * 7) * np.minimum(1, u / 0.005))
+    if not calma or k == 'intro':                                            # motivo de marimba suave
+        for s8 in (0, 2, 3, 5, 6) if not calma else (0, 4):
+            f = MEL[(b * 3 + s8) % 8]; u = np.arange(int(0.6 * SR)) / SR
+            add(arm, i0 + int(s8 * beat / 2 * SR), 0.10 * en * (np.sin(2 * np.pi * f * u) + 0.25 * np.sin(2 * np.pi * 3 * f * u) * np.exp(-u * 25)) * np.exp(-u * 8) * np.minimum(1, u / 0.004))
+    if k != 'dir' and not (k == 'intro' and b < 1):                           # batería blanda
+        rs = np.random.RandomState(b)
+        for q in range(4):
+            j = i0 + int(q * beat * SR); u = np.arange(int(0.22 * SR)) / SR
+            if q in (0, 2) or (q == 3 and b % 2): add(perc, j + (int(beat / 2 * SR) if q == 3 else 0), 0.55 * np.sin(2 * np.pi * (52 * u + 3.2 * (1 - np.exp(-u * 38)))) * np.exp(-u * 13))
+            if q in (1, 3) and k != 'intro': add(perc, j, 0.20 * filt(rs.randn(len(u)), [500, 3200], 'band') * np.exp(-u * 20) + 0.16 * np.sin(2 * np.pi * 190 * u) * np.exp(-u * 30))
+        for s8 in range(8):                                                   # shaker apagado
+            u = np.arange(int(0.07 * SR)) / SR
+            add(perc, i0 + int(s8 * beat / 2 * SR), (0.055 if s8 % 2 else 0.03) * en * filt(rs.randn(len(u)), [2200, 5200], 'band') * np.exp(-u * 60))
+mix = filt(arm, 3600) + filt(perc, 5500)
+mix = filt(mix, 70, 'high')
 rs = np.random.RandomState(7)
-for e in S['escenas'][1:]:                                              # cambio de escena: soplo grave + golpe blando
-    j0 = int((e['t'] - 0.12) * SR); m = min(n - j0, int(0.45 * SR)); u = np.arange(m) / SR
-    w = lp(rs.randn(m), 500) * np.sin(np.pi * u / u[-1]) ** 2
-    mix[j0:j0 + m] += 0.5 * w + 0.10 * np.sin(2 * np.pi * 196 * u) * np.exp(-u * 12) * (u > 0.12)
-mix *= np.minimum(1, t / 0.6) * np.minimum(1, (dur - t) / 1.6)
-mix = mix / np.abs(mix).max() * (0.16 if voz else 0.7)
+for e in esc[1:]:                                                             # cambio de escena: soplo que sube
+    u = np.arange(int(0.4 * SR)) / SR
+    add(mix, int((e['t'] - 0.3) * SR), 0.22 * filt(rs.randn(len(u)), [400, 2400], 'band') * (u / u[-1]) ** 2)
+mix *= np.minimum(1, t / 0.5) * np.minimum(1, (dur - t) / 1.8)
+mix = np.tanh(mix / np.abs(mix).max() * 1.6) / np.tanh(1.6) * 0.8
 w = wave.open(f'{d}/musica.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype('<i2').tobytes()); w.close()
-if voz: fc = ['-i', voz, '-filter_complex', '[1:a][2:a]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5[a]']
-else: fc = ['-filter_complex', '[1:a]loudnorm=I=-19:TP=-2[a]']
+if voz:   # la voz manda: la música baja cuando se habla y sube en las pausas
+    fc = ['-i', voz, '-filter_complex', '[2:a]apad,asplit=2[v1][v2];[1:a]volume=0.6[m];[m][v1]sidechaincompress=threshold=0.03:ratio=2.5:attack=20:release=420:makeup=1[md];[md][v2]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5[a]']
+else: fc = ['-filter_complex', '[1:a]loudnorm=I=-18:TP=-2[a]']
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{d}/reel.mp4', '-i', f'{d}/musica.wav', *fc, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', f'{d}/final.mp4'], check=True)
 print('listo', f'{d}/final.mp4')
