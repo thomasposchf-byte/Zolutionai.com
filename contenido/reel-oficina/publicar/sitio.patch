@@ -1,0 +1,60 @@
+diff --git a/src/data/ig-calendario.json b/src/data/ig-calendario.json
+index 3bbf28c..64fe07f 100644
+--- a/src/data/ig-calendario.json
++++ b/src/data/ig-calendario.json
+@@ -9,6 +9,9 @@
+     },
+     "lote-03": {
+       "inicio": "2026-12-25"
++    },
++    "guias": {
++      "inicio": "2026-12-14"
+     }
+   },
+   "items": [
+@@ -443,6 +446,18 @@
+       "caption": "Test rápido: ¿tu negocio necesita un agente de IA? ⏱️ 5 preguntas, 10 segundos. Cuenta tus «sí».\n\n0–1 Vas tranquilo · 2–3 Ya se está notando · 4–5 Necesitas un agente ya\n\nComenta tu resultado 👇 y mándaselo a un dueño de negocio que responde WhatsApp a las 11 PM 📲\n\nComenta AGENTE y te mostramos cómo funcionaría en tu negocio.",
+       "video": "ig/lote-03/05.mp4",
+       "portada": "ig/lote-03/05.jpg"
++    },
++    {
++      "id": "guias/01",
++      "lote": "guias",
++      "dia": 1,
++      "hora": "11:00",
++      "tipo": "feed",
++      "formato": "reel",
++      "titulo": "¿Sabías que puedes armar una oficina virtual con agentes de IA? (Comenta GUIA)",
++      "caption": "¿Sabías que puedes armar una oficina virtual con agentes de IA trabajando para ti? 🏢🤖\n\nAsí se ve, área por área:\n🟣 Ventas: busca clientes y hace el seguimiento\n🟣 Marketing: detecta qué funciona en tu rubro\n🟣 Contenido: guiones y calendario\n🟣 Administración y finanzas: facturar, cobrar y reportes al día\n🟣 Operaciones, TI, atención al cliente e inteligencia de mercado\n\n¿Y tú? Tú diriges. Dos reglas que no se negocian:\n1️⃣ Cada agente tiene un solo trabajo y un manual escrito\n2️⃣ Nada sale a un cliente sin tu aprobación\n\nArmé una guía completa, paso a paso, con el mapa de áreas, la plantilla de manual, el plan de 30 días y prompts listos para copiar.\n\n💬 Comenta GUIA y te la envío por mensaje.\n\nLa oficina del video es una ilustración del modelo completo. Animación hecha con código en Claude.\n\n#inteligenciaartificial #agentesdeia #oficinavirtual #automatizacion #pymes #emprendimiento #Zolutions",
++      "video": "ig/guias/oficina.mp4",
++      "portada": "ig/guias/oficina.jpg"
+     }
+   ]
+ }
+diff --git a/src/lib/ig-agente.mjs b/src/lib/ig-agente.mjs
+index 8b710e3..94df5d9 100644
+--- a/src/lib/ig-agente.mjs
++++ b/src/lib/ig-agente.mjs
+@@ -82,7 +82,7 @@ export function formaDelAviso(valor, profundidad = 0) {
+ }
+ 
+ // ---------- Palabra clave ----------
+-const KW = ['AGENTE', 'ARRIENDO', 'DIVIDENDO', 'VISITA'];
++const KW = ['AGENTE', 'ARRIENDO', 'DIVIDENDO', 'VISITA', 'GUIA'];
+ const sinTildes = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+ export function palabraClave(texto) {
+   const t = sinTildes(String(texto)).toUpperCase();
+@@ -124,6 +124,13 @@ Queda funcionando en unos 7 días. ¿De qué rubro es tu negocio y cuántos mens
+ 4. El ejecutivo ve su agenda del día actualizada, con quién viene y qué busca.
+ 
+ ¿Cuántas visitas agendan a la semana y cuántas se caen, más o menos?`,
++  GUIA: `${INTRO} Aquí tienes la guía completa para armar tu oficina virtual con agentes de IA:
++
++https://zolutionsai.com/guia-oficina/
++
++Trae el mapa de áreas, los agentes de cada una, las reglas, una plantilla de manual, el plan de 30 días y prompts listos para copiar.
++
++¿Por qué área te gustaría partir en tu negocio?`,
+ };
+ 
+ // ---------- Instrucciones de Zoe para Instagram ----------

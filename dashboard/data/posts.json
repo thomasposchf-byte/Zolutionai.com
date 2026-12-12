@@ -252,6 +252,15 @@
   },
   {
    "fecha": "2026-12-15",
+   "hora": "13:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "¿Sabías que puedes armar una oficina virtual con agentes de IA en cada área? (Comenta GUIA)",
+   "estado": "en_produccion",
+   "pilar": "Comenta y recibe la guía"
+  },
+  {
+   "fecha": "2026-12-15",
    "hora": "19:30",
    "red": "instagram",
    "formato": "Reel",
@@ -285,6 +294,15 @@
    "titulo": "Ventana 5 de 12: Crea videos con Claude",
    "estado": "programado",
    "pilar": ""
+  },
+  {
+   "fecha": "2026-12-17",
+   "hora": "13:00",
+   "red": "instagram",
+   "formato": "Reel",
+   "titulo": "Así hacemos todo el contenido de Zolutions con Claude (Comenta CONTENIDO)",
+   "estado": "en_produccion",
+   "pilar": "Comenta y recibe la guía"
   },
   {
    "fecha": "2026-12-17",
