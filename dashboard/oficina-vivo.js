@@ -72,7 +72,8 @@ const OficinaVivo = (function () {
       return out;
     }
     function startTrip(p) {
-      const T = p.roam ? rooms[Object.keys(rooms)[(Math.random() * Object.keys(rooms).length) | 0]] : p.R;
+      const inspira = p.R.id === "marketing" && Math.random() < 0.75;   // regla de Thom: marketing va a la Zona creativa a inspirarse
+      const T = inspira ? rooms.creatividad : p.roam ? rooms[Object.keys(rooms)[(Math.random() * Object.keys(rooms).length) | 0]] : p.R;
       p.dest = T; p.route = route(p, T); p.back = false; p.state = "walk";
     }
 
@@ -271,6 +272,8 @@ const OficinaVivo = (function () {
       // estado sobre la cabeza
       ctx.save(); ctx.translate(sx, sy - (walking ? 52 : 47) * z);
       if (sleep) { ctx.fillStyle = dark ? "#C9C1D6" : "#655873"; ctx.font = `700 ${11 * z}px "Plus Jakarta Sans"`; ctx.textAlign = "center"; ctx.fillText("zZ", 8 * z, -Math.abs(Math.sin(t * 2)) * 4 * z); }
+      else if (!ghost && p.state === "stay" && p.dest && p.dest.id === "creatividad" && p.R.id === "marketing") {   // idea: bombilla
+        const b = -Math.abs(Math.sin(t * 3)) * 2 * z; glow(0, b - 2 * z, 16 * z, "#FFD84D", 0.7); ctx.fillStyle = "#FFD84D"; ctx.beginPath(); ctx.arc(0, b - 3 * z, 4.2 * z, 0, 7); ctx.fill(); ctx.fillStyle = "#B8902A"; ctx.fillRect(-1.8 * z, b + 0.5 * z, 3.6 * z, 2.4 * z); }
       else if (!ghost) { ctx.fillStyle = STATE_COL[p.mode] || "#8E86A0"; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 6; ctx.beginPath(); ctx.arc(0, 0, 2.6 * z, 0, 7); ctx.fill(); }
       else { ctx.fillStyle = "#7DE8FF"; ctx.font = `700 ${12 * z}px "Plus Jakarta Sans"`; ctx.textAlign = "center"; ctx.globalAlpha = 0.8; ctx.fillText("+", 0, 2 * z); }
       ctx.restore();
@@ -291,7 +294,7 @@ const OficinaVivo = (function () {
         if (p.state === "seat") {
           p.timer -= dt; if (p.timer <= 0) { if (p.mode === "manual" && !p.roam) { p.timer = 20; continue; } startTrip(p); }
         } else if (p.state === "walk") {
-          const goal = p.route[0]; if (!goal) { p.state = p.back ? "seat" : "stay"; p.timer = p.back ? 8 + Math.random() * 18 : 4 + Math.random() * 7; if (p.back) { p.x = p.seat[0]; p.y = p.seat[1]; } continue; }
+          const goal = p.route[0]; if (!goal) { p.state = p.back ? "seat" : "stay"; p.timer = p.back ? (p.R.id === "marketing" ? 6 + Math.random() * 10 : 8 + Math.random() * 18) : (p.dest.id === "creatividad" && p.R.id === "marketing" ? 12 + Math.random() * 10 : 4 + Math.random() * 7); if (p.back) { p.x = p.seat[0]; p.y = p.seat[1]; } continue; }
           const dx = goal[0] - p.x, dy = goal[1] - p.y, d = Math.hypot(dx, dy), sp = 1.15 * dt;
           p.ph += dt * 1.6; if (d <= sp) { p.x = goal[0]; p.y = goal[1]; p.route.shift(); } else { p.x += dx / d * sp; p.y += dy / d * sp; const sdx = (dx - dy); if (Math.abs(sdx) > 0.01) p.dir = sdx > 0 ? 1 : -1; }
         } else if (p.state === "stay") {
@@ -320,7 +323,7 @@ const OficinaVivo = (function () {
       return best;
     }
     cv.addEventListener("mousemove", (e) => { const p = pick(e); hover = p ? p.id : null; cv.style.cursor = p ? "pointer" : "default";
-      if (p) { const r = root.getBoundingClientRect(); tip.hidden = false; tip.style.left = e.clientX - r.left + 14 + "px"; tip.style.top = e.clientY - r.top + 14 + "px"; tip.innerHTML = `<b>${p.a.nombre.replace(/</g, "&lt;")}</b><span>${p.a.s.txt ? p.a.s.txt.replace(/</g, "&lt;") : ""}</span>`; } else tip.hidden = true; });
+      if (p) { const r = root.getBoundingClientRect(); tip.hidden = false; tip.style.left = e.clientX - r.left + 14 + "px"; tip.style.top = e.clientY - r.top + 14 + "px"; tip.innerHTML = `<b>${p.a.nombre.replace(/</g, "&lt;")}</b><span>${(p.state === "stay" && p.dest && p.dest.id === "creatividad" && p.R.id === "marketing" ? "En la Zona creativa buscando inspiración. " : "") + (p.a.s.txt ? p.a.s.txt.replace(/</g, "&lt;") : "")}</span>`; } else tip.hidden = true; });
     cv.addEventListener("mouseleave", () => { hover = null; tip.hidden = true; });
     cv.addEventListener("click", (e) => { const p = pick(e); if (p) cfg.onPick(p.id); });
     const ro = new ResizeObserver(resize); ro.observe(root);
