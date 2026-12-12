@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Plus Jakarta Sans";src:url(fuentes/jakarta.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:Figtree;src:url(fuentes/figtree.woff2) format("woff2");font-weight:300 900}
+@font-face{font-family:"Pixelify Sans";src:url(fuentes/pixel.woff2) format("woff2");font-weight:400 700;size-adjust:118%}
+html,body{margin:0;background:#170A21}canvas{display:block}#of{display:none}</style></head>
+<body><canvas id="out" width="1080" height="1920"></canvas><canvas id="of"></canvas>
+<script>
+// Reloj y azar controlados: el mapa pixel del panel (oficina.js) se dibuja cuadro a cuadro, igual en cada render.
+let NOW = 10000, RAF = null, SEED = 7;
+performance.now = () => NOW;
+window.requestAnimationFrame = (cb) => { RAF = cb; return 1; };
+window.cancelAnimationFrame = () => {};
+Math.random = () => { SEED = (SEED * 1664525 + 1013904223) % 4294967296; return SEED / 4294967296; };
+</script>
+<script src="../../dashboard/oficina.js"></script>
+<script>
+(async function () {
+const T = 24, Q = 2;                      // baldosa del mapa; el mapa se dibuja al doble para que el zoom quede nítido
+const { ROOMS, COLS, ROWS } = OficinaPixel;
+const MW = COLS * T, MH = ROWS * T;
+const JAK = '"Plus Jakarta Sans", sans-serif', FIG = 'Figtree, sans-serif';
+
+// ---------- Guion ----------
+// Modelo ilustrativo: la oficina completa, con todos los puestos ocupados. Los nombres salen de dashboard/data/oficina.json.
+const PLANTA = {
+  marketing: ['Estratega', 'Tendencias', 'Analista', 'Campañas', 'Redactor', 'Diseñador', 'Planificador', 'Community'],
+  comercial: ['Estratega', 'Prospector', 'Investigador', 'Correos', 'Seguimiento', 'Ejecutivo'],
+  finanzas: ['Facturación', 'Cobranza', 'Costos', 'Reportes'],
+  desarrollo: ['Arquitecto', 'Desarrollador', 'QA', 'Soporte'],
+  inteligencia: ['Competencia', 'Mercado'],
+  operaciones: ['Onboarding', 'Proyectos', 'Procesos'],
+  clientes: ['Soporte', 'Éxito cliente'],
+};
+const COLOR = { marketing: '#B04FCF', comercial: '#8E2FB0', desarrollo: '#6A56D6', finanzas: '#17A08A', inteligencia: '#E0A12A', operaciones: '#3D95DB', clientes: '#E0567A' };
+// foco: [col0, fila0, col1, fila1] de escritorios dentro de la sala (lo demás se atenúa)
+const AREAS = [
+  { t: 'VENTAS', s: 'Encuentra clientes y hace el seguimiento', room: 'comercial', chips: ['Prospector', 'Redactor de correos', 'Agendador', 'Ejecutivo de ventas'] },
+  { t: 'MARKETING', s: 'Detecta qué funciona en tu rubro', room: 'marketing', foco: 0, chips: ['Estratega de marca', 'Tendencias', 'Métricas', 'Campañas'] },
+  { t: 'CONTENIDO', s: 'Guiones, diseño y calendario', room: 'marketing', foco: 1, chips: ['Redactor', 'Diseñador', 'Planificador', 'Community'] },
+  { t: 'ADMINISTRACIÓN', s: 'Factura y cobra a tiempo', room: 'finanzas', lado: 0, chips: ['Facturación', 'Cobranza'] },
+  { t: 'FINANZAS Y CONTABILIDAD', s: 'Costos y reportes al día', room: 'finanzas', lado: 1, chips: ['Costos y gastos', 'Reportes financieros'] },
+  { t: 'OPERACIONES', s: 'Cada proyecto, con su manual', room: 'operaciones', chips: ['Onboarding', 'Jefe de proyectos', 'Procesos'] },
+  { t: 'TI', s: 'Construye y mantiene tus sistemas', room: 'desarrollo', chips: ['Arquitecto', 'Desarrollador', 'QA', 'Soporte'] },
+  { t: 'ATENCIÓN AL CLIENTE', s: 'Responde por WhatsApp y correo', room: 'clientes', chips: ['Soporte', 'Éxito del cliente'] },
+  { t: 'INTELIGENCIA', s: 'Vigila tu mercado y tu competencia', room: 'inteligencia', chips: ['Competencia', 'Mercado'] },
+];
+const T_INTRO = 5.2, T_AREA = 2.75, T_DIR = 6.6, T_CTA = 8.45;
+const T1 = T_INTRO + AREAS.length * T_AREA, T2 = T1 + T_DIR, DUR = T2 + T_CTA;
+
+// ---------- Mapa ----------
+const LOOKS = [
+  { skin: '#F2C9A8', hair: '#3A2618', shirt: '#B04FCF', pants: '#2A2F45' },
+  { skin: '#C68B63', hair: '#141019', shirt: '#5BA8E5', pants: '#3A3F55', acc: 'glasses' },
+  { skin: '#8D5A3B', hair: '#141019', shirt: '#E56B8F', pants: '#2A2F45' },
+  { skin: '#F6D7BE', hair: '#A0522D', shirt: '#7AD19B', pants: '#4A4E5C', acc: 'cap' },
+  { skin: '#E8B894', hair: '#D9B7F2', shirt: '#F2C14E', pants: '#2A2F45' },
+  { skin: '#D9A27C', hair: '#5A3A22', shirt: '#17806F', pants: '#3A3F55', acc: 'glasses' },
+];
+const agents = [];
+Object.entries(PLANTA).forEach(([room, names]) => names.forEach((n, slot) => {
+  const i = agents.length;
+  agents.push({ id: room + slot, room, slot, short: n, mode: i % 3 === 2 ? 'idle' : 'work', badge: i % 3 === 2 ? 'ok' : null, dot: '#7AD19B', metric: '', look: LOOKS[(i * 5 + n.length) % LOOKS.length], planned: false });
+}));
+agents.push({ id: 'tu', room: 'direccion', pos: [ROOMS.direccion.x + 8, ROOMS.direccion.y + 6], short: 'Tú', mode: 'roam', dot: '#F2C14E', metric: '', look: LOOKS[4], planned: false });
+agents.push({ id: 'coord', room: 'direccion', slot: 0, short: 'Agente central', mode: 'work', dot: '#7AD19B', metric: '', look: LOOKS[0], planned: false });
+agents.push({ id: 'cerebro', room: 'cerebro', slot: 0, short: 'Manuales', mode: 'idle', badge: 'ok', dot: '#D9B7F2', metric: '', look: LOOKS[5], planned: false });
+const model = { agents, areas: Object.entries(COLOR).map(([id, color]) => ({ id, color })), sel: null };
+
+const of = document.getElementById('of');
+await document.fonts.load('700 14px "Pixelify Sans"'); await document.fonts.load(`800 90px ${JAK}`); await document.fonts.load(`700 40px ${JAK}`);
+await document.fonts.load(`600 36px ${FIG}`); await document.fonts.load(`500 36px ${FIG}`); await document.fonts.ready;
+OficinaPixel.mount(of, model, () => {});
+const octx = of.getContext('2d');
+of.width = MW * Q; of.height = MH * Q; octx.setTransform(Q, 0, 0, Q, 0, 0); octx.imageSmoothingEnabled = false;
+let simT = 0;
+function sim(t) { while (simT < t - 1e-6) { simT += 1 / 30; NOW = 10000 + simT * 1000; const cb = RAF; RAF = null; if (cb) cb(NOW); } }
+
+// ---------- Utilidades ----------
+const out = document.getElementById('out'), g = out.getContext('2d');
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, d) => clamp((t - a) / d);
+const eo = (x) => 1 - Math.pow(1 - x, 3);
+const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function text(s, x, y, font, color, align = 'center', alpha = 1) { g.save(); g.globalAlpha = alpha; g.font = font; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); g.restore(); }
+function fit(s, font, size, max) { g.font = font.replace('SZ', size); while (g.measureText(s).width > max && size > 30) { size -= 2; g.font = font.replace('SZ', size); } return font.replace('SZ', size); }
+
+// Cámara: centro y ancho en px del mapa + alto del visor en pantalla.
+const VY = 500;
+const CAM_ALL = { cx: MW / 2, cy: MH / 2, w: MW + 24, h: 1040 };
+function camRoom(a) {
+  const r = ROOMS[a.room];
+  let cx = (r.x + r.w / 2) * T, w = (r.w + 2) * T;
+  if (a.lado != null) { w = 15 * T; cx = (r.x + (a.lado ? 15.2 : 6.8)) * T; }
+  return { cx, cy: (r.y + r.h / 2) * T + 4, w, h: 720 };
+}
+const CAM_DIR = (() => { const r = ROOMS.direccion; return { cx: (r.x + r.w / 2) * T, cy: (r.y + r.h / 2) * T, w: (r.w + 4) * T, h: 720 }; })();
+const mix = (a, b, k) => ({ cx: lerp(a.cx, b.cx, k), cy: lerp(a.cy, b.cy, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k) });
+function sceneAt(t) {
+  if (t < T_INTRO) return { k: 'intro', i: -1, lt: t };
+  if (t < T1) { const i = Math.floor((t - T_INTRO) / T_AREA); return { k: 'area', i, lt: t - T_INTRO - i * T_AREA }; }
+  if (t < T2) return { k: 'dir', i: AREAS.length, lt: t - T1 };
+  return { k: 'cta', i: AREAS.length + 1, lt: t - T2 };
+}
+const camOf = (k, i) => (k === 'area' ? camRoom(AREAS[i]) : k === 'dir' ? CAM_DIR : CAM_ALL);
+function camAt(t) {
+  const s = sceneAt(t), cur = camOf(s.k, s.i);
+  if (s.k === 'intro') return cur;
+  const prev = s.k === 'area' ? (s.i ? camRoom(AREAS[s.i - 1]) : CAM_ALL) : s.k === 'dir' ? camRoom(AREAS[AREAS.length - 1]) : CAM_DIR;
+  return mix(prev, cur, eio(prog(s.lt, 0, s.k === 'cta' ? 1.1 : 0.7)));
+}
+
+function fondo(t) {
+  const gr = g.createLinearGradient(0, 0, 0, 1920); gr.addColorStop(0, '#1D0B2B'); gr.addColorStop(0.55, '#170A21'); gr.addColorStop(1, '#2B0F3D');
+  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  for (let i = 0; i < 26; i++) {                                    // polvo de pixeles
+    const x = (i * 197 + 60) % 1080, y = ((i * 331 + t * (14 + (i % 5) * 6)) % 2000) - 40, s = 6 + (i % 3) * 4;
+    g.fillStyle = `rgba(217,183,242,${0.05 + (i % 4) * 0.025})`; g.fillRect(x, 1920 - y, s, s);
+  }
+}
+
+function mapa(t, cam, dim) {
+  const sh = cam.w * cam.h / 1080, sx = cam.cx - cam.w / 2, k = 1080 / cam.w;
+  const sy = sh >= MH ? cam.cy - sh / 2 : clamp(cam.cy - sh / 2, -10, MH - sh + 10);
+  g.save(); rr(24, VY, 1032, cam.h, 36); g.clip();
+  g.fillStyle = '#1B0F26'; g.fillRect(0, VY, 1080, cam.h);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(of, sx * Q, sy * Q, cam.w * Q, sh * Q, 0, VY, 1080, cam.h);
+  const P = (x, y) => [(x - sx) * k, VY + (y - sy) * k];
+  if (dim) dim(P, k);
+  g.restore();
+  g.save(); rr(24, VY, 1032, cam.h, 36); g.lineWidth = 5; g.strokeStyle = 'rgba(217,183,242,.55)'; g.stroke(); g.restore();
+}
+// Atenúa todo menos un rectángulo (en px del mapa).
+function spot(P, k, x0, y0, x1, y1, a) {
+  const [ax, ay] = P(x0, y0), [bx, by] = P(x1, y1);
+  g.fillStyle = `rgba(23,10,33,${a})`;
+  g.beginPath(); g.rect(-10, VY - 10, 1100, 1100); g.roundRect(ax, ay, bx - ax, by - ay, 18); g.fill('evenodd');
+  g.lineWidth = 4; g.strokeStyle = `rgba(255,255,255,${a * 1.2})`; g.beginPath(); g.roundRect(ax, ay, bx - ax, by - ay, 18); g.stroke();
+}
+
+function chips(list, y, lt, color) {
+  g.font = `600 40px ${FIG}`;
+  const rows = [[]]; let w = 0;
+  list.forEach((c) => { const cw = g.measureText(c).width + 76; if (w + cw > 1000 && rows[rows.length - 1].length) { rows.push([]); w = 0; } rows[rows.length - 1].push([c, cw]); w += cw + 18; });
+  let n = 0;
+  rows.forEach((row, ri) => {
+    const tw = row.reduce((s, [, cw]) => s + cw, 0) + 18 * (row.length - 1); let x = 540 - tw / 2;
+    row.forEach(([c, cw]) => {
+      const p = back(prog(lt, 0.55 + n * 0.12, 0.32)), a = prog(lt, 0.55 + n * 0.12, 0.2); n++;
+      g.save(); g.globalAlpha = a; g.translate(x + cw / 2, y + ri * 96 + 36); g.scale(0.7 + 0.3 * p, 0.7 + 0.3 * p);
+      rr(-cw / 2, -36, cw, 72, 36); g.fillStyle = 'rgba(255,255,255,.1)'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = 'rgba(217,183,242,.6)'; g.stroke();
+      g.fillStyle = color; g.beginPath(); g.arc(-cw / 2 + 32, 0, 9, 0, 7); g.fill();
+      g.font = `600 40px ${FIG}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(c, -cw / 2 + 52, 2);
+      g.restore(); x += cw + 18;
+    });
+  });
+}
+
+function puntos(i) {
+  const n = AREAS.length, x0 = 540 - (n - 1) * 17;
+  for (let j = 0; j < n; j++) { g.fillStyle = j === i ? '#fff' : j < i ? 'rgba(217,183,242,.75)' : 'rgba(217,183,242,.25)'; rr(x0 + j * 34 - (j === i ? 13 : 6), 1530, j === i ? 26 : 12, 12, 6); g.fill(); }
+}
+
+// ---------- Escenas ----------
+function intro(t) {
+  const l = [['¿Sabías que puedes armar una', `700 52px ${JAK}`, '#fff', 268, 0.15], ['OFICINA VIRTUAL', `800 104px ${JAK}`, '#D9B7F2', 358, 0.5], ['con agentes de IA en cada área?', `700 52px ${JAK}`, '#fff', 444, 0.95]];
+  l.forEach(([s, f, c, y, d]) => { const p = eo(prog(t, d, 0.45)); text(s, 540, y + (1 - p) * 26, f, c, 'center', p); });
+  mapa(t, CAM_ALL, (P, k) => {                                      // las salas se encienden una a una
+    Object.keys(ROOMS).forEach((id, j) => {
+      const r = ROOMS[id], a = 0.82 * (1 - eo(prog(t, 0.9 + j * 0.3, 0.45)));
+      if (a <= 0.01) return; const [x, y] = P(r.x * T, r.y * T); g.fillStyle = `rgba(23,10,33,${a})`; g.fillRect(x, y, r.w * T * k, r.h * T * k);
+    });
+  });
+  const p = prog(t, 4.0, 0.4); text('Ilustración del modelo completo', 540, 1578, `500 30px ${FIG}`, '#B9A6CF', 'center', p);
+}
+
+function area(i, lt, t) {
+  const a = AREAS[i], r = ROOMS[a.room], col = COLOR[a.room];
+  mapa(t, camAt(t), (P, k) => {
+    const al = 0.5 * prog(lt, 0.45, 0.3);
+    if (a.foco != null && al > 0) spot(P, k, (r.x + 1) * T, (r.y + (a.foco ? 4.55 : 1.0)) * T, (r.x + r.w - 1) * T, (r.y + (a.foco ? 10.4 : 6.3)) * T, al);
+  });
+  const pin = eo(prog(lt, 0.08, 0.35)), po = 1 - prog(lt, T_AREA - 0.16, 0.16), al = pin * po;
+  text(`${i + 1} / ${AREAS.length}`, 540, 262, `700 30px ${JAK}`, '#B9A6CF', 'center', al);
+  const f = fit(a.t, `800 SZpx ${JAK}`, 104, 980);
+  g.save(); g.globalAlpha = al; g.font = f; const tw = g.measureText(a.t).width;
+  g.fillStyle = col; rr(540 - tw / 2, 408, tw * pin, 10, 5); g.fill(); g.restore();
+  text(a.t, 540, 342 + (1 - pin) * 22, f, '#fff', 'center', al);
+  text(a.s, 540, 456, `500 40px ${FIG}`, '#D9B7F2', 'center', al * prog(lt, 0.25, 0.3));
+  g.save(); g.globalAlpha = po; chips(a.chips, 1296, lt, col); g.restore();
+  puntos(i);
+}
+
+function dir(lt, t) {
+  mapa(t, camAt(t));
+  const p0 = eo(prog(lt, 0.1, 0.4)), po = 1 - prog(lt, T_DIR - 0.2, 0.2);
+  text('Y TÚ DIRIGES', 540, 340 + (1 - p0) * 22, `800 100px ${JAK}`, '#fff', 'center', p0 * po);
+  text('Los agentes hacen. Tú decides.', 540, 448, `500 42px ${FIG}`, '#D9B7F2', 'center', prog(lt, 0.4, 0.3) * po);
+  const reglas = [['1 agente', '= 1 trabajo + 1 manual escrito'], ['Si no está escrito,', 'el agente no lo hace'], ['Nada sale a un cliente', 'sin tu aprobación']];
+  reglas.forEach(([b, n], j) => {
+    const p = eo(prog(lt, 1.0 + j * 1.25, 0.4)), y = 1288 + j * 104;
+    g.save(); g.globalAlpha = p * po; g.translate((1 - p) * -40, 0);
+    rr(70, y - 42, 940, 84, 22); g.fillStyle = 'rgba(255,255,255,.08)'; g.fill();
+    g.fillStyle = '#7AD19B'; rr(96, y - 20, 40, 40, 10); g.fill();
+    g.strokeStyle = '#170A21'; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(106, y + 1); g.lineTo(114, y + 9); g.lineTo(127, y - 8); g.stroke();
+    g.font = `700 38px ${JAK}`; g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(b, 158, y + 2);
+    const bw = g.measureText(b).width; g.font = `500 38px ${FIG}`; g.fillStyle = '#D9B7F2'; g.fillText(n, 158 + bw + 14, y + 2);
+    g.restore();
+  });
+}
+
+function cta(lt, t) {
+  mapa(t, camAt(t));
+  const p0 = eo(prog(lt, 0.3, 0.45));
+  text('Tu oficina con agentes de IA', 540, 300 + (1 - p0) * 22, `800 68px ${JAK}`, '#fff', 'center', p0);
+  text('Hice la guía completa para armarla paso a paso', 540, 404, `500 40px ${FIG}`, '#D9B7F2', 'center', prog(lt, 0.7, 0.35));
+  // velo y llamado a la acción sobre el mapa
+  const v = eo(prog(lt, 1.5, 0.5));
+  g.save(); rr(24, VY, 1032, 1040, 36); g.clip(); g.fillStyle = `rgba(23,10,33,${0.72 * v})`; g.fillRect(0, VY, 1080, 1040); g.restore();
+  const pc = back(prog(lt, 1.8, 0.5)), pulse = 1 + 0.035 * Math.sin((lt - 2.3) * 5.2) * (lt > 2.3 ? 1 : 0);
+  text('Comenta', 540, 870, `700 76px ${JAK}`, '#fff', 'center', prog(lt, 1.7, 0.3));
+  g.save(); g.globalAlpha = prog(lt, 1.8, 0.2); g.translate(540, 1030); g.scale(pc * pulse, pc * pulse);
+  g.shadowColor = 'rgba(176,79,207,.75)'; g.shadowBlur = 60; rr(-300, -100, 600, 200, 100); g.fillStyle = '#B04FCF'; g.fill(); g.shadowBlur = 0;
+  g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke();
+  g.font = `800 132px ${JAK}`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('GUIA', 0, 8); g.restore();
+  text('y te la envío por mensaje', 540, 1196, `600 48px ${FIG}`, '#fff', 'center', prog(lt, 2.4, 0.35));
+  const pl = prog(lt, 3.0, 0.4);
+  text('ZOLUTIONS AI', 540, 1400, `700 44px "Pixelify Sans"`, '#D9B7F2', 'center', pl);
+  text('zolutionsai.com', 540, 1454, `500 32px ${FIG}`, '#B9A6CF', 'center', pl);
+}
+
+window.render = function (t) {
+  t = clamp(t, 0, DUR - 1e-3);
+  if (t + 4 < simT - 0.05) throw new Error('render solo avanza');
+  sim(t + 4);                                                         // la oficina ya está en marcha al partir
+  g.setTransform(1, 0, 0, 1, 0, 0); fondo(t);
+  const s = sceneAt(t);
+  if (s.k === 'intro') intro(t); else if (s.k === 'area') area(s.i, s.lt, t); else if (s.k === 'dir') dir(s.lt, t); else cta(s.lt, t);
+  const f = Math.min(prog(t, 0, 0.25), 1); if (f < 1) { g.fillStyle = `rgba(23,10,33,${1 - f})`; g.fillRect(0, 0, 1080, 1920); }
+};
+window.DURATION = DUR; window.COVER_AT = T2 + 4;
+// Sonido para fabrica/audio.py (música y efectos sintetizados, sin muestras).
+const ev = [{ t: 0.2, s: 'pop' }];
+Object.keys(ROOMS).forEach((_, j) => ev.push({ t: 0.9 + j * 0.3, s: 'tick', vol: 0.5 }));
+AREAS.forEach((_, i) => { ev.push({ t: T_INTRO + i * T_AREA, s: 'whoosh' }); ev.push({ t: T_INTRO + i * T_AREA + 0.2, s: 'pop', n: i % 5 }); });
+ev.push({ t: T1, s: 'whoosh' }); [0, 1, 2].forEach((j) => ev.push({ t: T1 + 1.0 + j * 1.25, s: 'check' }));
+ev.push({ t: T2, s: 'whoosh' }, { t: T2 + 1.8, s: 'tada' });
+window.SONIDOS = { duracion: DUR, secciones: [{ t: 0, modo: 'pulso' }, { t: T_INTRO, modo: 'brillante' }, { t: T1, modo: 'suave' }, { t: T2, modo: 'cierre' }], eventos: ev };
+window.READY = true;
+})().catch((e) => { window.FALLA = String(e && e.stack || e); });
+</script></body></html>
