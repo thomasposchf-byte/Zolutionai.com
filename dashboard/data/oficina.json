@@ -146,7 +146,8 @@
           ],
           "corto": "Trafficker"
         }
-      ]
+      ],
+      "rutina": "Antes de crear piezas comerciales, el equipo va a la Zona creativa a buscar inspiración y contenido afuera, y vuelve con las mejores ideas."
     },
     {
       "id": "comercial",
@@ -474,7 +475,8 @@
     "Nada llega a un cliente sin el sí de Thom (correos, propuestas, publicaciones, cobros).",
     "Una sola base de conocimiento: el Cerebro (procesos, voz de marca, precios, contratos).",
     "Partir por un área a la vez: primero Comercial.",
-    "Nunca se mueve dinero desde aquí: ni transferencias ni pagos. El agente solo mira el banco y marca pagos recibidos."
+    "Nunca se mueve dinero desde aquí: ni transferencias ni pagos. El agente solo mira el banco y marca pagos recibidos.",
+    "Marketing se inspira en la Zona creativa: los creativos van allí a buscar ideas afuera y a nutrirse de lo que pasa en el mundo digital, antes de crear piezas comerciales."
   ],
   "herramientas": [
     {
