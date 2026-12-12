@@ -454,7 +454,7 @@
   let ofSel = null, ofZona = "todo", ofLista = false, ofCtl = null;
 
   function agentState(a) {
-    if (a.tipo === "planificado") return { st: "plan", txt: "Aún no existe. Puesto reservado." };
+    if (a.tipo === "planificado") return { st: "plan", txt: a.manual ? "Manual escrito; aún no hace su primer trabajo real." : "Aún no existe. Puesto reservado." };
     if (a.tipo === "manual") return { st: "manual", txt: "Hoy se hace a mano desde los chats con Claude." };
     if (a.tipo === "persona") return { st: "persona", txt: "Aprueba envíos, gastos y ventas." };
     if (a.fuente === "viral") {
@@ -507,14 +507,19 @@
       </ul><p class="note">Toca una persona para ver su función. Thom y el Coordinador visitan otras salas; el paseo del resto es decorativo, el estado no.</p>`;
     const s = sel.s;
     return `<div class="of-pill" style="background:${sel.area.color}"></div>
-      <h3 style="margin:8px 0 2px">${esc(sel.nombre)}</h3>
+      <h3 style="margin:8px 0 2px">${sel.personaje ? esc(sel.personaje) + " · " : ""}${esc(sel.nombre)}</h3>
       <div class="note" style="margin:0 0 10px">${esc(sel.area.nombre)}${sel.rol ? " · " + esc(sel.rol) : ""}</div>
       <span class="badge ${ST[s.st].cls}">${ST[s.st].label}</span>
       <p><b>Función:</b> ${esc(sel.funcion)}</p>
       <p><b>Estado:</b> ${esc(s.txt)}</p>
+      ${sel.personalidad ? `<p><b>Personalidad:</b> ${esc(sel.personalidad)}</p>` : ""}
+      ${sel.entradas ? `<p><b>Recibe:</b> ${esc(sel.entradas)}</p>` : ""}
+      ${sel.salidas ? `<p><b>Entrega:</b> ${esc(sel.salidas)}</p>` : ""}
+      ${(sel.herramientas || []).length ? `<p><b>Herramientas:</b> ${sel.herramientas.map(esc).join(" · ")}</p>` : ""}
+      ${sel.manual ? `<p><a href="${esc(sel.manual)}" target="_blank" rel="noopener">Leer su manual en el Cerebro →</a></p>` : ""}
       ${sel.vista ? `<p><a href="#${esc(sel.vista)}">Ver su trabajo en el panel →</a></p>` : ""}
       ${(sel.requiere || []).length ? `<p style="margin-bottom:4px"><b>${sel.tipo === "manual" ? "Para automatizarlo" : "Para contratarlo falta"}:</b></p><ul class="of-req">${sel.requiere.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
-      ${sel.tipo === "planificado" || sel.tipo === "manual" ? `<p class="note"><b>Antes de activarlo:</b> escribir su manual (qué hace, paso a paso, cuándo pide aprobación) y guardarlo en el Cerebro.</p>` : ""}
+      ${(sel.tipo === "planificado" || sel.tipo === "manual") && !sel.manual ? `<p class="note"><b>Antes de activarlo:</b> escribir su manual (qué hace, paso a paso, cuándo pide aprobación) y guardarlo en el Cerebro.</p>` : ""}
       ${sel.area.entrega_a ? `<div class="note"><b>El área entrega a:</b> ${esc(sel.area.entrega_a)}</div>` : ""}`;
   }
 
